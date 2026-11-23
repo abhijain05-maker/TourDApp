@@ -61,7 +61,7 @@
 			<columns>
 				<Column><Text text="{i18n>colName}" /></Column>
 				<Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>recFormat}" /></Column>
-				<Column width="11rem"><Text text="{i18n>recUsedFor}" /></Column>
+				<Column width="11rem" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>recUsedFor}" /></Column>
 				<Column minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>recMatched}" /></Column>
 				<Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>recImported}" /></Column>
 				<Column width="7rem" hAlign="End" />

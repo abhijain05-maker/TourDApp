@@ -34,7 +34,8 @@ export function extractJson(text) {
   }
 }
 
-async function withRetry(fn, { retries = 2, delayMs = 1000 } = {}) {
+/** Runs a call again when the provider says the error is temporary (rate limit, overload, network): 1 s, then 3 s. */
+export async function withRetry(fn, { retries = 2, delayMs = 1000 } = {}) {
   for (let attempt = 0; ; attempt++) {
     try {
       return await fn()

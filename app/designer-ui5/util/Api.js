@@ -142,6 +142,29 @@ sap.ui.define([], function () {
 		checkReadiness: (args) => call("POST", "/checkReadiness", args),
 		addReadinessItem: (args) => call("POST", "/addReadinessItem", args),
 		removeReadinessItem: (itemID) => call("POST", "/removeReadinessItem", { itemID }),
+		// AI: what usually goes wrong with one check; a suggestion that the server keeps on the check
+		explainReadinessItem: async (args) => JSON.parse((await call("POST", "/explainReadinessItem", args)).value),
+
+		// cutover: the runbook of a move (several plans per project)
+		cutoverMeta: async () => JSON.parse(await text("/cutoverMeta()")),
+		cutoverOverview: async (projectID) => JSON.parse(await text("/cutoverOverview(projectID=" + projectID + ")")),
+		cutoverPlan: async (planID) => JSON.parse(await text("/cutoverPlan(planID=" + planID + ")")),
+		cutoverTasks: (planID) => list("/CutoverTasks?$filter=plan_ID eq " + planID + "&$orderby=seq"),
+		cutoverLog: (planID) => list("/CutoverLog?$filter=plan_ID eq " + planID + "&$orderby=createdAt desc&$top=300"),
+		createCutoverPlan: (args) => call("POST", "/createCutoverPlan", args),
+		updateCutoverPlan: (args) => call("POST", "/updateCutoverPlan", args),
+		setCutoverPlanStatus: (planID, status) => call("POST", "/setCutoverPlanStatus", { planID, status }),
+		decideCutover: (planID, decision, note) => call("POST", "/decideCutover", { planID, decision, note }),
+		deleteCutoverPlan: (planID) => call("POST", "/deleteCutoverPlan", { planID }),
+		draftCutoverTasks: async (planID) => JSON.parse((await call("POST", "/draftCutoverTasks", { planID })).value),
+		addCutoverTask: (planID, phase, title) => call("POST", "/addCutoverTask", { planID, phase, title }),
+		updateCutoverTask: (args) => call("POST", "/updateCutoverTask", args),
+		moveCutoverTask: async (taskID, delta) => (await call("POST", "/moveCutoverTask", { taskID, delta })).value,
+		deleteCutoverTask: (taskID) => call("POST", "/deleteCutoverTask", { taskID }),
+		// the retrospective of a run (numbers; with a provider also an AI reading) and the import of a spreadsheet runbook
+		runCutoverRetrospective: async (planID, provider, model) => JSON.parse((await call("POST", "/runCutoverRetrospective", { planID, provider, model })).value),
+		previewCutoverImport: async (args) => JSON.parse((await call("POST", "/previewCutoverImport", args)).value),
+		importCutoverRunbook: (args) => call("POST", "/importCutoverRunbook", args),
 
 		extensionTokens: () => list("/ExtensionTokens?$orderby=createdAt desc"),
 		createExtensionToken: (name) => call("POST", "/createExtensionToken", { name }),

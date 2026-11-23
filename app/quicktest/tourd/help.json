@@ -1,0 +1,972 @@
+{
+  "schemaVersion": 1,
+  "id": "quicktest",
+  "title": "QuickTest help",
+  "options": {
+    "panelTitle": "QuickTest help",
+    "showBadges": true,
+    "buttonPosition": "none"
+  },
+  "topics": [
+    {
+      "id": "app-navtoggle",
+      "title": "Show or hide the menu",
+      "summary": "The list of projects on the left.",
+      "text": "Opens and closes the **navigation** on the left: **Projects** and the projects you opened last. On a phone it covers the page until you pick something.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.App",
+        "controlId": "navToggle",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "app-helpbutton",
+      "title": "Help",
+      "summary": "Open the help for this screen.",
+      "text": "Opens the help **at the side** of the app, so you can read it while you work. It lists the topics of the screen you are on; a **?** badge marks the control each topic is about. Press a topic to see its text next to the control, or search the topics. Press **Help** again, or **×**, to close it.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.App",
+        "controlId": "helpButton",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "app-palettebutton",
+      "title": "Jump to anything",
+      "summary": "Find a project or an action by typing.",
+      "text": "Opens a search box (also **Ctrl+K**). Type to find a project or an action and press Enter to go there.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.App",
+        "controlId": "paletteButton",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "app-providerselect",
+      "title": "The AI that helps",
+      "summary": "Pick who drafts requirements and test cases.",
+      "text": "**No AI (rules)** always works: it drafts from the structure of your text. **Google Gemini** and **SAP Generative AI Hub** write better drafts when they are set up (the **Setup** tab shows their state). The AI only proposes: you review a list and tick what to keep before anything is saved.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.App",
+        "controlId": "providerSelect",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "app-extensionbutton",
+      "title": "Recorder",
+      "summary": "Pair the QuickDev recorder with this server.",
+      "text": "The recorder records a flow in your running app so QuickTest can make a test case and a wdi5 test from it. Here you copy the address of this server and create a **token** that pairs the recorder. A token is shown once.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.App",
+        "controlId": "extensionButton",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "app-themebutton",
+      "title": "Light or dark",
+      "summary": "Switch the appearance.",
+      "text": "Cycles through **automatic** (follows your system), **light** and **dark**. The same setting is used by QuickDev.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.App",
+        "controlId": "themeButton",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "projects-newproject",
+      "title": "New project",
+      "summary": "A project is an app under test.",
+      "text": "A project is the same project QuickDev uses for tours, so the app files and recordings are shared. Give it a name and a short description.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.Projects",
+        "controlId": "newProject",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "projects-projectlist",
+      "title": "Your projects",
+      "summary": "Open one to see its tests.",
+      "text": "Each card shows how much is **covered** by test cases, how much is **automated** and how much **passed**, with the number of requirements, test cases and runs.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.Projects",
+        "controlId": "projectList",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "project-importbutton",
+      "title": "Upload",
+      "summary": "Bring in a test book.",
+      "text": "Reads an Excel, CSV, TSV or JSON file. Your own sheets work: headers are recognised by their usual names (`Test Case ID`, `Summary`, `Expected Result`, `P1` ...). You see what would be created, changed or left alone before anything is saved.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.Project",
+        "controlId": "importButton",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "project-exportbutton",
+      "title": "Download",
+      "summary": "Take the test book with you.",
+      "text": "Downloads the test book as Excel, JSON, the test cases as CSV, the wdi5 tests as a zip, or an empty Excel template that explains the columns.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.Project",
+        "controlId": "exportButton",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "project-tabs",
+      "title": "Tabs of the project",
+      "summary": "Dashboard, requirements, test cases and more.",
+      "text": "**Dashboard** shows where you are. **Requirements** and **Test cases** are the lists. **Traceability** links them. **Runs** are rounds of testing. **Automation** turns recordings into wdi5 tests. **Setup** uploads the app and shows the AI providers.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.Project",
+        "controlId": "tabs",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-dashboard-nextaction",
+      "title": "The next useful step",
+      "summary": "What to do now.",
+      "text": "QuickTest looks at your project and suggests the next step: write requirements, link test cases, start a run, automate a case.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.tab.Dashboard",
+        "controlId": "nextAction",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-dashboard-tilecoverage",
+      "title": "Requirement coverage",
+      "summary": "How many requirements have a test case.",
+      "text": "The share of requirements that at least one test case verifies.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.tab.Dashboard",
+        "controlId": "tileCoverage",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-dashboard-tilepassing",
+      "title": "Requirements passing",
+      "summary": "How many are verified by passing tests.",
+      "text": "A requirement passes when every test case linked to it passed in its newest result.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.tab.Dashboard",
+        "controlId": "tilePassing",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-dashboard-tileautomation",
+      "title": "Automation",
+      "summary": "How many test cases run by wdi5.",
+      "text": "The share of test cases that have a wdi5 test behind them.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.tab.Dashboard",
+        "controlId": "tileAutomation",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-dashboard-tilerun",
+      "title": "Last run",
+      "summary": "Results of the newest run.",
+      "text": "The result of the last run, and how many cases passed, failed, were blocked or skipped.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.tab.Dashboard",
+        "controlId": "tileRun",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-dashboard-trend",
+      "title": "Trend",
+      "summary": "The pass rate of the last runs.",
+      "text": "One bar per run, newest on the right, so you see whether quality goes up.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.tab.Dashboard",
+        "controlId": "trend",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-dashboard-aidraftrequirements",
+      "title": "Requirements from a text",
+      "summary": "Paste a specification or user stories.",
+      "text": "Reads the text and drafts requirements. Without an AI, each paragraph or list item becomes one requirement. You review the draft and save only the ticked ones.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.tab.Dashboard",
+        "controlId": "aiDraftRequirements",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-dashboard-aidraftcases",
+      "title": "Test cases for requirements",
+      "summary": "Draft test cases for the ones that have none.",
+      "text": "Choose requirements and kinds (functional, negative, boundary, security ...). You review the draft before anything is saved.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.tab.Dashboard",
+        "controlId": "aiDraftCases",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-dashboard-gapuncovered",
+      "title": "Requirements without a test case",
+      "summary": "The gaps in coverage.",
+      "text": "These requirements are not verified by any test case yet. Press one to write a test case for it.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.tab.Dashboard",
+        "controlId": "gapUncovered",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-dashboard-gapfailing",
+      "title": "Failing",
+      "summary": "Requirements whose newest result failed.",
+      "text": "A test case linked to the requirement failed in its newest result.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.tab.Dashboard",
+        "controlId": "gapFailing",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-requirements-reqsearch",
+      "title": "Search requirements",
+      "summary": "By code, title or text.",
+      "text": "Shows the requirements that contain the text. Combine it with the filters next to it.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.tab.Requirements",
+        "controlId": "reqSearch",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-requirements-reqnew",
+      "title": "New requirement",
+      "summary": "Write one by hand.",
+      "text": "A requirement says what the application must do. Add **acceptance criteria**, one per line: they are what a test case checks.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.tab.Requirements",
+        "controlId": "reqNew",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-requirements-reqai",
+      "title": "Requirements from a text",
+      "summary": "Draft them from a specification.",
+      "text": "Paste a specification or user stories; review the draft and save the ticked ones.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.tab.Requirements",
+        "controlId": "reqAi",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-requirements-reqtable",
+      "title": "The requirements",
+      "summary": "Select rows to change many at once.",
+      "text": "Tick rows to set their priority or status together, to draft test cases for them, or to delete them. Press a row to open it.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.tab.Requirements",
+        "controlId": "reqTable",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-cases-casenew",
+      "title": "New test case",
+      "summary": "A table of steps.",
+      "text": "A test case has steps: an action, test data and the expected result of each step. Link it to the requirements it verifies.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.tab.Cases",
+        "controlId": "caseNew",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-cases-caseaimenu",
+      "title": "AI",
+      "summary": "Draft test cases with an AI or by rules.",
+      "text": "Drafts test cases for requirements. Without an AI you get skeletons from the acceptance criteria.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.tab.Cases",
+        "controlId": "caseAiMenu",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-cases-casetable",
+      "title": "The test cases",
+      "summary": "Add to a run, automate, download.",
+      "text": "Tick rows to change many at once, **Add to a run**, **Automate** them or download their wdi5 tests. The last column shows the newest result.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.tab.Cases",
+        "controlId": "caseTable",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-matrix-matrixgaps",
+      "title": "Only requirements without a test case",
+      "summary": "Show the gaps.",
+      "text": "Hides the requirements that already have a test case.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.tab.Matrix",
+        "controlId": "matrixGaps",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-matrix-matrixhtml",
+      "title": "Traceability",
+      "summary": "Requirements against test cases.",
+      "text": "A dot means the test case verifies the requirement; its colour is the newest result. Click a cell to link or unlink, click a name to open it. Rows without a test are marked.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.tab.Matrix",
+        "controlId": "matrixHtml",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-runs-runnew",
+      "title": "New run",
+      "summary": "A round of testing.",
+      "text": "Name the run, say the build and the environment, and choose which test cases are in it.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.tab.Runs",
+        "controlId": "runNew",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-runs-runimport",
+      "title": "Upload automated results",
+      "summary": "Bring in the results of wdi5.",
+      "text": "Reads a JUnit XML, mocha, mochawesome or wdio result file. Tests are matched to cases by the code in their name (`TC-012 Create an order`) and land in a run next to the manual ones.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.tab.Runs",
+        "controlId": "runImport",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-runs-runtable",
+      "title": "The runs",
+      "summary": "Open one to test.",
+      "text": "Each row shows the build, the environment, the results so far and whether the run is open or closed.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.tab.Runs",
+        "controlId": "runTable",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-automation-autorecorder",
+      "title": "Pair the recorder",
+      "summary": "Connect the recorder to this server.",
+      "text": "Creates the token that pairs the QuickDev recorder, so a recording of your running app arrives here.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.tab.Automation",
+        "controlId": "autoRecorder",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-automation-autosetup",
+      "title": "Upload the app",
+      "summary": "Tests need your app files.",
+      "text": "The files tell QuickTest which controls exist, so a wdi5 test can find them.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.tab.Automation",
+        "controlId": "autoSetup",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-automation-autodownload",
+      "title": "Download wdi5 tests",
+      "summary": "All automated cases as a zip.",
+      "text": "Downloads the wdi5 tests of the automated test cases.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.tab.Automation",
+        "controlId": "autoDownload",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-automation-autouploadrecording",
+      "title": "Upload a recording",
+      "summary": "A DevTools or UI5 Test Recorder export.",
+      "text": "Upload a recording instead of using the recorder, then make a test case from it.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.tab.Automation",
+        "controlId": "autoUploadRecording",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-setup-setupfolder",
+      "title": "The app under test",
+      "summary": "Upload the folder of the app.",
+      "text": "Choose the folder that holds **webapp** (or the whole project). `node_modules` and binaries are left out. It is the same upload QuickDev uses.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.tab.Setup",
+        "controlId": "setupFolder",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-setup-setuppair",
+      "title": "Pair the recorder",
+      "summary": "Connect it to this server.",
+      "text": "Opens the dialog with the address and a token for the QuickDev recorder.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.tab.Setup",
+        "controlId": "setupPair",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "requirement-reqtitle",
+      "title": "What must the application do?",
+      "summary": "The requirement in one sentence.",
+      "text": "Short and testable, for example \"A buyer can create an order\".",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.Requirement",
+        "controlId": "reqTitle",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "requirement-reqacceptance",
+      "title": "Acceptance criteria",
+      "summary": "One criterion per line.",
+      "text": "What must be true for the requirement to be met. The AI and the rules use them to write test cases.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.Requirement",
+        "controlId": "reqAcceptance",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "requirement-reqimprove",
+      "title": "Improve with AI",
+      "summary": "Let an AI rewrite it.",
+      "text": "You see the text before and after and decide whether to use the proposal. It needs an AI provider.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.Requirement",
+        "controlId": "reqImprove",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "requirement-reqgenerate",
+      "title": "Test cases with AI",
+      "summary": "Draft test cases for this requirement.",
+      "text": "You review the draft and save only the ticked ones.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.Requirement",
+        "controlId": "reqGenerate",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "requirement-reqlinks",
+      "title": "Verified by",
+      "summary": "The test cases that check this.",
+      "text": "Choose the test cases that verify the requirement. A requirement without one shows as a gap.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.Requirement",
+        "controlId": "reqLinks",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "requirement-reqsave",
+      "title": "Save",
+      "summary": "Save your changes.",
+      "text": "Saves the requirement. The button is on when something changed.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.Requirement",
+        "controlId": "reqSave",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "case-casetitle",
+      "title": "What is verified?",
+      "summary": "The test case in one sentence.",
+      "text": "Short, so the list is readable, for example \"Create an order\".",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.Case",
+        "controlId": "caseTitle",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "case-casesave",
+      "title": "Save",
+      "summary": "Save the test case.",
+      "text": "Saves your changes and keeps the earlier version in the history, where you can restore it.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.Case",
+        "controlId": "caseSave",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "case-caseimprove",
+      "title": "Improve with AI",
+      "summary": "Let an AI rewrite the steps.",
+      "text": "You see the case before and after. It needs an AI provider.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.Case",
+        "controlId": "caseImprove",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "case-caseautomate",
+      "title": "Automate",
+      "summary": "Make a wdi5 test from the steps.",
+      "text": "Builds a wdi5 test from the steps. With an AI it picks controls from your app; without, it finds controls by the names in quotes in the steps (\"Click the \"Create\" button\"). A step whose control is not found stays switched off, with the reason.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.Case",
+        "controlId": "caseAutomate",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "case-stepadd",
+      "title": "Add step",
+      "summary": "One action per step.",
+      "text": "Add the action, the test data and the expected result. Use the arrows to move a step.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.Case",
+        "controlId": "stepAdd",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "case-steppaste",
+      "title": "Paste steps",
+      "summary": "Many steps at once.",
+      "text": "Paste a list, one step per line, and they become steps.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.Case",
+        "controlId": "stepPaste",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "case-casereqs",
+      "title": "Requirements",
+      "summary": "What this case verifies.",
+      "text": "Choose the requirements the case verifies. They show in the traceability matrix.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.Case",
+        "controlId": "caseReqs",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "case-autoapply",
+      "title": "Add to project files",
+      "summary": "Put the wdi5 test into the app.",
+      "text": "Shows the files as a difference first, in the same review as in the QuickDev designer.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.Case",
+        "controlId": "autoApply",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "run-runitems",
+      "title": "The test cases of the run",
+      "summary": "Choose one to test.",
+      "text": "Each case shows its result so far. Use **J** for the next and **K** for the previous case.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.Run",
+        "controlId": "runItems",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "run-verdictpass",
+      "title": "Passed",
+      "summary": "The case works (key P).",
+      "text": "Marks the case as passed. **F** failed, **B** blocked, **S** skipped.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.Run",
+        "controlId": "verdictPass",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "run-verdictfail",
+      "title": "Failed",
+      "summary": "The case does not work (key F).",
+      "text": "Marks the case as failed. Write what happened and the defect reference.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.Run",
+        "controlId": "verdictFail",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "run-runactual",
+      "title": "What happened",
+      "summary": "The overall result in words.",
+      "text": "Write what you saw, especially when a step failed.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.Run",
+        "controlId": "runActual",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "run-rundefect",
+      "title": "Defect",
+      "summary": "A ticket number.",
+      "text": "The reference of the defect you raised, so the report can show it.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.Run",
+        "controlId": "runDefect",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "run-runclose",
+      "title": "Close the run",
+      "summary": "Finish the round of testing.",
+      "text": "A closed run is final; you can reopen it. Then download the report.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.Run",
+        "controlId": "runClose",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "run-runexport",
+      "title": "Download",
+      "summary": "The report of the run.",
+      "text": "Downloads the report as HTML (to mail or print), Excel or JUnit XML.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quicktest.view.Run",
+        "controlId": "runExport",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+<mvc:View
+	controllerName="tourd.designer.controller.tab.CutoverPlans"
+	xmlns="sap.m"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:core="sap.ui.core">
+	<VBox class="tourdStack sapUiSmallMargin" renderType="Bare">
+		<HBox justifyContent="SpaceBetween" wrap="Wrap" alignItems="Center">
+			<VBox renderType="Bare" class="tourdGrow">
+				<Title text="{i18n>coPlansTitle}" level="H4" />
+				<Text text="{i18n>coPlansIntro}" class="tourdMuted" />
+			</VBox>
+			<HBox wrap="Wrap" class="tourdCoActions">
+				<Button id="coImport" text="{i18n>coImport}" icon="sap-icon://excel-attachment" tooltip="{i18n>coImportTip}" press=".onImport" />
+				<Button id="coNewPlan" text="{i18n>coNewPlan}" icon="sap-icon://add" type="Emphasized" press=".onPlanNew" />
+			</HBox>
+		</HBox>
+		<MessageStrip id="coError" type="Error" showIcon="true" text="{= ${view>/error} || ${cutover>/error}}" visible="{= !!${view>/error} || !!${cutover>/error}}" />
+
+		<!-- no plan yet -->
+		<VBox id="coNoPlans" class="tourdEmpty tourdCard" alignItems="Center" visible="{= !!${cutover>/loaded} &amp;&amp; ${cutover>/plans}.length === 0}">
+			<core:Icon src="sap-icon://calendar" class="tourdEmptyIcon" />
+			<Title text="{i18n>coNoPlansTitle}" level="H4" />
+			<Text text="{i18n>coNoPlansText}" class="tourdMuted tourdEmptyText" />
+			<HBox>
+				<Button text="{i18n>coImport}" icon="sap-icon://excel-attachment" press=".onImport" class="sapUiTinyMarginEnd" />
+				<Button text="{i18n>coNewPlan}" icon="sap-icon://add" type="Emphasized" press=".onPlanNew" />
+			</HBox>
+		</VBox>
+
+		<MessageStrip id="coGate" type="{cutover>/gate/state}" showIcon="true" text="{cutover>/gate/text}" visible="{= ${cutover>/plans}.length > 0 &amp;&amp; !!${cutover>/gate}}">
+			<link>
+				<Link text="{i18n>coOpenChecklist}" press=".onChecklist" />
+			</link>
+		</MessageStrip>
+
+		<List id="coPlans" items="{cutover>/plans}" mode="None" showSeparators="None" busy="{cutover>/loading}" visible="{= ${cutover>/plans}.length > 0}" class="tourdCoList">
+			<CustomListItem type="Active" press=".onOpenPlan" class="tourdCoCard tourdCard">
+				<customData>
+					<core:CustomData key="status" value="{cutover>status}" writeToDom="true" />
+				</customData>
+				<HBox alignItems="Center" class="tourdCoCardBody">
+					<core:Icon src="{cutover>typeIcon}" tooltip="{cutover>typeLabel}" class="tourdCoCardIcon" />
+					<VBox renderType="Bare" class="tourdCoCardMain">
+						<HBox alignItems="Center" wrap="Wrap">
+							<Text text="{cutover>name}" class="tourdBold tourdCoCardTitle" />
+							<ObjectStatus text="{cutover>typeLabel}" inverted="true" class="sapUiTinyMarginBegin" />
+							<ObjectStatus text="{cutover>decisionText}" state="{cutover>decisionState}" icon="{cutover>decisionIcon}" inverted="true" visible="{= !!${cutover>decision}}" class="sapUiTinyMarginBegin" />
+						</HBox>
+						<Text text="{cutover>line}" class="tourdMuted" />
+						<Text text="{= ${i18n>coCopiedFrom} + ' ' + ${cutover>copiedFromName}}" class="tourdMeta" visible="{= !!${cutover>copiedFromName}}" />
+						<ProgressIndicator percentValue="{cutover>percent}" displayValue="{cutover>doneText}" state="{= ${cutover>blocked} > 0 ? 'Error' : ${cutover>percent} === 100 ? 'Success' : 'Information'}" visible="{cutover>hasTasks}" class="tourdCoBar" />
+						<Text text="{i18n>coNoTasks}" class="tourdMeta" visible="{= !${cutover>hasTasks}}" />
+					</VBox>
+					<VBox renderType="Bare" alignItems="End" class="tourdCoCardSide">
+						<ObjectStatus text="{cutover>statusText}" state="{cutover>statusState}" icon="{cutover>statusIcon}" />
+						<Text text="{= ${i18n>coActual} + ' ' + ${cutover>actualText}}" class="tourdMeta" visible="{= !!${cutover>actualText}}" />
+					</VBox>
+					<HBox class="tourdCoCardActions">
+						<Button icon="sap-icon://duplicate" type="Transparent" tooltip="{i18n>coCopyPlan}" press=".onCopyPlan" />
+						<Button icon="sap-icon://delete" type="Transparent" tooltip="{i18n>coDeletePlan}" press=".onDeletePlan" />
+					</HBox>
+				</HBox>
+			</CustomListItem>
+		</List>
+	</VBox>
+</mvc:View>

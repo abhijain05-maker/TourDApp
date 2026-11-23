@@ -86,4 +86,10 @@ describe('help layer as a predefined module', () => {
     )
     expect(() => helpAsPredefine('nothing')).toThrow(/HelpLayer.js/)
   })
+
+  it('lets the app say it has a help button of its own (buttonPosition "none")', () => {
+    const help = { schemaVersion: 1, id: 'h', title: 'H', options: { buttonPosition: 'none' }, topics: [] }
+    expect(validateHelp(help).ok).toBe(true)
+    expect(validateHelp({ ...help, options: { buttonPosition: 'left' } }).ok).toBe(false)
+  })
 })

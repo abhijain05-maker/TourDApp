@@ -1,0 +1,97 @@
+/* Phone and small tablet: QuickTest is used on a phone too (running a test case on the device, reading the results). Loaded last, so
+   these rules win over the desktop ones. A real phone also gets the cozy size, so buttons are big enough to tap. Nothing here
+   changes a desktop window. */
+
+@media (max-width: 1024px) {
+	.qtPage {
+		padding-left: 1rem;
+		padding-right: 1rem;
+	}
+}
+
+@media (max-width: 600px) {
+	html {
+		-webkit-text-size-adjust: 100%;
+	}
+
+	/* the header: brand and icons; the text of the buttons and the tagline go, the AI choice gets narrow */
+	.qtTagline {
+		display: none;
+	}
+
+	[id$="helpButton"] .sapMBtnContent,
+	[id$="paletteButton"] .sapMBtnContent,
+	[id$="extensionButton"] .sapMBtnContent {
+		display: none;
+	}
+
+	[id$="providerSelect"] {
+		width: 6.5rem !important;
+	}
+
+	.qtAiIcon {
+		display: none;
+	}
+
+	.qtPage {
+		padding: 0.5rem 0.5rem 2rem;
+	}
+
+	/* the project: the name gets the whole line, the buttons go under it */
+	.qtBanner {
+		flex-wrap: wrap;
+		padding: 0.75rem;
+		gap: 0.5rem;
+		margin-bottom: 0.5rem;
+	}
+
+	.qtBannerBody {
+		flex: 1 1 8rem;
+	}
+
+	.qtBannerActions {
+		flex: 1 1 100%;
+	}
+
+	.qtAvatar {
+		width: 2.5rem;
+		height: 2.5rem;
+		font-size: 1.25rem;
+	}
+
+	/* the lists and cards: one column, less padding */
+	/* the list of projects is a grid with a column of fixed width: one column that fits */
+	[id$="projectList"] ul.sapMListUl {
+		grid-template-columns: minmax(0, 1fr) !important;
+		gap: 0.5rem !important;
+	}
+
+	.qtProjectGrid,
+	.qtTiles,
+	.qtTwoCols {
+		grid-template-columns: 1fr;
+		gap: 0.5rem;
+	}
+
+	.qtProjectCard,
+	.qtTile {
+		padding: 1rem;
+	}
+
+	.qtProjectCard .qtNums {
+		gap: 0.75rem;
+		flex-wrap: wrap;
+	}
+
+	.qtNumValue {
+		font-size: 1.25rem;
+	}
+
+	.sapMDialog:not(.sapMDialogStretched) {
+		max-width: 100vw !important;
+	}
+
+	.sapMPopover {
+		max-width: calc(100vw - 1rem);
+	}
+}

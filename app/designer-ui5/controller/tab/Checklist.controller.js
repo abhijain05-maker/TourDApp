@@ -1,6 +1,6 @@
 sap.ui.define(
-	["tourd/designer/controller/BaseController", "sap/ui/model/json/JSONModel", "sap/ui/model/Sorter"],
-	function (BaseController, JSONModel, Sorter) {
+	["tourd/designer/controller/BaseController", "sap/ui/model/json/JSONModel", "sap/ui/model/Sorter", "tourd/designer/util/Ai", "sap/ui/Device"],
+	function (BaseController, JSONModel, Sorter, Ai, Device) {
 		"use strict";
 
 		const RANK = { high: 0, normal: 1, low: 2 };
@@ -11,12 +11,20 @@ sap.ui.define(
 		// The checks come from the component's "readiness" model (util/Readiness.js); this controller only filters and shows them.
 		return BaseController.extend("tourd.designer.controller.tab.Checklist", {
 			onInit() {
-				this.initViewModel({ category: "all", status: "all", query: "", attention: false, showAbsent: false, shown: [], statusChoices: [], countText: "", hasSel: false, selID: "", sel: null });
+				this.initViewModel({ phone: Device.resize.width <= 600, category: "all", status: "all", query: "", attention: false, showAbsent: false, shown: [], statusChoices: [], countText: "", hasSel: false, selID: "", sel: null, ai: { available: false, providers: [], provider: "", symptom: "", busy: false, error: "" } });
 				this.store = this.getOwnerComponent().readiness;
 				// the checks change as a whole (a scan, a reload); one answer is patched in place by _patch
 				this._binding = this.store.model.bindProperty("/items");
 				this._binding.attachChange(() => this._apply());
 				this.getBus().subscribe("tourd", "readinessIntent", this._applyIntent, this);
+				// on a phone a check opens instead of the list (the detail has no room beside it)
+				this._onResize = () => this.viewModel().setProperty("/phone", Device.resize.width <= 600);
+				Device.resize.attachHandler(this._onResize);
+				// "Explain this check" is offered when the server has an AI provider set up
+				Ai.configured(this.getApi()).then((list) => {
+					const ai = this.viewModel().getProperty("/ai");
+					this.viewModel().setProperty("/ai", Object.assign({}, ai, { available: list.length > 0, providers: list, provider: list[0] ? list[0].id : "" }));
+				});
 				this.store.open(this.appModel().getProperty("/project").ID).then(() => {
 					this._apply();
 					this._applyIntent();
@@ -24,6 +32,7 @@ sap.ui.define(
 			},
 
 			onExit() {
+				Device.resize.detachHandler(this._onResize);
 				this._binding.destroy();
 				this.getBus().unsubscribe("tourd", "readinessIntent", this._applyIntent, this);
 			},
@@ -81,9 +90,21 @@ sap.ui.define(
 
 			_showSel(item) {
 				const model = this.viewModel();
+				// another check: the question and the error of the last one do not belong to it
+				if (model.getProperty("/selID") !== item.ID) {
+					model.setProperty("/ai/symptom", item.explanation ? item.explanation.symptom : "");
+					model.setProperty("/ai/error", "");
+				}
+				const changed = model.getProperty("/selID") !== item.ID;
 				model.setProperty("/sel", Object.assign({}, item, { fields: item.fields.map((f) => Object.assign({}, f)) }));
 				model.setProperty("/selID", item.ID);
 				model.setProperty("/hasSel", true);
+				// a phone shows the check where the list was: bring it to the top of the screen
+				if (changed && model.getProperty("/phone"))
+					setTimeout(() => {
+						const d = this.byId("rDetail") && this.byId("rDetail").getDomRef();
+						if (d) d.scrollIntoView({ block: "start" });
+					}, 60);
 			},
 
 			onSelect(e) {
@@ -143,6 +164,24 @@ sap.ui.define(
 			onSaveNote() {
 				const sel = this.viewModel().getProperty("/sel");
 				if (sel) return this._save(sel.ID, { note: sel.note || "" });
+			},
+
+			// ---- the AI: what usually goes wrong with this check ----
+
+			async onExplain() {
+				const model = this.viewModel();
+				const sel = model.getProperty("/sel");
+				if (!sel || model.getProperty("/ai/busy")) return;
+				model.setProperty("/ai/busy", true);
+				model.setProperty("/ai/error", "");
+				try {
+					const out = await this.store.explain(sel.ID, (model.getProperty("/ai/symptom") || "").trim(), model.getProperty("/ai/provider"));
+					if (model.getProperty("/selID") === sel.ID) model.setProperty("/sel/explanation", out);
+				} catch (e) {
+					model.setProperty("/ai/error", this.errorMessage(e));
+				} finally {
+					model.setProperty("/ai/busy", false);
+				}
 			},
 
 			// ---- links ----

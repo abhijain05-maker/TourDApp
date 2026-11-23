@@ -13,6 +13,7 @@ import { registerTourApply } from './lib/service/tour-apply.js'
 import { registerTestPlans } from './lib/service/test-plans.js'
 import { registerHelp } from './lib/service/help.js'
 import { registerReadiness } from './lib/service/readiness.js'
+import { registerCutover } from './lib/service/cutover.js'
 import { registerPreviewRecording } from './lib/service/preview-recording.js'
 import { registerAuthz } from './lib/service/authz.js'
 import { deleteProjectData } from './lib/qtest/service/cleanup.js'
@@ -611,6 +612,7 @@ export default class TourService extends cds.ApplicationService {
     registerTestPlans(this, { project, rebuildInventory, guarded, workspace })
     registerHelp(this, { project, rebuildInventory, guarded, workspace })
     registerReadiness(this, { project, guarded })
+    registerCutover(this, { project, guarded })
     registerPreviewRecording(this, { project, guarded })
     // files uploaded before the workspace existed get their hashes once
     cds.once('served', () =>

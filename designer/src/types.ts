@@ -283,7 +283,7 @@ export interface HelpDocument {
   schemaVersion: 1
   id: string
   title: string
-  options: { panelTitle: string; showBadges: boolean; buttonPosition: 'top' | 'bottom' }
+  options: { panelTitle: string; showBadges: boolean; buttonPosition: 'top' | 'bottom' | 'none' }
   topics: HelpTopic[]
 }
 

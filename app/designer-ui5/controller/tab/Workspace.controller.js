@@ -1,6 +1,6 @@
 sap.ui.define(
-	["tourd/designer/controller/BaseController", "tourd/designer/util/Tree", "sap/ui/model/json/JSONModel"],
-	function (BaseController, Tree, JSONModel) {
+	["tourd/designer/controller/BaseController", "tourd/designer/util/Tree", "sap/ui/model/json/JSONModel", "sap/ui/Device"],
+	function (BaseController, Tree, JSONModel, Device) {
 		"use strict";
 
 		// CodeMirror (editor, diff) and the upload readers (folder, zip, files) come from the same bundle.
@@ -45,6 +45,10 @@ sap.ui.define(
 					if (Object.keys(this._drafts).length) e.preventDefault();
 				};
 				window.addEventListener("beforeunload", this._onUnload);
+				// a phone has no room for the files beside the editor: the files go above it
+				this._onResize = () => this._arrange();
+				Device.resize.attachHandler(this._onResize);
+				this._arrange();
 				this._onKey = (e) => {
 					if (e.key === "Escape" && this.viewModel().getProperty("/full") && !document.querySelector(".sapMDialog")) this.onFull();
 				};
@@ -80,7 +84,22 @@ sap.ui.define(
 				this.getOwnerComponent().registerCommands("workspace", commands);
 			},
 
+			/** Files beside the editor; above it on a phone (a Splitter cannot wrap, so its direction changes). */
+			_arrange() {
+				const splitter = this.byId("wsSplitter");
+				if (!splitter) return;
+				const phone = Device.resize.width <= 600;
+				const wanted = phone ? "Vertical" : "Horizontal";
+				if (splitter.getOrientation() === wanted) return;
+				splitter.setOrientation(wanted);
+				splitter.setHeight(phone ? "62rem" : "46rem");
+				const side = splitter.getContentAreas()[0];
+				const layout = side && side.getLayoutData();
+				if (layout) layout.setSize(phone ? "26rem" : "320px");
+			},
+
 			onExit() {
+				Device.resize.detachHandler(this._onResize);
 				this.getBus().unsubscribe("tourd", "openFile", this._openPending, this);
 				this.getOwnerComponent().unregisterCommands("workspace");
 				window.removeEventListener("beforeunload", this._onUnload);
@@ -133,11 +152,19 @@ sap.ui.define(
 						unstable: unstable.length,
 						unstableText: this.text("wsUnstable", [unstable.length]),
 						unstableTip: unstable.map((c) => c.type + " " + (c.display || "")).join("\n"),
-						warnings: inv.warnings
+						warnings: inv.warnings,
+						warningsText: this.text("wsShowWarnings", [inv.warnings.length]),
+						// folded by default; a reload (after a save) keeps what the person chose
+						open: !!model.getProperty("/inventory/open") && inv.warnings.length > 0
 					});
 				} catch (e) {
 					model.setProperty("/inventory/show", false);
 				}
+			},
+
+			onToggleWarnings() {
+				const model = this.viewModel();
+				model.setProperty("/inventory/open", !model.getProperty("/inventory/open"));
 			},
 
 			_renderTree() {

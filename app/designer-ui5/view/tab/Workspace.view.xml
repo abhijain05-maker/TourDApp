@@ -33,7 +33,11 @@
 				<ObjectStatus id="unstableTag" text="{view>/inventory/unstableText}" tooltip="{view>/inventory/unstableTip}" state="Warning" visible="{= ${view>/inventory/unstable} > 0}" />
 			</HBox>
 			<Text text="{i18n>wsUnstableHint}" class="tourdMuted sapUiTinyMarginTop" visible="{= ${view>/inventory/unstable} > 0}" />
-			<VBox items="{view>/inventory/warnings}" renderType="Bare">
+			<!-- the warnings are folded away until asked for; the button says how many there are -->
+			<HBox justifyContent="Start">
+				<Button id="warningsToggle" text="{= ${view>/inventory/open} ? ${i18n>wsHideWarnings} : ${view>/inventory/warningsText}}" icon="{= ${view>/inventory/open} ? 'sap-icon://navigation-up-arrow' : 'sap-icon://alert'}" type="Transparent" visible="{= ${view>/inventory/warnings}.length > 0}" press=".onToggleWarnings" class="sapUiTinyMarginTop" />
+			</HBox>
+			<VBox id="warningsList" items="{view>/inventory/warnings}" renderType="Bare" visible="{= !!${view>/inventory/open}}">
 				<MessageStrip type="Warning" showIcon="true" text="{view>message}" class="sapUiTinyMarginTop" />
 			</VBox>
 		</VBox>

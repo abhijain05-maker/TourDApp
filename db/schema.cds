@@ -19,6 +19,7 @@ entity Projects : cuid, managed {
   helpSets    : Composition of many HelpSets on helpSets.project = $self;
   readinessItems : Composition of many ReadinessItems on readinessItems.project = $self;
   readinessScans : Composition of many ReadinessScans on readinessScans.project = $self;
+  cutoverPlans   : Composition of many CutoverPlans on cutoverPlans.project = $self;
 }
 
 /**
@@ -132,6 +133,7 @@ entity ReadinessItems : cuid, managed {
   note      : String(2000);
   owner     : String(120);
   inputs    : LargeString;                 // JSON: what people wrote into the fields of the item
+  explanation : LargeString;               // JSON: the last "Explain this check" answer of an AI (a suggestion, not a fact)
   checkedAt : Timestamp;
   checkedBy : String(120);
 }
@@ -143,4 +145,57 @@ entity ReadinessScans : cuid, managed {
   stamp   : String(64);   // fingerprint of the files that were read
   total   : Integer;
   report  : LargeString;  // JSON: added / removed item keys, warnings
+}
+
+/**
+ * A cutover plan: the runbook of a move (a rehearsal, a test landscape, the production system). A project has several.
+ * The tasks are written by actions only; a draft from Readiness never overwrites a task a person edited.
+ */
+entity CutoverPlans : cuid, managed {
+  project      : Association to Projects not null;
+  name         : String(200) not null;
+  type         : String(12) default 'rehearsal';  // rehearsal | landscape | production
+  landscape    : String(120);                      // the system the plan moves to
+  plannedStart : Timestamp;
+  status       : String(10) default 'draft';       // draft | running | done | cancelled
+  startedAt    : Timestamp;
+  finishedAt   : Timestamp;
+  decision     : String(6);                        // go | nogo | null
+  decisionNote : String(2000);
+  decidedAt    : Timestamp;
+  decidedBy    : String(120);
+  note         : String(2000);
+  copiedFrom   : UUID;                             // the plan this one was copied from
+  retrospective : LargeString;                     // JSON: what the run showed (numbers, problems) and, if an AI was asked, its reading
+  retroAt      : Timestamp;
+  tasks        : Composition of many CutoverTasks on tasks.plan = $self;
+  log          : Composition of many CutoverLog on log.plan = $self;
+}
+
+entity CutoverTasks : cuid, managed {
+  plan           : Association to CutoverPlans not null;
+  seq            : Integer;                        // order inside the plan; the runbook is sorted by phase, then seq
+  phase          : String(12) not null;            // prepare | freeze | execute | verify | decide | rollback
+  title          : String(300) not null;
+  detail         : String(4000);                   // the steps
+  rollback       : String(2000);                   // how to undo this task
+  owner          : String(120);
+  plannedMinutes : Integer default 10;
+  dependsOn      : String(2000);                   // JSON list of task ids; null: after the previous task
+  status         : String(10) default 'planned';   // planned | running | done | blocked | skipped
+  note           : String(2000);
+  startedAt      : Timestamp;
+  finishedAt     : Timestamp;
+  origin         : String(10) default 'manual';    // manual | generated (drafted from Readiness) | imported (from a spreadsheet)
+  sourceKey      : String(420);                    // which draft rule and readiness item made it
+  edited         : Boolean default false;          // a person changed the text: a new draft leaves it alone
+  stale          : Boolean default false;          // generated, and the draft does not make it any more
+}
+
+/** What happened in a plan: status changes, decisions. A removed task keeps its entries (the title is copied). */
+entity CutoverLog : cuid, managed {
+  plan      : Association to CutoverPlans not null;
+  taskID    : UUID;
+  taskTitle : String(300);
+  text      : String(500);
 }

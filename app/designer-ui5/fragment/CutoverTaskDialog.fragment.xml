@@ -1,0 +1,21 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<Dialog id="coTaskDialog" title="{i18n>coAddTaskTitle}" contentWidth="28rem" stretchOnPhone="true">
+		<content>
+			<VBox class="sapUiSmallMargin" renderType="Bare">
+				<MessageStrip type="Error" showIcon="true" text="{task>/error}" visible="{= !!${task>/error}}" />
+				<Label text="{i18n>coAddTaskPhase}" labelFor="coTaskPhase" />
+				<Select id="coTaskPhase" selectedKey="{task>/phase}" width="100%" items="{task>/phases}">
+					<core:Item key="{task>id}" text="{task>label}" />
+				</Select>
+				<Label text="{i18n>coAddTaskName}" labelFor="coTaskName" required="true" class="sapUiSmallMarginTop" />
+				<Input id="coTaskName" value="{task>/title}" valueLiveUpdate="true" maxLength="300" placeholder="{i18n>coAddTaskNameHint}" />
+			</VBox>
+		</content>
+		<beginButton>
+			<Button id="coTaskConfirm" text="{i18n>coAddTaskConfirm}" type="Emphasized" enabled="{= !!${task>/title} &amp;&amp; ${task>/title}.trim().length > 0 &amp;&amp; !${task>/busy}}" press=".onAddTaskConfirm" />
+		</beginButton>
+		<endButton>
+			<Button text="{i18n>cancel}" press=".onAddTaskCancel" />
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

@@ -19,6 +19,7 @@
 					type="Transparent"
 					press=".onPalette" />
 				<ToolbarSpacer />
+				<ToggleButton id="helpButton" icon="sap-icon://sys-help" text="{i18n>helpButton}" tooltip="{i18n>helpTooltip}" type="Transparent" pressed="{app>/helpOpen}" press=".onHelp" />
 				<Button
 					id="extensionButton"
 					icon="sap-icon://puzzle"

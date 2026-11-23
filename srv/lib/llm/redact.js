@@ -50,6 +50,17 @@ function stripJsComments(src) {
 const stripXmlComments = (src) => src.replace(/<!--[\s\S]*?-->/g, '')
 
 /**
+ * Masks secret-looking values (passwords, tokens, keys, e-mail addresses, credentials in URLs) in plain text such as the
+ * facts about a readiness check or a note. It does not drop comments. Does nothing when redaction is switched off.
+ */
+export function maskSecrets(text, env = process.env) {
+  if (!redactionEnabled(env)) return String(text ?? '')
+  let out = String(text ?? '')
+  for (const [pattern, replacement] of SECRET_PATTERNS) out = out.replace(pattern, replacement)
+  return out
+}
+
+/**
  * @param {string} content file content
  * @param {string} path used to pick the comment syntax
  */

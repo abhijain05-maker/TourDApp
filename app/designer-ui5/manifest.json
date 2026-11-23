@@ -19,6 +19,7 @@
 		}
 	},
 	"sap.ui5": {
+		"resourceRoots": { "tourd": "./tourd/" },
 		"rootView": {
 			"viewName": "tourd.designer.view.App",
 			"type": "XML",
@@ -61,6 +62,12 @@
 				},
 				{
 					"uri": "css/readiness.css"
+				},
+				{
+					"uri": "css/cutover.css"
+				},
+				{
+					"uri": "css/mobile.css"
 				}
 			]
 		},

@@ -1,0 +1,317 @@
+/* Cutover feature: only what the standard controls do not give. Colours come from the theme variables, so light and dark follow.
+   The readiness rules (tourdR...) are reused for rows, details and the hero. */
+
+.tourdFeatureSwitch {
+	max-width: 100%;
+}
+
+.tourdTileText {
+	font-size: 1.25rem;
+	font-weight: 700;
+	line-height: 1.3;
+	color: var(--sapTile_TitleTextColor, var(--sapTextColor));
+	padding-top: 0.5rem;
+}
+
+/* ---- plans ---- */
+
+.tourdCoList .sapMListUl {
+	background: transparent;
+	padding: 0;
+}
+
+.tourdCoCard {
+	margin: 0 0 0.5rem;
+	border-left: 4px solid var(--sapList_BorderColor);
+	cursor: pointer;
+}
+
+.tourdCoCard[data-status="running"] {
+	border-left-color: var(--sapInformativeElementColor, var(--sapHighlightColor));
+}
+
+.tourdCoCard[data-status="done"] {
+	border-left-color: var(--sapPositiveElementColor);
+}
+
+.tourdCoCard[data-status="cancelled"] {
+	opacity: 0.65;
+}
+
+.tourdCoCardBody {
+	padding: 0.875rem 1rem;
+	gap: 1rem;
+}
+
+.tourdCoCardIcon {
+	flex: none;
+	font-size: 1.5rem;
+	color: var(--sapContent_IconColor);
+}
+
+.tourdCoCardMain {
+	flex: 1 1 auto;
+	min-width: 0;
+	gap: 0.125rem;
+}
+
+.tourdCoCardSide {
+	flex: none;
+	min-width: 6rem;
+}
+
+.tourdCoCardActions {
+	flex: none;
+}
+
+.tourdCoBar {
+	margin-top: 0.5rem;
+	max-width: 28rem;
+}
+
+/* ---- runbook ---- */
+
+.tourdCoHead {
+	gap: 0.75rem 1rem;
+}
+
+.tourdCoActions {
+	gap: 0.5rem;
+}
+
+.tourdCoDecision {
+	padding: 0.75rem 1rem;
+}
+
+.tourdCoViews {
+	align-self: flex-start;
+	max-width: 100%;
+}
+
+.tourdCoNo {
+	flex: none;
+	min-width: 1.75rem;
+	text-align: right;
+	color: var(--sapContent_LabelColor);
+	font-variant-numeric: tabular-nums;
+}
+
+.tourdRRow[data-status="running"] {
+	border-left-color: var(--sapInformativeElementColor, var(--sapHighlightColor));
+}
+
+.tourdRRow[data-status="blocked"] {
+	border-left-color: var(--sapNegativeElementColor);
+}
+
+.tourdRRow[data-status="done"] {
+	border-left-color: var(--sapPositiveElementColor);
+}
+
+.tourdRRow[data-status="skipped"] {
+	opacity: 0.65;
+}
+
+.tourdRRow[data-stale="true"] {
+	border-left-style: dashed;
+}
+
+.tourdRRow[data-offplan="true"] {
+	background-image: repeating-linear-gradient(135deg, transparent 0 8px, var(--sapList_AlternatingBackground, transparent) 8px 16px);
+}
+
+.tourdCoTitleInput {
+	width: 100%;
+}
+
+.tourdCoTwo {
+	gap: 0.75rem;
+	align-items: flex-end;
+}
+
+.tourdCoMinutes {
+	flex: none;
+	width: 9rem;
+}
+
+.tourdCoMove {
+	margin-top: 1rem;
+}
+
+/* ---- timeline ---- */
+
+.tourdCoTimeline,
+.tourdCoLog {
+	padding: 1rem;
+	box-sizing: border-box;
+}
+
+.tourdTl {
+	--tourdTlLabel: 18rem;
+	margin-top: 0.75rem;
+	overflow-x: auto;
+}
+
+.tourdTlRow {
+	display: flex;
+	align-items: center;
+	min-height: 1.75rem;
+	gap: 0.75rem;
+}
+
+.tourdTlLabel {
+	flex: none;
+	width: var(--tourdTlLabel);
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	font-size: var(--sapFontSmallSize);
+	color: var(--sapTextColor);
+}
+
+.tourdTlTrack {
+	position: relative;
+	flex: 1 1 auto;
+	min-width: 24rem;
+	height: 1rem;
+	background: var(--sapList_AlternatingBackground, transparent);
+	border-radius: 0.25rem;
+}
+
+.tourdTlAxis {
+	height: 1.25rem;
+	background: transparent;
+	border-bottom: 1px solid var(--sapList_BorderColor);
+}
+
+.tourdTlTick {
+	position: absolute;
+	top: 0;
+	transform: translateX(-50%);
+	font-size: var(--sapFontSmallSize);
+	color: var(--sapContent_LabelColor);
+	white-space: nowrap;
+}
+
+.tourdTlTick:first-child {
+	transform: none;
+}
+
+.tourdTlTickEnd {
+	transform: translateX(-100%);
+}
+
+.tourdTlPhase {
+	margin: 0.75rem 0 0.25rem;
+	font-weight: 700;
+	font-size: var(--sapFontSmallSize);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--sapContent_LabelColor);
+}
+
+.tourdTlBar {
+	position: absolute;
+	top: 0.1875rem;
+	height: 0.625rem;
+	border-radius: 0.25rem;
+	background: var(--sapNeutralElementColor, var(--sapContent_NonInteractiveIconColor));
+}
+
+.tourdTlRow[data-status="running"] .tourdTlBar {
+	background: var(--sapInformativeElementColor, var(--sapHighlightColor));
+}
+
+.tourdTlRow[data-status="done"] .tourdTlBar {
+	background: var(--sapPositiveElementColor);
+}
+
+.tourdTlRow[data-status="blocked"] .tourdTlBar {
+	background: var(--sapNegativeElementColor);
+}
+
+.tourdTlRow[data-status="skipped"] .tourdTlBar {
+	opacity: 0.4;
+}
+
+.tourdTlRow[data-critical="true"] .tourdTlBar {
+	outline: 2px solid var(--sapButton_Emphasized_Background, var(--sapBrandColor));
+	outline-offset: 1px;
+}
+
+.tourdTlEmpty {
+	padding: 1.5rem 0;
+	color: var(--sapContent_LabelColor);
+}
+
+@media (max-width: 700px) {
+	.tourdCoCardBody {
+		flex-wrap: wrap;
+	}
+
+	.tourdTl {
+		--tourdTlLabel: 10rem;
+	}
+}
+
+/* ---- AI helpers: explain a check, retrospective, import ---- */
+
+.tourdRAiBar {
+	margin-top: 0.5rem;
+	gap: 0.5rem;
+}
+
+/* what an AI said: set apart from the facts, so it is never read as one */
+.tourdRAi {
+	margin-top: 0.75rem;
+	padding: 0.75rem 1rem;
+	border-left: 3px solid var(--sapInformativeElementColor, var(--sapHighlightColor));
+	border-radius: 0.25rem;
+	background: var(--sapInformationBackground, var(--sapList_AlternatingBackground));
+	gap: 0.25rem;
+}
+
+.tourdRAiSummary {
+	margin-top: 0.25rem;
+	font-weight: 600;
+}
+
+.tourdRAiCause {
+	margin: 0.375rem 0 0.5rem;
+	gap: 0.125rem;
+}
+
+.tourdCoRetro {
+	padding: 1rem;
+	box-sizing: border-box;
+}
+
+.tourdCoRetroBody {
+	margin-top: 0.75rem;
+	gap: 0.25rem;
+}
+
+.tourdCoImpField {
+	margin-top: 0.25rem;
+	gap: 0.75rem;
+}
+
+.tourdCoImpLabel {
+	flex: none;
+	width: 9rem;
+}
+
+.tourdCoImpRow {
+	padding: 0.375rem 0.25rem;
+	gap: 0.75rem;
+}
+
+.tourdCoImpPhase {
+	flex: none;
+	min-width: 7.5rem;
+}
+
+.tourdCoImpMain {
+	flex: 1 1 auto;
+	min-width: 0;
+}

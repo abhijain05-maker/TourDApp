@@ -1,6 +1,6 @@
 sap.ui.define(
-	["sap/ui/core/UIComponent", "sap/ui/model/json/JSONModel", "sap/ui/core/EventBus", "sap/ui/Device", "tourd/designer/util/Api", "tourd/designer/util/Theme", "tourd/designer/util/Readiness"],
-	function (UIComponent, JSONModel, EventBus, Device, Api, Theme, Readiness) {
+	["sap/ui/core/UIComponent", "sap/ui/model/json/JSONModel", "sap/ui/core/EventBus", "sap/ui/Device", "tourd/designer/util/Api", "tourd/designer/util/Theme", "tourd/designer/util/Readiness", "tourd/designer/util/Cutover"],
+	function (UIComponent, JSONModel, EventBus, Device, Api, Theme, Readiness, Cutover) {
 		"use strict";
 
 		return UIComponent.extend("tourd.designer.Component", {
@@ -27,9 +27,16 @@ sap.ui.define(
 				// the readiness checklist of the open project: shared by its tabs and the tiles of the project page
 				this.readiness = new Readiness(this);
 				this.setModel(this.readiness.model, "readiness");
+				// the cutover plans of the open project: shared by its tabs and the tiles of the project page
+				this.cutover = new Cutover(this);
+				this.setModel(this.cutover.model, "cutover");
 				Theme.init();
 				this.refreshProjects();
 				this.getRouter().initialize();
+				var oHelpOwner = this;
+				sap.ui.require(["tourd/HelpLayer"], function (HelpLayer) {
+					HelpLayer.start(sap.ui.require.toUrl("tourd/help.json"), { component: oHelpOwner });
+				});
 			},
 
 			/** The side navigation and the command palette list the newest projects. */

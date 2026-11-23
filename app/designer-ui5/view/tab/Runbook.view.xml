@@ -1,0 +1,327 @@
+<mvc:View
+	controllerName="tourd.designer.controller.tab.Runbook"
+	xmlns="sap.m"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:core="sap.ui.core"
+	xmlns:layout="sap.ui.layout"
+	xmlns:tourd="tourd.designer.control">
+	<VBox class="tourdStack sapUiSmallMargin" renderType="Bare">
+		<MessageStrip id="rbError" type="Error" showIcon="true" text="{= ${view>/error} || ${cutover>/error}}" visible="{= !!${view>/error} || !!${cutover>/error}}" />
+
+		<!-- no plan open -->
+		<VBox id="rbNoPlan" class="tourdEmpty tourdCard" alignItems="Center" visible="{= !!${cutover>/loaded} &amp;&amp; !${cutover>/plan}}">
+			<core:Icon src="sap-icon://list" class="tourdEmptyIcon" />
+			<Title text="{i18n>coRbNoPlanTitle}" level="H4" />
+			<Text text="{i18n>coRbNoPlanText}" class="tourdMuted tourdEmptyText" />
+			<Button text="{i18n>coGoPlans}" type="Emphasized" press=".onPlans" />
+		</VBox>
+
+		<VBox id="rbPlan" renderType="Bare" class="tourdStack" visible="{= !!${cutover>/plan}}">
+			<!-- the plan and what can be done with it -->
+			<HBox justifyContent="SpaceBetween" wrap="Wrap" alignItems="Center" class="tourdCoHead">
+				<HBox alignItems="Center" wrap="Wrap" class="tourdGrow">
+					<Select id="rbPlanSelect" selectedKey="{cutover>/planId}" items="{cutover>/plans}" change=".onPlanChange" width="16rem" class="sapUiSmallMarginEnd">
+						<core:Item key="{cutover>ID}" text="{cutover>name}" />
+					</Select>
+					<ObjectStatus id="rbType" text="{cutover>/plan/typeLabel}" inverted="true" class="sapUiTinyMarginEnd" />
+					<ObjectStatus id="rbStatus" text="{cutover>/plan/statusText}" state="{cutover>/plan/statusState}" icon="{cutover>/plan/statusIcon}" class="sapUiSmallMarginEnd" />
+					<Text id="rbLine" text="{cutover>/plan/line}" class="tourdMuted" />
+				</HBox>
+				<HBox wrap="Wrap" class="tourdCoActions">
+					<Button id="rbStart" text="{i18n>coStartPlan}" icon="sap-icon://play" type="Emphasized" visible="{cutover>/plan/isDraft}" press=".onStartPlan" />
+					<Button id="rbFinish" text="{i18n>coFinishPlan}" icon="sap-icon://sys-enter-2" type="Emphasized" visible="{cutover>/plan/isRunning}" press=".onFinishPlan" />
+					<Button id="rbReopen" text="{i18n>coReopenPlan}" icon="sap-icon://undo" visible="{cutover>/plan/isClosed}" press=".onReopenPlan" />
+					<Button id="rbEdit" text="{i18n>coEditPlan}" icon="sap-icon://edit" press=".onEditPlan" />
+					<Button id="rbDraft" text="{i18n>coDraft}" icon="sap-icon://create-form" tooltip="{i18n>coDraftTip}" busy="{view>/drafting}" press=".onDraft" />
+					<Button id="rbAdd" text="{i18n>coAddTask}" icon="sap-icon://add" press=".onAddTask" />
+					<MenuButton id="rbExport" text="{i18n>coExport}" icon="sap-icon://download" enabled="{cutover>/plan/hasTasks}">
+						<menu>
+							<Menu>
+								<MenuItem text="{i18n>coExportCsv}" icon="sap-icon://excel-attachment" press=".onExportCsv" />
+								<MenuItem text="{i18n>coExportMd}" icon="sap-icon://document-text" press=".onExportMarkdown" />
+							</Menu>
+						</menu>
+					</MenuButton>
+				</HBox>
+			</HBox>
+
+			<MessageStrip id="rbScheduleError" type="Error" showIcon="true" text="{cutover>/plan/scheduleError}" visible="{= !!${cutover>/plan/scheduleError}}" />
+
+			<!-- how far it is -->
+			<HBox id="rbHero" class="tourdRHero tourdCard" alignItems="Center" wrap="Wrap">
+				<tourd:ProgressRing id="rbRing" value="{= ${cutover>/plan/progress} || 0}" state="{= ${cutover>/plan/progress} === 1 ? 'Success' : 'None'}" caption="{i18n>coRingCaption}" label="{i18n>coRingLabel}" />
+				<VBox renderType="Bare" class="tourdRHeroBody">
+					<Title id="rbHeroTitle" text="{cutover>/plan/doneText}" level="H3" />
+					<Text id="rbTimes" text="{cutover>/plan/timeText}" class="tourdMuted" />
+					<HBox wrap="Wrap" class="tourdRStats">
+						<ObjectStatus id="rbStatRunning" text="{= ${i18n>coStatRunning} + ' ' + ${cutover>/plan/summary/running}}" state="{= ${cutover>/plan/summary/running} > 0 ? 'Information' : 'None'}" icon="sap-icon://play" class="tourdRStat" />
+						<ObjectStatus id="rbStatBlocked" text="{= ${i18n>coStatBlocked} + ' ' + ${cutover>/plan/summary/blocked}}" state="{= ${cutover>/plan/summary/blocked} > 0 ? 'Error' : 'None'}" icon="sap-icon://error" class="tourdRStat" />
+						<ObjectStatus id="rbStatPlanned" text="{= ${i18n>coStatPlanned} + ' ' + ${cutover>/plan/summary/planned}}" icon="sap-icon://pending" class="tourdRStat" />
+						<ObjectStatus id="rbStatDone" text="{= ${i18n>coStatDone} + ' ' + ${cutover>/plan/summary/done}}" state="Success" icon="sap-icon://sys-enter-2" class="tourdRStat" />
+					</HBox>
+					<Text text="{= ${i18n>coCopiedFrom} + ' ' + ${cutover>/plan/copiedFromName}}" class="tourdMeta" visible="{= !!${cutover>/plan/copiedFromName}}" />
+				</VBox>
+			</HBox>
+
+			<!-- the readiness gate and the decision -->
+			<MessageStrip id="rbGate" type="{cutover>/plan/gate/state}" showIcon="true" text="{= ${cutover>/plan/gate/text} + (${cutover>/plan/gate/titles} ? ': ' + ${cutover>/plan/gate/titles} : '')}">
+				<link>
+					<Link text="{i18n>coOpenChecklist}" press=".onChecklist" />
+				</link>
+			</MessageStrip>
+
+			<VBox id="rbDecision" class="tourdCoDecision tourdCard" renderType="Bare">
+				<HBox alignItems="Center" wrap="Wrap">
+					<Title text="{i18n>coDecisionTitle}" level="H5" class="sapUiSmallMarginEnd" />
+					<ToggleButton id="rbGo" text="{i18n>coGo}" icon="sap-icon://sys-enter-2" type="Accept" pressed="{= ${cutover>/plan/decision} === 'go'}" press=".onDecide" class="sapUiTinyMarginEnd">
+						<customData><core:CustomData key="decision" value="go" /></customData>
+					</ToggleButton>
+					<ToggleButton id="rbNoGo" text="{i18n>coNoGo}" icon="sap-icon://error" type="Reject" pressed="{= ${cutover>/plan/decision} === 'nogo'}" press=".onDecide" class="sapUiTinyMarginEnd">
+						<customData><core:CustomData key="decision" value="nogo" /></customData>
+					</ToggleButton>
+					<Button text="{i18n>coClearDecision}" type="Transparent" visible="{= !!${cutover>/plan/decision}}" press=".onClearDecision" />
+					<Text text="{cutover>/plan/decidedText}" class="tourdMeta sapUiSmallMarginBegin" visible="{= !!${cutover>/plan/decidedText}}" />
+				</HBox>
+				<TextArea id="rbDecisionNote" value="{view>/decisionNote}" rows="2" growing="true" growingMaxLines="6" width="100%" maxLength="2000" placeholder="{i18n>coDecisionNoteHint}" change=".onDecisionNote" visible="{= !!${cutover>/plan/decision}}" class="sapUiTinyMarginTop" />
+			</VBox>
+
+			<SegmentedButton id="rbViews" selectedKey="{view>/view}" class="tourdCoViews">
+				<items>
+					<SegmentedButtonItem key="tasks" text="{= ${i18n>coViewTasks} + ' (' + ${cutover>/tasks}.length + ')'}" icon="sap-icon://list" />
+					<SegmentedButtonItem key="timeline" text="{i18n>coViewTimeline}" icon="sap-icon://gantt-bars" />
+					<SegmentedButtonItem key="log" text="{i18n>coViewLog}" icon="sap-icon://history" />
+					<SegmentedButtonItem key="retro" text="{i18n>coViewRetro}" icon="sap-icon://business-objects-experience" />
+				</items>
+			</SegmentedButton>
+
+			<!-- empty plan -->
+			<VBox id="rbNoTasks" class="tourdEmpty tourdCard" alignItems="Center" visible="{= !${cutover>/plan/hasTasks} &amp;&amp; ${cutover>/tasks}.length === 0}">
+				<core:Icon src="sap-icon://create-form" class="tourdEmptyIcon" />
+				<Title text="{i18n>coNoTasksTitle}" level="H4" />
+				<Text text="{i18n>coNoTasksText}" class="tourdMuted tourdEmptyText" />
+				<Button text="{i18n>coDraft}" icon="sap-icon://create-form" type="Emphasized" busy="{view>/drafting}" press=".onDraft" />
+			</VBox>
+
+			<!-- the tasks -->
+			<VBox id="rbTasksPane" renderType="Bare" class="tourdStack" visible="{= ${view>/view} === 'tasks' &amp;&amp; ${cutover>/tasks}.length > 0}">
+				<OverflowToolbar class="tourdToolbar">
+					<SearchField id="rbSearch" width="18rem" placeholder="{i18n>coSearch}" value="{view>/query}" liveChange=".onFilter" search=".onFilter" />
+					<Select id="rbPhaseFilter" selectedKey="{view>/phase}" change=".onFilter" width="11rem" items="{view>/phaseChoices}">
+						<core:Item key="{view>key}" text="{view>text}" />
+					</Select>
+					<Select id="rbStatusFilter" selectedKey="{view>/status}" change=".onFilter" width="11rem" items="{view>/statusChoices}">
+						<core:Item key="{view>key}" text="{view>text}" />
+					</Select>
+					<ToolbarSpacer />
+					<Text id="rbCount" text="{view>/countText}" class="tourdMuted" />
+				</OverflowToolbar>
+
+				<layout:DynamicSideContent id="rbSplit" class="tourdRSplit" sideContentFallDown="BelowM" sideContentVisibility="AlwaysShow" sideContentPosition="End" showSideContent="true" containerQuery="true">
+					<layout:mainContent>
+						<List id="rbTasks" items="{view>/shown}" visible="{= !${view>/phone} || !${view>/hasSel}}" mode="None" showSeparators="None" noDataText="{i18n>coNoMatch}" growing="true" growingThreshold="80" growingScrollToLoad="false" class="tourdRList">
+							<CustomListItem type="Active" press=".onSelect" class="tourdRRow tourdCard tourdCoTask">
+								<customData>
+									<core:CustomData key="status" value="{view>status}" writeToDom="true" />
+									<core:CustomData key="picked" value="{= ${view>ID} === ${view>/selID} ? 'true' : 'false'}" writeToDom="true" />
+									<core:CustomData key="stale" value="{= ${view>stale} ? 'true' : 'false'}" writeToDom="true" />
+									<core:CustomData key="offplan" value="{= ${view>offPlan} ? 'true' : 'false'}" writeToDom="true" />
+								</customData>
+								<HBox alignItems="Center" class="tourdRRowBody">
+									<Text text="{view>number}" class="tourdCoNo" />
+									<VBox renderType="Bare" class="tourdRRowMain">
+										<HBox alignItems="Center" wrap="Wrap">
+											<Text text="{view>title}" class="tourdBold tourdRRowTitle" />
+											<ObjectStatus text="{i18n>coStale}" state="Warning" inverted="true" visible="{view>stale}" tooltip="{i18n>coStaleTip}" class="sapUiTinyMarginBegin" />
+											<ObjectStatus text="{i18n>coCritical}" state="Information" inverted="true" visible="{view>critical}" tooltip="{i18n>coCriticalTip}" class="sapUiTinyMarginBegin" />
+											<ObjectStatus text="{i18n>coOverrun}" state="Warning" visible="{view>overrun}" class="sapUiTinyMarginBegin" />
+										</HBox>
+										<Text text="{view>metaText}" class="tourdMuted" maxLines="1" />
+									</VBox>
+									<ObjectStatus text="{view>statusText}" state="{view>statusState}" icon="{view>statusIcon}" class="tourdRRowStatus" />
+									<Button icon="sap-icon://play" type="Transparent" tooltip="{i18n>coMarkRunning}" press=".onQuick" class="tourdRQuick">
+										<customData><core:CustomData key="status" value="running" /></customData>
+									</Button>
+									<Button icon="sap-icon://accept" type="Transparent" tooltip="{i18n>coMarkDone}" press=".onQuick" class="tourdRQuick tourdRQuickOk">
+										<customData><core:CustomData key="status" value="done" /></customData>
+									</Button>
+									<Button icon="sap-icon://decline" type="Transparent" tooltip="{i18n>coMarkBlocked}" press=".onQuick" class="tourdRQuick tourdRQuickNo">
+										<customData><core:CustomData key="status" value="blocked" /></customData>
+									</Button>
+								</HBox>
+							</CustomListItem>
+						</List>
+					</layout:mainContent>
+
+					<layout:sideContent>
+						<VBox id="rbDetailEmpty" class="tourdRDetail tourdCard tourdEmpty" alignItems="Center" visible="{= !${view>/hasSel} &amp;&amp; !${view>/phone}}">
+							<core:Icon src="sap-icon://hint" class="tourdEmptyIcon" />
+							<Text text="{i18n>coPickOne}" class="tourdMuted tourdEmptyText" />
+						</VBox>
+
+						<VBox id="rbDetail" class="tourdRDetail tourdCard" renderType="Bare" visible="{view>/hasSel}">
+							<HBox alignItems="Start" justifyContent="SpaceBetween">
+								<VBox renderType="Bare" class="tourdGrow">
+									<Text text="{= '#' + ${view>/sel/number} + ' · ' + ${view>/sel/phaseLabel}}" class="tourdMeta" />
+									<Input id="rbTitle" value="{view>/sel/title}" maxLength="300" change=".onSaveTitle" class="tourdCoTitleInput" />
+								</VBox>
+								<Button icon="sap-icon://decline" type="Transparent" tooltip="{i18n>close}" press=".onCloseDetail" />
+							</HBox>
+
+							<Label text="{i18n>coStatusLabel}" class="tourdRLabel" />
+							<HBox id="rbAnswer" wrap="Wrap" items="{cutover>/meta/statuses}" class="tourdRAnswer">
+								<ToggleButton text="{cutover>label}" icon="{cutover>icon}" pressed="{= ${view>/sel/status} === ${cutover>id}}" press=".onStatus" class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />
+							</HBox>
+							<Text id="rbTimesOfTask" text="{view>/sel/timesText}" class="tourdMeta" visible="{= !!${view>/sel/timesText}}" />
+
+							<MessageStrip type="Warning" showIcon="true" text="{i18n>coStaleHint}" visible="{view>/sel/stale}" class="sapUiTinyMarginTop" />
+
+							<Label text="{i18n>coTaskPhase}" class="tourdRLabel" />
+							<Select id="rbPhase" selectedKey="{view>/sel/phase}" width="100%" items="{cutover>/meta/phases}" change=".onSavePhase">
+								<core:Item key="{cutover>id}" text="{cutover>label}" />
+							</Select>
+
+							<HBox class="tourdCoTwo">
+								<VBox renderType="Bare" class="tourdGrow">
+									<Label text="{i18n>coOwner}" class="tourdRLabel" />
+									<Input id="rbOwner" value="{view>/sel/owner}" maxLength="120" placeholder="{i18n>coOwnerHint}" change=".onSaveOwner" />
+								</VBox>
+								<VBox renderType="Bare" class="tourdCoMinutes">
+									<Label text="{i18n>coMinutes}" class="tourdRLabel" />
+									<StepInput id="rbMinutes" value="{view>/sel/plannedMinutes}" min="0" max="43200" step="5" change=".onSaveMinutes" />
+								</VBox>
+							</HBox>
+
+							<Label text="{i18n>coWaits}" class="tourdRLabel" />
+							<CheckBox id="rbAfterPrevious" text="{i18n>coAfterPrevious}" selected="{view>/sel/afterPrevious}" select=".onAfterPrevious" visible="{= !${view>/sel/offPlan}}" />
+							<MultiComboBox id="rbDeps" selectedKeys="{view>/sel/deps}" items="{view>/depChoices}" width="100%" placeholder="{i18n>coWaitsHint}" selectionFinish=".onSaveDeps" visible="{= !${view>/sel/afterPrevious} &amp;&amp; !${view>/sel/offPlan}}">
+								<core:Item key="{view>key}" text="{view>text}" />
+							</MultiComboBox>
+							<Text text="{i18n>coOffPlan}" class="tourdMeta" visible="{view>/sel/offPlan}" />
+
+							<Label text="{i18n>coSteps}" class="tourdRLabel" />
+							<TextArea id="rbDetailText" value="{view>/sel/detail}" rows="4" growing="true" growingMaxLines="12" width="100%" maxLength="4000" placeholder="{i18n>coStepsHint}" change=".onSaveDetail" />
+							<Label text="{i18n>coRollbackLabel}" class="tourdRLabel" />
+							<TextArea id="rbRollback" value="{view>/sel/rollback}" rows="2" growing="true" growingMaxLines="8" width="100%" maxLength="2000" placeholder="{i18n>coRollbackHint}" change=".onSaveRollback" />
+							<Label text="{i18n>coNote}" class="tourdRLabel" />
+							<TextArea id="rbNote" value="{view>/sel/note}" rows="2" growing="true" growingMaxLines="8" width="100%" maxLength="2000" placeholder="{i18n>coNoteHint}" change=".onSaveNote" />
+
+							<Text text="{i18n>coFromReadiness}" class="tourdMeta sapUiSmallMarginTop" visible="{view>/sel/generated}" />
+
+							<HBox class="tourdCoMove">
+								<Button id="rbUp" icon="sap-icon://navigation-up-arrow" text="{i18n>coMoveUp}" press=".onMove">
+									<customData><core:CustomData key="delta" value="-1" /></customData>
+								</Button>
+								<Button id="rbDown" icon="sap-icon://navigation-down-arrow" text="{i18n>coMoveDown}" press=".onMove" class="sapUiTinyMarginBegin">
+									<customData><core:CustomData key="delta" value="1" /></customData>
+								</Button>
+							</HBox>
+							<Button id="rbDeleteTask" text="{i18n>coDeleteTask}" icon="sap-icon://delete" type="Reject" class="tourdRRemove" press=".onDeleteTask" />
+						</VBox>
+					</layout:sideContent>
+				</layout:DynamicSideContent>
+			</VBox>
+
+			<!-- the timeline -->
+			<VBox id="rbTimelinePane" class="tourdCard tourdCoTimeline" renderType="Bare" visible="{= ${view>/view} === 'timeline'}">
+				<Text text="{i18n>coTimelineHint}" class="tourdMuted" />
+				<core:HTML id="rbTimelineHtml" content="{view>/timelineHtml}" />
+			</VBox>
+
+			<!-- the retrospective of the run: the numbers, and an AI's reading when asked -->
+			<VBox id="rbRetroPane" class="tourdCard tourdCoRetro" renderType="Bare" visible="{= ${view>/view} === 'retro'}">
+				<HBox justifyContent="SpaceBetween" wrap="Wrap" alignItems="Center">
+					<VBox renderType="Bare" class="tourdGrow">
+						<Title text="{i18n>coRetroTitle}" level="H4" />
+						<Text text="{i18n>coRetroIntro}" class="tourdMuted" />
+					</VBox>
+					<HBox wrap="Wrap" alignItems="Center" class="tourdCoActions">
+						<CheckBox id="rbRetroAi" text="{i18n>coRetroAskAi}" selected="{view>/retro/useAi}" visible="{view>/retro/aiAvailable}" />
+						<Select id="rbRetroProvider" selectedKey="{view>/retro/provider}" items="{view>/retro/providers}" visible="{= ${view>/retro/aiAvailable} &amp;&amp; ${view>/retro/providers}.length > 1 &amp;&amp; !!${view>/retro/useAi}}">
+							<core:Item key="{view>id}" text="{view>label}" />
+						</Select>
+						<Button id="rbRetroRun" text="{= ${cutover>/retro} ? ${i18n>coRetroRunAgain} : ${i18n>coRetroRun}}" icon="sap-icon://business-objects-experience" type="Emphasized" busy="{view>/retro/busy}" press=".onRetro" />
+					</HBox>
+				</HBox>
+				<Text text="{i18n>coRetroPrivacy}" class="tourdMeta" visible="{= !!${view>/retro/useAi} &amp;&amp; !!${view>/retro/aiAvailable}}" />
+				<MessageStrip id="rbRetroAiError" type="Warning" showIcon="true" text="{= ${i18n>coRetroAiFailed} + ' ' + ${cutover>/retro/aiError}}" visible="{= !!${cutover>/retro/aiError}}" class="sapUiSmallMarginTop" />
+
+				<VBox id="rbRetroEmpty" class="tourdEmpty" alignItems="Center" visible="{= !${cutover>/retro}}">
+					<core:Icon src="sap-icon://business-objects-experience" class="tourdEmptyIcon" />
+					<Text text="{i18n>coRetroEmpty}" class="tourdMuted tourdEmptyText" />
+				</VBox>
+
+				<VBox id="rbRetro" renderType="Bare" visible="{= !!${cutover>/retro}}" class="tourdCoRetroBody">
+					<Text text="{cutover>/retro/meta}" class="tourdMeta" />
+					<HBox wrap="Wrap" class="tourdRStats">
+						<ObjectStatus id="rbRetroPlanned" text="{= ${i18n>coRetroPlanned} + ' ' + ${cutover>/retro/plannedText}}" icon="sap-icon://pending" class="tourdRStat" />
+						<ObjectStatus id="rbRetroActual" text="{= ${i18n>coRetroTook} + ' ' + ${cutover>/retro/actualText} + (${cutover>/retro/deltaText} ? ' (' + ${cutover>/retro/deltaText} + ')' : '')}" state="{= ${cutover>/retro/late} ? 'Warning' : 'None'}" icon="sap-icon://history" class="tourdRStat" />
+						<ObjectStatus text="{cutover>/retro/countsText}" icon="sap-icon://list" class="tourdRStat" />
+					</HBox>
+
+					<!-- what the numbers say: no AI needed -->
+					<Title text="{i18n>coRetroNumbers}" level="H5" class="tourdRSection" />
+					<Text id="rbRetroSummary" text="{cutover>/retro/rules/summary}" />
+					<VBox visible="{cutover>/retro/rules/hasProblems}" renderType="Bare">
+						<Label text="{i18n>coRetroProblems}" class="tourdRLabel" />
+						<VBox items="{cutover>/retro/rules/problems}" renderType="Bare">
+							<VBox renderType="Bare" class="tourdRAiCause">
+								<Text text="{cutover>title}" class="tourdBold" />
+								<Text text="{cutover>what}" />
+								<Text text="{= ${i18n>coRetroSuggest} + ' ' + ${cutover>suggestion}}" class="tourdMuted" />
+							</VBox>
+						</VBox>
+					</VBox>
+					<VBox visible="{cutover>/retro/rules/hasWentWell}" renderType="Bare">
+						<Label text="{i18n>coRetroWentWell}" class="tourdRLabel" />
+						<VBox items="{cutover>/retro/rules/wentWell}" renderType="Bare"><Text text="{= '• ' + ${cutover>text}}" /></VBox>
+					</VBox>
+					<VBox visible="{cutover>/retro/rules/hasChanges}" renderType="Bare">
+						<Label text="{i18n>coRetroChanges}" class="tourdRLabel" />
+						<VBox items="{cutover>/retro/rules/changes}" renderType="Bare"><Text text="{= '• ' + ${cutover>text}}" /></VBox>
+					</VBox>
+					<Button id="rbRetroNext" text="{i18n>coRetroNext}" icon="sap-icon://duplicate" class="sapUiSmallMarginTop" visible="{cutover>/retro/canCopy}" press=".onRetroNext" />
+
+					<!-- the reading of an AI -->
+					<VBox id="rbRetroAiBox" class="tourdRAi" renderType="Bare" visible="{cutover>/retro/hasAi}">
+						<HBox alignItems="Center">
+							<ObjectStatus text="{i18n>rAiBadge}" state="Information" inverted="true" class="sapUiTinyMarginEnd" />
+							<Title text="{i18n>coRetroAiTitle}" level="H5" />
+						</HBox>
+						<Text id="rbRetroAiSummary" text="{cutover>/retro/ai/summary}" class="tourdRAiSummary" />
+						<VBox visible="{cutover>/retro/ai/hasProblems}" renderType="Bare">
+							<Label text="{i18n>coRetroProblems}" class="tourdRLabel" />
+							<VBox items="{cutover>/retro/ai/problems}" renderType="Bare">
+								<VBox renderType="Bare" class="tourdRAiCause">
+									<Text text="{cutover>title}" class="tourdBold" />
+									<Text text="{cutover>what}" />
+									<Text text="{= ${i18n>coRetroSuggest} + ' ' + ${cutover>suggestion}}" class="tourdMuted" />
+								</VBox>
+							</VBox>
+						</VBox>
+						<VBox visible="{cutover>/retro/ai/hasChanges}" renderType="Bare">
+							<Label text="{i18n>coRetroChanges}" class="tourdRLabel" />
+							<VBox items="{cutover>/retro/ai/changes}" renderType="Bare"><Text text="{= '• ' + ${cutover>text}}" /></VBox>
+						</VBox>
+						<VBox visible="{cutover>/retro/ai/hasWentWell}" renderType="Bare">
+							<Label text="{i18n>coRetroWentWell}" class="tourdRLabel" />
+							<VBox items="{cutover>/retro/ai/wentWell}" renderType="Bare"><Text text="{= '• ' + ${cutover>text}}" /></VBox>
+						</VBox>
+						<VBox visible="{cutover>/retro/ai/hasRisks}" renderType="Bare">
+							<Label text="{i18n>coRetroRisks}" class="tourdRLabel" />
+							<VBox items="{cutover>/retro/ai/risks}" renderType="Bare"><Text text="{= '• ' + ${cutover>text}}" /></VBox>
+						</VBox>
+						<Text text="{i18n>rAiSuggestion}" class="tourdMeta sapUiSmallMarginTop" />
+					</VBox>
+				</VBox>
+			</VBox>
+
+			<!-- the log -->
+			<VBox id="rbLogPane" class="tourdCard tourdCoLog" renderType="Bare" visible="{= ${view>/view} === 'log'}">
+				<Text text="{i18n>coLogEmpty}" class="tourdMuted" visible="{= ${cutover>/log}.length === 0}" />
+				<List id="rbLog" items="{cutover>/log}" showSeparators="Inner" backgroundDesign="Transparent" visible="{= ${cutover>/log}.length > 0}">
+					<StandardListItem title="{cutover>text}" description="{= ${cutover>when} + (${cutover>by} ? ' · ' + ${cutover>by} : '')}" icon="sap-icon://history" />
+				</List>
+			</VBox>
+		</VBox>
+	</VBox>
+</mvc:View>

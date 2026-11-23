@@ -50,7 +50,7 @@
 							<OverflowToolbar>
 								<core:Icon src="sap-icon://settings" />
 								<Title text="{i18n>planSettings}" level="H5" />
-								<Text text="{view>/settingsSummary}" class="tourdMuted" />
+								<Text text="{view>/settingsSummary}" class="tourdMuted tourdHideOnPhone" />
 							</OverflowToolbar>
 						</headerToolbar>
 						<VBox class="tourdStack" renderType="Bare">
@@ -109,12 +109,12 @@
 						</headerToolbar>
 						<Table id="planStepsTable" items="{view>/rows}" width="100%" class="tourdPlanTable">
 							<columns>
-								<Column width="4rem"><Text text="{i18n>planOn}" /></Column>
-								<Column width="6rem"><Text text="{i18n>planWhat}" /></Column>
+								<Column width="3.5rem"><Text text="{i18n>planOn}" /></Column>
+								<Column minScreenWidth="Tablet" demandPopin="true" width="6rem"><Text text="{i18n>planWhat}" /></Column>
 								<Column><Text text="{i18n>planStep}" /></Column>
 								<Column minScreenWidth="Tablet" demandPopin="true" width="14rem"><Text text="{i18n>tourControl}" /></Column>
 								<Column minScreenWidth="Tablet" demandPopin="true" width="16rem"><Text text="{i18n>planValue}" /></Column>
-								<Column width="10rem" hAlign="End" />
+								<Column width="8rem" hAlign="End" />
 							</columns>
 							<items>
 								<ColumnListItem class="{= ${view>enabled} ? '' : 'tourdOff'}">

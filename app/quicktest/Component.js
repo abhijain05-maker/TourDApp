@@ -32,6 +32,10 @@ sap.ui.define(
 				this.loadProviders();
 				// the screens draw their chips and filters from the vocabulary: wait for it (it is fast, and has a fallback)
 				Meta.load(Api).then(() => this.getRouter().initialize());
+				var oHelpOwner = this;
+				sap.ui.require(["tourd/HelpLayer"], function (HelpLayer) {
+					HelpLayer.start(sap.ui.require.toUrl("tourd/help.json"), { component: oHelpOwner });
+				});
 			},
 
 			/** The side navigation and the command palette list the newest projects. */

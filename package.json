@@ -23,6 +23,7 @@
     "acceptance": "npm run build:player && npm run build:extension && npm run build:designer && playwright test test/e2e/acceptance.spec.js",
     "test:live": "vitest run --config vitest.live.config.js",
     "test:wdi5": "vitest run --config vitest.wdi5.config.js",
+    "help:own": "node scripts/build-own-help.mjs",
     "format": "prettier --write \"{srv,shared,player,sandbox,recorder,extension,test}/**/*.{js,mjs,json}\"",
     "build:cf": "npm run build:designer && npm run build:player && npm run build:extension && node scripts/build-cf.mjs",
     "build:ui5-editor": "npm --prefix designer run build:ui5-editor"

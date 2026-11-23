@@ -36,15 +36,31 @@
 						</VBox>
 					</HBox>
 
-					<!-- the two features of a project: they share the project and its files (the Workspace tab) -->
+					<!-- the features of a project: they share the project and its files (the Workspace tab) -->
 					<HBox id="featureBar" class="tourdFeatureBar" alignItems="Center" wrap="Wrap">
-						<SegmentedButton id="featureSwitch" selectedKey="{view>/feature}" selectionChange=".onFeature" width="26rem" class="tourdFeatureSwitch">
+						<SegmentedButton id="featureSwitch" selectedKey="{view>/feature}" selectionChange=".onFeature" width="38rem" class="tourdFeatureSwitch">
 							<items>
 								<SegmentedButtonItem id="featureGuided" key="guided" text="{i18n>featureGuided}" icon="sap-icon://learning-assistant" />
 								<SegmentedButtonItem id="featureReadiness" key="readiness" text="{i18n>featureReadiness}" icon="sap-icon://task" />
+								<SegmentedButtonItem id="featureCutover" key="cutover" text="{i18n>featureCutover}" icon="sap-icon://calendar" />
 							</items>
 						</SegmentedButton>
-						<Text id="featureHint" text="{= ${view>/feature} === 'readiness' ? ${i18n>featureReadinessHint} : ${i18n>featureGuidedHint}}" class="tourdMuted" />
+						<Text id="featureHint" text="{= ${view>/feature} === 'readiness' ? ${i18n>featureReadinessHint} : ${view>/feature} === 'cutover' ? ${i18n>featureCutoverHint} : ${i18n>featureGuidedHint}}" class="tourdMuted" />
+					</HBox>
+
+					<HBox id="overviewCutover" wrap="Wrap" class="tourdOverview" visible="{= ${view>/feature} === 'cutover'}">
+						<GenericTile id="tilePlans" header="{i18n>tilePlans}" subheader="{i18n>tilePlansHint}" press=".onTile('cutover')" class="sapUiSmallMarginEnd sapUiSmallMarginBottom">
+							<TileContent><NumericContent value="{= ${cutover>/loaded} ? ${cutover>/tiles/plans} : '…'}" icon="sap-icon://calendar" withMargin="false" /></TileContent>
+						</GenericTile>
+						<GenericTile id="tileNext" header="{i18n>tileNextCutover}" subheader="{cutover>/tiles/nextHint}" press=".onTile('cutover')" class="sapUiSmallMarginEnd sapUiSmallMarginBottom">
+							<TileContent><Text text="{cutover>/tiles/nextText}" class="tourdTileText" /></TileContent>
+						</GenericTile>
+						<GenericTile id="tileRehearsals" header="{i18n>tileRehearsals}" subheader="{i18n>tileRehearsalsHint}" press=".onTile('cutover')" class="sapUiSmallMarginEnd sapUiSmallMarginBottom">
+							<TileContent><NumericContent value="{= ${cutover>/loaded} ? ${cutover>/tiles/rehearsals} : '…'}" icon="sap-icon://lab" withMargin="false" /></TileContent>
+						</GenericTile>
+						<GenericTile id="tileBlockers" header="{i18n>tileBlockers}" subheader="{i18n>tileBlockersHint}" tooltip="{i18n>tileBlockersTip}" press=".onTile('checklist')" class="sapUiSmallMarginBottom">
+							<TileContent><NumericContent value="{= ${cutover>/loaded} ? ${cutover>/tiles/blockers} : '…'}" valueColor="{= ${cutover>/tiles/blockers} > 0 ? 'Critical' : 'Good'}" icon="sap-icon://flag" withMargin="false" /></TileContent>
+						</GenericTile>
 					</HBox>
 
 					<HBox id="overviewReadiness" wrap="Wrap" class="tourdOverview" visible="{= ${view>/feature} === 'readiness'}">
@@ -112,6 +128,12 @@
 							</IconTabFilter>
 							<IconTabFilter id="tabChecklist" key="checklist" text="{i18n>tabChecklist}" count="{= ${readiness>/summary} ? ${readiness>/summary/total} : ''}" visible="{= ${view>/feature} === 'readiness'}">
 								<VBox id="paneChecklist" class="tourdPane" renderType="Bare" />
+							</IconTabFilter>
+							<IconTabFilter id="tabCutover" key="cutover" text="{i18n>tabCutoverPlans}" count="{= ${cutover>/loaded} ? ${cutover>/tiles/plans} : ''}" visible="{= ${view>/feature} === 'cutover'}">
+								<VBox id="paneCutover" class="tourdPane" renderType="Bare" />
+							</IconTabFilter>
+							<IconTabFilter id="tabRunbook" key="runbook" text="{i18n>tabRunbook}" visible="{= ${view>/feature} === 'cutover'}">
+								<VBox id="paneRunbook" class="tourdPane" renderType="Bare" />
 							</IconTabFilter>
 						</items>
 					</IconTabBar>

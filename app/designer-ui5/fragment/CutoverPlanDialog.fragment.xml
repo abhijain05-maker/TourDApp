@@ -1,0 +1,35 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<Dialog id="coPlanDialog" title="{= ${plan>/mode} === 'edit' ? ${i18n>coEditPlanTitle} : ${i18n>coNewPlanTitle}}" contentWidth="32rem" stretchOnPhone="true">
+		<content>
+			<VBox class="sapUiSmallMargin" renderType="Bare">
+				<Text text="{= ${plan>/mode} === 'edit' ? ${i18n>coEditPlanText} : ${i18n>coNewPlanText}}" class="tourdMuted" />
+				<MessageStrip type="Error" showIcon="true" text="{plan>/error}" visible="{= !!${plan>/error}}" class="sapUiSmallMarginTop" />
+
+				<Label text="{i18n>coCopyFrom}" labelFor="coPlanCopy" class="sapUiSmallMarginTop" visible="{= ${plan>/mode} === 'new' &amp;&amp; ${plan>/copyChoices}.length > 1}" />
+				<Select id="coPlanCopy" selectedKey="{plan>/copyFrom}" width="100%" items="{plan>/copyChoices}" change=".onPlanCopyChange" visible="{= ${plan>/mode} === 'new' &amp;&amp; ${plan>/copyChoices}.length > 1}">
+					<core:Item key="{plan>key}" text="{plan>text}" />
+				</Select>
+				<CheckBox id="coPlanActuals" text="{i18n>coUseActuals}" selected="{plan>/useActuals}" visible="{= ${plan>/mode} === 'new' &amp;&amp; !!${plan>/copyFrom}}" />
+
+				<Label text="{i18n>coPlanName}" labelFor="coPlanName" required="true" class="sapUiSmallMarginTop" />
+				<Input id="coPlanName" value="{plan>/name}" valueLiveUpdate="true" maxLength="200" />
+				<Label text="{i18n>coPlanType}" labelFor="coPlanType" class="sapUiSmallMarginTop" />
+				<Select id="coPlanType" selectedKey="{plan>/type}" width="100%" items="{plan>/types}">
+					<core:Item key="{plan>id}" text="{plan>label}" />
+				</Select>
+				<Label text="{i18n>coPlanLandscape}" labelFor="coPlanLandscape" class="sapUiSmallMarginTop" />
+				<Input id="coPlanLandscape" value="{plan>/landscape}" maxLength="120" placeholder="{i18n>coPlanLandscapeHint}" />
+				<Label text="{i18n>coPlanStart}" labelFor="coPlanStart" class="sapUiSmallMarginTop" />
+				<DateTimePicker id="coPlanStart" dateValue="{plan>/start}" width="100%" placeholder="{i18n>coPlanStartHint}" />
+
+				<CheckBox id="coPlanDraft" text="{i18n>coDraftFromReadiness}" selected="{plan>/fromReadiness}" class="sapUiSmallMarginTop" visible="{= ${plan>/mode} === 'new' &amp;&amp; !${plan>/copyFrom}}" />
+			</VBox>
+		</content>
+		<beginButton>
+			<Button id="coPlanConfirm" text="{= ${plan>/mode} === 'edit' ? ${i18n>coSave} : ${i18n>coCreate}}" type="Emphasized" enabled="{= !!${plan>/name} &amp;&amp; ${plan>/name}.trim().length > 0 &amp;&amp; !${plan>/busy}}" press=".onPlanConfirm" />
+		</beginButton>
+		<endButton>
+			<Button text="{i18n>cancel}" press=".onPlanCancel" />
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

@@ -5,6 +5,10 @@ sap.ui.define(
 
 		return BaseController.extend("quicktest.controller.App", {
 			onInit() {
+				// the help button of the header follows the help panel (the help layer announces opening and closing)
+				this._onHelpState = () => this.appModel().setProperty("/helpOpen", !!(window.sap && sap.ui.require("tourd/HelpLayer") && sap.ui.require("tourd/HelpLayer").isOpen()));
+				window.addEventListener("tourd:help:opened", this._onHelpState);
+				window.addEventListener("tourd:help:closed", this._onHelpState);
 				// the side navigation marks the open project
 				this.getRouter().attachRouteMatched((e) => {
 					const id = e.getParameter("arguments").id;
@@ -30,6 +34,8 @@ sap.ui.define(
 			},
 
 			onExit() {
+				window.removeEventListener("tourd:help:opened", this._onHelpState);
+				window.removeEventListener("tourd:help:closed", this._onHelpState);
 				window.removeEventListener("keydown", this._onKey);
 			},
 
@@ -42,6 +48,13 @@ sap.ui.define(
 				const key = e.getParameter("item").getKey();
 				if (key === "projects") this.getRouter().navTo("projects");
 				else if (key) this.getRouter().navTo("project", { id: key });
+			},
+
+			/** Opens or closes the help panel at the side of the app. */
+			onHelp() {
+				const layer = sap.ui.require("tourd/HelpLayer");
+				if (layer) layer.toggle();
+				this._onHelpState();
 			},
 
 			onTheme() {

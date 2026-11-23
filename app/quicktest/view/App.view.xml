@@ -26,6 +26,7 @@
 					tooltip="{i18n>aiTooltip}">
 					<core:Item key="{app>id}" text="{app>text}" enabled="{app>usable}" />
 				</Select>
+				<ToggleButton id="helpButton" icon="sap-icon://sys-help" text="{i18n>helpButton}" tooltip="{i18n>helpTooltip}" type="Transparent" pressed="{app>/helpOpen}" press=".onHelp" />
 				<Button id="extensionButton" icon="sap-icon://puzzle" text="{i18n>recorder}" tooltip="{i18n>recorderTooltip}" type="Transparent" press=".onExtension" />
 				<Button id="themeButton" icon="{= ${app>/theme} === 'dark' ? 'sap-icon://dark-mode' : 'sap-icon://light-mode'}" tooltip="{app>/themeText}" type="Transparent" press=".onTheme" />
 			</tnt:ToolHeader>

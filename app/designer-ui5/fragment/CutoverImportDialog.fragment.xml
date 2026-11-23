@@ -1,0 +1,85 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<Dialog id="coImportDialog" title="{i18n>coImpTitle}" contentWidth="46rem" stretchOnPhone="true" verticalScrolling="true">
+		<content>
+			<VBox class="sapUiSmallMargin" renderType="Bare">
+				<Text text="{i18n>coImpText}" class="tourdMuted" />
+				<MessageStrip id="coImpError" type="Error" showIcon="true" text="{imp>/error}" visible="{= !!${imp>/error}}" class="sapUiSmallMarginTop" />
+				<HBox alignItems="Center" class="sapUiSmallMarginTop">
+					<Button id="coImpChoose" text="{= ${imp>/fileName} ? ${i18n>coImpChooseOther} : ${i18n>coImpChoose}}" icon="sap-icon://upload" type="Emphasized" enabled="{= !${imp>/busy}}" press=".onImportChoose" />
+					<Text text="{imp>/fileName}" class="sapUiSmallMarginBegin tourdBold" />
+				</HBox>
+				<BusyIndicator size="1rem" text="{i18n>coImpReading}" visible="{imp>/busy}" />
+
+				<VBox id="coImpPreview" renderType="Bare" visible="{= !!${imp>/preview}}">
+					<!-- more than one sheet: which one is the runbook -->
+					<HBox alignItems="Center" visible="{= ${imp>/sheets}.length > 1}" class="sapUiSmallMarginTop">
+						<Label text="{i18n>coImpSheet}" class="sapUiSmallMarginEnd" />
+						<Select id="coImpSheet" selectedKey="{imp>/sheet}" items="{imp>/sheets}" change=".onImportSheet">
+							<core:Item key="{imp>name}" text="{imp>name}" />
+						</Select>
+					</HBox>
+
+					<!-- an AI for what the sheet does not say -->
+					<VBox renderType="Bare" visible="{imp>/aiAvailable}" class="sapUiSmallMarginTop">
+						<HBox alignItems="Center" wrap="Wrap">
+							<CheckBox id="coImpAi" text="{i18n>coImpAskAi}" selected="{imp>/useAi}" select=".onImportAi" />
+							<Select id="coImpProvider" selectedKey="{imp>/provider}" items="{imp>/providers}" change=".onImportAi" visible="{= ${imp>/providers}.length > 1 &amp;&amp; !!${imp>/useAi}}">
+								<core:Item key="{imp>id}" text="{imp>label}" />
+							</Select>
+						</HBox>
+						<Text text="{i18n>coImpPrivacy}" class="tourdMeta" visible="{imp>/useAi}" />
+					</VBox>
+					<MessageStrip id="coImpAiError" type="Warning" showIcon="true" text="{= ${i18n>coRetroAiFailed} + ' ' + ${imp>/aiError}}" visible="{= !!${imp>/aiError}}" class="sapUiTinyMarginTop" />
+
+					<Title text="{i18n>coImpColumns}" level="H5" class="tourdRSection" />
+					<Text text="{i18n>coImpColumnsHint}" class="tourdMuted" />
+					<VBox id="coImpFields" items="{imp>/fields}" renderType="Bare" class="tourdCoImpFields">
+						<HBox alignItems="Center" class="tourdCoImpField">
+							<Label text="{imp>label}" class="tourdCoImpLabel" />
+							<Select selectedKey="{imp>key}" items="{path: 'imp>/headerChoices', templateShareable: false}" change=".onImportColumn" width="18rem">
+								<core:Item key="{imp>key}" text="{imp>text}" />
+							</Select>
+						</HBox>
+					</VBox>
+
+					<VBox items="{imp>/warnings}" renderType="Bare">
+						<MessageStrip type="Warning" showIcon="true" text="{imp>text}" class="sapUiTinyMarginTop" />
+					</VBox>
+
+					<Title text="{i18n>coImpWhat}" level="H5" class="tourdRSection" />
+					<Text id="coImpSummary" text="{imp>/summaryText}" class="tourdBold" />
+					<List id="coImpSample" items="{imp>/sample}" showSeparators="Inner" backgroundDesign="Transparent" noDataText="{i18n>coImpNoTasks}">
+						<CustomListItem>
+							<HBox alignItems="Center" class="tourdCoImpRow">
+								<ObjectStatus text="{imp>phaseLabel}" state="{= ${imp>from} === 'default' ? 'Warning' : 'None'}" inverted="true" class="tourdCoImpPhase" tooltip="{imp>fromText}" />
+								<VBox renderType="Bare" class="tourdCoImpMain">
+									<Text text="{imp>title}" maxLines="1" />
+									<Text text="{imp>meta}" class="tourdMeta" />
+								</VBox>
+							</HBox>
+						</CustomListItem>
+					</List>
+					<Text text="{imp>/moreText}" class="tourdMeta" visible="{= !!${imp>/moreText}}" />
+
+					<Title text="{i18n>coImpPlan}" level="H5" class="tourdRSection" />
+					<Label text="{i18n>coPlanName}" labelFor="coImpName" required="true" />
+					<Input id="coImpName" value="{imp>/name}" valueLiveUpdate="true" maxLength="200" />
+					<Label text="{i18n>coPlanType}" labelFor="coImpType" class="sapUiSmallMarginTop" />
+					<Select id="coImpType" selectedKey="{imp>/type}" width="100%" items="{imp>/types}">
+						<core:Item key="{imp>id}" text="{imp>label}" />
+					</Select>
+					<Label text="{i18n>coPlanLandscape}" labelFor="coImpLandscape" class="sapUiSmallMarginTop" />
+					<Input id="coImpLandscape" value="{imp>/landscape}" maxLength="120" placeholder="{i18n>coPlanLandscapeHint}" />
+					<Label text="{i18n>coPlanStart}" labelFor="coImpStart" class="sapUiSmallMarginTop" />
+					<DateTimePicker id="coImpStart" dateValue="{imp>/start}" width="100%" placeholder="{i18n>coPlanStartHint}" />
+				</VBox>
+			</VBox>
+		</content>
+		<beginButton>
+			<Button id="coImpConfirm" text="{i18n>coImpConfirm}" type="Emphasized" enabled="{= !!${imp>/preview} &amp;&amp; ${imp>/count} > 0 &amp;&amp; !!${imp>/name} &amp;&amp; ${imp>/name}.trim().length > 0 &amp;&amp; !${imp>/busy}}" press=".onImportConfirm" />
+		</beginButton>
+		<endButton>
+			<Button text="{i18n>cancel}" press=".onImportCancel" />
+		</endButton>
+	</Dialog>
+</core:FragmentDefinition>

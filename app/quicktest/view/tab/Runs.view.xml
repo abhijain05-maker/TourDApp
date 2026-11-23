@@ -19,7 +19,7 @@
 					<Column><Text text="{i18n>colName}" /></Column>
 					<Column width="8rem" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>runBuild}" /></Column>
 					<Column width="8rem" minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>runEnvironment}" /></Column>
-					<Column width="18rem" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colResults}" /></Column>
+					<Column width="18rem" minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colResults}" /></Column>
 					<Column width="7rem" hAlign="End"><Text text="{i18n>colPassRate}" /></Column>
 					<Column width="7rem" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colStatus}" /></Column>
 					<Column width="10rem" minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colCreated}" /></Column>

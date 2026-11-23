@@ -24,6 +24,9 @@ service TourService {
   entity ExtensionTokens as projection on tourd.ExtensionTokens excluding { tokenHash };
   entity ReadinessItems as projection on tourd.ReadinessItems;
   entity ReadinessScans as projection on tourd.ReadinessScans excluding { report };
+  entity CutoverPlans   as projection on tourd.CutoverPlans;
+  entity CutoverTasks   as projection on tourd.CutoverTasks;
+  entity CutoverLog     as projection on tourd.CutoverLog;
 
   type SourceFile { path : String; content : LargeString; binary : Boolean; }
   type Warning    { code : String; message : String; }
@@ -134,6 +137,29 @@ service TourService {
   action   checkReadiness(itemID : UUID, status : String, note : String, owner : String, inputs : LargeString) returns ReadinessItems;
   action   addReadinessItem(projectID : UUID, category : String, title : String, summary : String) returns ReadinessItems;
   action   removeReadinessItem(itemID : UUID) returns Boolean;
+  // AI: what usually goes wrong with one check and how to find out; JSON {summary, causes, nextSteps, needsInfo, symptom, generator, model, at}. A suggestion, kept on the check.
+  action   explainReadinessItem(itemID : UUID, symptom : String, provider : String, model : String) returns LargeString;
+
+  // cutover: the runbook of a move (rehearsals, test landscapes, production). Several plans per project; the tasks can be
+  // drafted from the readiness checklist. Functions return JSON, so a new phase or status needs no change here.
+  function cutoverMeta() returns LargeString;                                // phases, statuses, plan types
+  function cutoverOverview(projectID : UUID) returns LargeString;            // every plan of the project with its numbers
+  function cutoverPlan(planID : UUID) returns LargeString;                   // one plan: numbers, schedule, readiness gate
+  action   createCutoverPlan(projectID : UUID, name : String, type : String, landscape : String, plannedStart : Timestamp, copyFrom : UUID, useActuals : Boolean, fromReadiness : Boolean) returns CutoverPlans;
+  action   updateCutoverPlan(planID : UUID, name : String, type : String, landscape : String, plannedStart : Timestamp, note : String, clearStart : Boolean) returns CutoverPlans;
+  action   setCutoverPlanStatus(planID : UUID, status : String) returns CutoverPlans;
+  action   decideCutover(planID : UUID, decision : String, note : String) returns CutoverPlans;
+  action   deleteCutoverPlan(planID : UUID) returns Boolean;
+  action   draftCutoverTasks(planID : UUID) returns LargeString;
+  action   addCutoverTask(planID : UUID, phase : String, title : String) returns CutoverTasks;
+  action   updateCutoverTask(taskID : UUID, phase : String, title : String, detail : String, rollback : String, owner : String, plannedMinutes : Integer, dependsOn : String, status : String, note : String) returns CutoverTasks;
+  action   moveCutoverTask(taskID : UUID, delta : Integer) returns Boolean;
+  action   deleteCutoverTask(taskID : UUID) returns Boolean;
+  // retrospective of a run: the numbers (always) and, when a provider is given, an AI's reading; JSON, kept on the plan
+  action   runCutoverRetrospective(planID : UUID, provider : String, model : String) returns LargeString;
+  // import a runbook from a spreadsheet: "preview" reads the file and writes nothing; "import" makes the plan from the tasks
+  action   previewCutoverImport(projectID : UUID, format : String, content : LargeString, sheet : String, mapping : String, provider : String, model : String) returns LargeString;
+  action   importCutoverRunbook(projectID : UUID, name : String, type : String, landscape : String, plannedStart : Timestamp, tasks : LargeString) returns CutoverPlans;
 
   function providers() returns many ProviderInfo;
 
@@ -154,3 +180,6 @@ annotate TourService.HelpSets with @readonly; // written by the actions above on
 annotate TourService.ExtensionTokens with @readonly;
 annotate TourService.ReadinessItems with @readonly @cds.query.limit: { default: 2000, max: 5000 }; // written by the actions above only
 annotate TourService.ReadinessScans with @readonly;
+annotate TourService.CutoverPlans with @readonly; // written by the actions above only
+annotate TourService.CutoverTasks with @readonly @cds.query.limit: { default: 2000, max: 5000 };
+annotate TourService.CutoverLog with @readonly @cds.query.limit: { default: 500, max: 2000 };

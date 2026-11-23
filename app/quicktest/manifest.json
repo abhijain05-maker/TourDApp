@@ -13,6 +13,7 @@
 		"deviceTypes": { "desktop": true, "tablet": true, "phone": true }
 	},
 	"sap.ui5": {
+		"resourceRoots": { "tourd": "./tourd/" },
 		"rootView": { "viewName": "quicktest.view.App", "type": "XML", "async": true, "id": "app" },
 		"dependencies": {
 			"minUI5Version": "1.120.0",
@@ -25,7 +26,7 @@
 				"settings": { "bundleName": "quicktest.i18n.i18n", "supportedLocales": [""], "fallbackLocale": "" }
 			}
 		},
-		"resources": { "css": [{ "uri": "css/style.css" }] },
+		"resources": { "css": [{ "uri": "css/style.css" }, { "uri": "css/mobile.css" }] },
 		"routing": {
 			"config": {
 				"routerClass": "sap.m.routing.Router",

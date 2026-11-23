@@ -53,6 +53,32 @@ The **?** never lies over a button of your app: if something clickable is in its
 
 The layer needs UI5 1.108 or newer, like the player. Everything it shows comes from `help.json`; no request leaves the app.
 
+## Help for QuickDev itself
+
+The SAPUI5 designer and QuickTest have help of their own, made the same way: topics bound to controls of their views, the help
+layer, `help.json`, an entry in the manifest and a start in the Component (`app/<app>/tourd/`). A **Help** button in the header
+opens the panel at the side of the app, like the panel of the browser extension: the app makes room for it, nothing is covered, and
+the header with its buttons shrinks to what is left. The panel lists the topics of the screen you are on; a **?** badge sits on each
+control. On a phone there is no room beside the app, so the panel opens over the page.
+
+The apps use `"buttonPosition": "none"`: the layer shows no round **?** of its own, and the header button calls
+`HelpLayer.toggle()`. Any app can do the same (see below).
+
+- The topics are written in `scripts/own-help/designer-ui5.mjs` and `quicktest.mjs` (a control id, a title, a summary, the text).
+- `npm run help:own` turns them into the files, with the same planner as "Add the help to the project" (`planHelpApply`). It first
+  checks every topic against the controls of the app's own views, so a renamed control is reported when you build, not found
+  missing by a user. `npm run help:own -- --check` writes nothing and fails when a file would change.
+- `test/unit/own-help.test.js` runs that check: change a view id, a topic or `player/`, and the test says to run `npm run help:own`.
+- To change a text, edit the topic and run the command. To add one, add a line with the id of a control in the view (the ids are
+  in the XML views).
+
+## An app with its own help button
+
+Set `"buttonPosition": "none"` in the `options` of `help.json` and put a button of your own anywhere in the app. It calls
+`sap.ui.require("tourd/HelpLayer").toggle()` (and `isOpen()` tells whether the panel is open). The layer announces `tourd:help:opened`
+and `tourd:help:closed` as window events, so the button can show whether the help is on. While the panel is docked the body is the
+positioning context of the page, so a shell that is positioned absolutely (the UI5 `ToolPage`) takes the room that is left.
+
 ## For developers
 
 - Contract: `shared/help-schema.mjs` (Zod; `validateHelp`, `upsertTopic`). A topic's `target` is the same shape as a tour step's, so one resolver finds the control for both.

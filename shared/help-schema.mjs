@@ -37,10 +37,10 @@ export const helpOptionsSchema = z
     panelTitle: z.string().min(1).max(80).default('Help Topics'),
     showBadges: z.boolean().default(true),
     buttonPosition: z
-      .enum(['top', 'bottom'])
+      .enum(['top', 'bottom', 'none'])
       .default('top')
       .describe(
-        'Where the ? that switches the help on and off sits: top right of the app, or bottom right',
+        'Where the ? that switches the help on and off sits: top right of the app, bottom right, or none (the app has its own help button and calls HelpLayer.toggle())',
       ),
   })
   .prefault({})

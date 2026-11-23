@@ -5,10 +5,21 @@
 import cds from '@sap/cds'
 import { scan, levelOf, stampOf, meta } from '../readiness/index.js'
 import { CATEGORIES, CATEGORY_IDS, STATUS_IDS } from '../readiness/categories.js'
+import { getProvider, defaultProviderId } from '../llm/provider.js'
+import { explainCheck } from '../llm/explain.js'
+import { scrub } from '../llm/secrets.js'
 
 const { SELECT, INSERT, UPDATE, DELETE } = cds.ql
 const uuid = () => cds.utils.uuid()
 const KEEP_SCANS = 20
+const LOG = cds.log('tourd')
+const parse = (text, fallback) => {
+  try {
+    return text ? JSON.parse(text) : fallback
+  } catch {
+    return fallback
+  }
+}
 
 /** What a scan writes for an item (never the person's answer). */
 export const rowOf = (item) => ({
@@ -274,6 +285,69 @@ export function registerReadiness(srv, { project, guarded }) {
         }),
       })
       return SELECT.one.from(ReadinessItems).where({ ID })
+    }),
+  )
+
+  // "Explain this check": an AI says what usually goes wrong with one check and how to find out. A suggestion, kept on the
+  // check so it is not asked twice; it never changes the person's answer.
+  srv.on(
+    'explainReadinessItem',
+    guarded(async (req) => {
+      const row = await item(req, req.data.itemID)
+      const providerId = req.data.provider || defaultProviderId()
+      const provider = getProvider(providerId)
+      if (!provider?.complete)
+        return req.reject(
+          400,
+          'Choose an AI provider (Gemini or SAP Generative AI Hub) to explain a check',
+        )
+      if (!provider.isConfigured())
+        return req.reject(400, `Provider "${providerId}" is not configured on the server`)
+      const data = parse(row.data, {})
+      const category = CATEGORIES.find((c) => c.id === row.category)
+      const keys = (data.links ?? []).map((l) => l.key)
+      const related = keys.length
+        ? await SELECT.from(ReadinessItems)
+            .columns('title', 'status')
+            .where({ project_ID: row.project_ID, itemKey: { in: keys } })
+        : []
+      const model = req.data.model || provider.defaultModel()
+      try {
+        const out = await explainCheck({
+          complete: (r) => provider.complete(r),
+          item: {
+            title: row.title,
+            category: row.category,
+            categoryLabel: category?.label,
+            kind: row.kind,
+            severity: row.severity,
+            status: row.status,
+            note: row.note,
+            inputs: parse(row.inputs, {}),
+            data,
+          },
+          links: related,
+          symptom: req.data.symptom,
+          model,
+          signal: AbortSignal.timeout(90_000),
+        })
+        const saved = {
+          ...out.explanation,
+          symptom: String(req.data.symptom ?? '')
+            .trim()
+            .slice(0, 800),
+          generator: providerId,
+          model,
+          at: new Date().toISOString(),
+        }
+        await UPDATE(ReadinessItems)
+          .set({ explanation: JSON.stringify(saved) })
+          .where({ ID: row.ID })
+        return JSON.stringify(saved)
+      } catch (e) {
+        LOG.error('explainReadinessItem failed:', scrub(e?.stack ?? e))
+        return req.reject(502, `The AI could not explain the check: ${scrub(e.message)}`)
+      }
     }),
   )
 

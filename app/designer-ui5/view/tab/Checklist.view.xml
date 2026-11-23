@@ -54,14 +54,14 @@
 				<Text id="rCount" text="{view>/countText}" class="tourdMuted" />
 			</OverflowToolbar>
 
-			<layout:DynamicSideContent id="rSplit" class="tourdRSplit" sideContentFallDown="BelowM" sideContentPosition="End" showSideContent="true" containerQuery="true">
+			<layout:DynamicSideContent id="rSplit" class="tourdRSplit" sideContentFallDown="BelowM" sideContentVisibility="AlwaysShow" sideContentPosition="End" showSideContent="true" containerQuery="true">
 				<layout:mainContent>
 					<List
 						id="rItems"
 						items="{view>/shown}"
 						mode="None"
 						showSeparators="None"
-						noDataText="{i18n>rNoMatch}"
+						visible="{= !${view>/phone} || !${view>/hasSel}}" noDataText="{i18n>rNoMatch}"
 						growing="true"
 						growingThreshold="60"
 						growingScrollToLoad="false"
@@ -97,7 +97,7 @@
 				</layout:mainContent>
 
 				<layout:sideContent>
-					<VBox id="rDetailEmpty" class="tourdRDetail tourdCard tourdEmpty" alignItems="Center" visible="{= !${view>/hasSel}}">
+					<VBox id="rDetailEmpty" class="tourdRDetail tourdCard tourdEmpty" alignItems="Center" visible="{= !${view>/hasSel} &amp;&amp; !${view>/phone}}">
 						<core:Icon src="sap-icon://hint" class="tourdEmptyIcon" />
 						<Text text="{i18n>rPickOne}" class="tourdMuted tourdEmptyText" />
 					</VBox>
@@ -123,6 +123,49 @@
 
 						<VBox items="{view>/sel/signals}" class="tourdRSignals">
 							<MessageStrip type="{view>state}" showIcon="true" text="{view>message}" class="sapUiTinyMarginTop" />
+						</VBox>
+
+						<!-- an AI says what usually goes wrong with this check: a suggestion, never an answer -->
+						<Title text="{i18n>rAiTitle}" level="H5" class="tourdRSection" />
+						<MessageStrip id="rAiUnavailable" type="Information" showIcon="true" text="{i18n>rAiUnavailable}" visible="{= !${view>/ai/available}}" />
+						<VBox renderType="Bare" visible="{view>/ai/available}">
+							<Input id="rAiSymptom" value="{view>/ai/symptom}" maxLength="800" placeholder="{i18n>rAiSymptomHint}" submit=".onExplain" />
+							<HBox alignItems="Center" class="tourdRAiBar">
+								<Select id="rAiProvider" selectedKey="{view>/ai/provider}" items="{view>/ai/providers}" visible="{= ${view>/ai/providers}.length > 1}" class="sapUiTinyMarginEnd">
+									<core:Item key="{view>id}" text="{view>label}" />
+								</Select>
+								<Button id="rAiExplain" text="{= ${view>/sel/explanation} ? ${i18n>rAiAskAgain} : ${i18n>rAiExplain}}" icon="sap-icon://lightbulb" busy="{view>/ai/busy}" press=".onExplain" />
+							</HBox>
+							<Text text="{i18n>rAiPrivacy}" class="tourdMeta" />
+						</VBox>
+						<MessageStrip id="rAiError" type="Error" showIcon="true" text="{view>/ai/error}" visible="{= !!${view>/ai/error}}" class="sapUiTinyMarginTop" />
+						<VBox id="rAiResult" class="tourdRAi" renderType="Bare" visible="{= !!${view>/sel/explanation}}">
+							<HBox alignItems="Center">
+								<ObjectStatus text="{i18n>rAiBadge}" state="Information" inverted="true" class="sapUiTinyMarginEnd" />
+								<Text text="{view>/sel/explanation/meta}" class="tourdMeta" />
+							</HBox>
+							<Text text="{= ${i18n>rAiYouAsked} + ' ' + ${view>/sel/explanation/symptom}}" class="tourdMeta" visible="{= !!${view>/sel/explanation/symptom}}" />
+							<Text text="{view>/sel/explanation/summary}" class="tourdRAiSummary" />
+							<Label text="{i18n>rAiCauses}" class="tourdRLabel" visible="{= ${view>/sel/explanation/causes}.length > 0}" />
+							<VBox items="{view>/sel/explanation/causes}" renderType="Bare">
+								<VBox renderType="Bare" class="tourdRAiCause">
+									<Text text="{= ${view>n} + '. ' + ${view>title}}" class="tourdBold" />
+									<Text text="{view>why}" />
+									<Text text="{= ${i18n>rAiCheck} + ' ' + ${view>check}}" class="tourdMuted" />
+								</VBox>
+							</VBox>
+							<Label text="{i18n>rAiNext}" class="tourdRLabel" visible="{= ${view>/sel/explanation/nextSteps}.length > 0}" />
+							<VBox items="{view>/sel/explanation/nextSteps}" renderType="Bare">
+								<HBox class="tourdRStep">
+									<Text text="{view>n}" class="tourdRStepNo" />
+									<Text text="{view>text}" class="tourdRStepText" />
+								</HBox>
+							</VBox>
+							<Label text="{i18n>rAiNeeds}" class="tourdRLabel" visible="{view>/sel/explanation/hasNeedsInfo}" />
+							<VBox items="{view>/sel/explanation/needsInfo}" renderType="Bare">
+								<Text text="{= '• ' + ${view>text}}" />
+							</VBox>
+							<Text text="{i18n>rAiSuggestion}" class="tourdMeta sapUiSmallMarginTop" />
 						</VBox>
 
 						<Title text="{i18n>rHowToCheck}" level="H5" class="tourdRSection" visible="{= ${view>/sel/verify}.length > 0}" />

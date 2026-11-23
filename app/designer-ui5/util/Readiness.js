@@ -189,8 +189,33 @@ sap.ui.define(["sap/ui/model/json/JSONModel", "tourd/designer/util/Format"], fun
 				verify: (d.verify || []).map((text, i) => ({ n: i + 1, text })),
 				fields,
 				links: d.links || [],
+				explanation: this._explanation(parse(row.explanation, null)),
 				search: [row.title, d.summary, row.note, row.owner].concat(attrs.map((a) => a.value), sources.map((s) => s.path)).join(" ").toLowerCase()
 			};
+		}
+
+		/** What an AI said about a check, ready to show; null when nobody asked. */
+		_explanation(x) {
+			if (!x || (!x.summary && !(x.causes || []).length)) return null;
+			return {
+				summary: x.summary || "",
+				causes: (x.causes || []).map((c, i) => ({ n: i + 1, title: c.title, why: c.why, check: c.check })),
+				nextSteps: (x.nextSteps || []).map((text, i) => ({ n: i + 1, text })),
+				needsInfo: (x.needsInfo || []).map((text) => ({ text })),
+				hasNeedsInfo: (x.needsInfo || []).length > 0,
+				symptom: x.symptom || "",
+				meta: this.text("rAiMeta", [x.generator || "AI", Format.ago(x.at)])
+			};
+		}
+
+		/** Asks an AI what usually goes wrong with a check. The answer is kept on the check; it never changes the person's answer. */
+		async explain(itemID, symptom, provider) {
+			const saved = await this.api.explainReadinessItem({ itemID, symptom: symptom || undefined, provider });
+			const items = this.model.getProperty("/items");
+			const at = items.findIndex((i) => i.ID === itemID);
+			const shaped = this._explanation(saved);
+			if (at >= 0) this.model.setProperty("/items/" + at + "/explanation", shaped);
+			return shaped;
 		}
 
 		/** Reads the project's files and lists what it depends on; what people answered stays. */

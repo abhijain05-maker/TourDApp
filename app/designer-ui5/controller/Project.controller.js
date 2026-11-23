@@ -11,15 +11,19 @@ sap.ui.define(
 			tests: { view: "Tests", pane: "paneTests" },
 			help: { view: "Help", pane: "paneHelp" },
 			readiness: { view: "Readiness", pane: "paneReadiness" },
-			checklist: { view: "Checklist", pane: "paneChecklist" }
+			checklist: { view: "Checklist", pane: "paneChecklist" },
+			cutover: { view: "CutoverPlans", pane: "paneCutover" },
+			runbook: { view: "Runbook", pane: "paneRunbook" }
 		};
 
-		// A project page has two features that share the project and its files (the Workspace tab): the guided experience
-		// (recordings, tours, tests, help) and the readiness checklist. A tab belongs to one feature; Workspace to both.
+		// A project page has features that share the project and its files (the Workspace tab): the guided experience
+		// (recordings, tours, tests, help), the readiness checklist and the cutover plans. A tab belongs to one feature;
+		// Workspace to all.
 		// A new feature is a new entry here, its tabs in TABS above, and its tab filters in Project.view.xml.
 		const FEATURES = {
 			guided: { tabs: ["recordings", "tours", "tests", "help"], start: "recordings" },
-			readiness: { tabs: ["readiness", "checklist"], start: "readiness" }
+			readiness: { tabs: ["readiness", "checklist"], start: "readiness" },
+			cutover: { tabs: ["cutover", "runbook"], start: "cutover" }
 		};
 		const featureOf = (tab) => Object.keys(FEATURES).find((f) => FEATURES[f].tabs.includes(tab));
 		const FEATURE_KEY = "tourd.feature";
@@ -37,12 +41,19 @@ sap.ui.define(
 				this.initViewModel({ feature: rememberedFeature(), tab: "sources", counts: {}, next: {}, extra: {}, loading: false, error: "", createdValue: "", createdAgo: "", updatedValue: "", updatedAgo: "" });
 				this.getRouter().getRoute("project").attachPatternMatched(this._onMatched, this);
 				this.store = this.getOwnerComponent().readiness;
+				this.cutover = this.getOwnerComponent().cutover;
 				// the readiness numbers follow the store; the hint under the tiles follows them
 				this._summary = this.store.model.bindProperty("/summary");
 				this._summary.attachChange(() => this._computeNext());
+				// the same for the cutover plans
+				this._plans = this.cutover.model.bindProperty("/plans");
+				this._plans.attachChange(() => this._computeNext());
 				// a tab changed data: the tiles show the new numbers
 				this.getBus().subscribe("tourd", "changed", (channel, event, data) => {
-					if (this._id && !(data && data.what === "readiness")) this._loadCounts();
+					const what = data && data.what;
+					if (this._id && what !== "readiness" && what !== "cutover") this._loadCounts();
+					// the readiness gate of the cutover plans follows the checklist
+					if (this._id && what === "readiness") this.cutover.refreshOverview();
 				});
 				this.getBus().subscribe("tourd", "projectChanged", () => this._reloadProject());
 			},
@@ -58,6 +69,7 @@ sap.ui.define(
 					this.appModel().setProperty("/project", null);
 					this.viewModel().setProperty("/counts", {});
 					this.store.setProject(args.id);
+					this.cutover.setProject(args.id);
 					await this._reloadProject();
 				}
 				this.viewModel().setProperty("/tab", tab);
@@ -89,6 +101,7 @@ sap.ui.define(
 				this.getOwnerComponent().refreshProjects();
 				this._loadCounts();
 				this.store.refreshSummary();
+				this.cutover.refreshOverview();
 			},
 
 			async _loadCounts() {
@@ -122,6 +135,15 @@ sap.ui.define(
 						else if (s.outdated) next = { text: this.text("nextRRescan"), tab: "readiness" };
 						else if (s.attention) next = { text: this.text("nextRAttention", [s.attention]), tab: "checklist", intent: { attention: true } };
 						else if (s.open) next = { text: this.text("nextROpen", [s.open]), tab: "checklist", intent: { status: "open" } };
+					}
+				} else if (model.getProperty("/feature") === "cutover") {
+					const c = this.cutover.model.getData();
+					if (c.loaded) {
+						const blocked = c.plans.find((p) => p.isRunning && p.blocked);
+						const empty = c.plans.find((p) => !p.hasTasks && !p.isClosed);
+						if (!c.plans.length) next = { text: this.text("nextCNew"), tab: "cutover" };
+						else if (blocked) next = { text: this.text("nextCBlocked", [blocked.blocked, blocked.name]), tab: "runbook", plan: blocked.ID };
+						else if (empty) next = { text: this.text("nextCDraft", [empty.name]), tab: "runbook", plan: empty.ID };
 					}
 				} else if (Object.keys(n).length && Object.values(n).every((v) => v !== undefined)) {
 					if (!n.files) next = { text: this.text("nextUpload"), tab: "sources" };
@@ -171,6 +193,7 @@ sap.ui.define(
 			onNext() {
 				const next = this.viewModel().getProperty("/next");
 				if (!next.tab) return;
+				if (next.plan) this.cutover.selectPlan(next.plan);
 				if (next.intent) this._openChecklist(next.intent, next.tab);
 				else this.onTile(next.tab);
 			},

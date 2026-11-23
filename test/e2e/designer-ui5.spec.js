@@ -127,6 +127,39 @@ test.describe('designer-ui5: workspace', () => {
     }
   })
 
+  test('folds the warnings away until asked for, and says how many there are', async ({ page, request }) => {
+    const project = await seed(request, `UI5 warnings ${Date.now()}`, { sources: false })
+    try {
+      // a controller that cannot be read makes a warning
+      await request.post(`${BASE}/importSources`, {
+        data: {
+          projectID: project.ID,
+          replace: true,
+          files: [
+            { path: 'webapp/manifest.json', content: JSON.stringify({ 'sap.app': { id: 'demo.app' } }) },
+            { path: 'webapp/controller/Broken.controller.js', content: 'sap.ui.define([], function () { return { ;' },
+          ],
+        },
+      })
+      await page.goto(`${APP}#/projects/${project.ID}?tab=sources`)
+      await expect(id(page, 'inventory')).toBeVisible({ timeout: 30_000 })
+      const toggle = id(page, 'warningsToggle')
+      await expect(toggle).toBeVisible()
+      await expect(toggle).toContainText(/Show \d+ warning/)
+      await expect(id(page, 'warningsList')).toBeHidden()
+
+      await toggle.click()
+      await expect(id(page, 'warningsList')).toBeVisible()
+      await expect(id(page, 'warningsList')).toContainText('Broken.controller.js')
+      await expect(toggle).toHaveText(/Hide warnings/)
+
+      await toggle.click()
+      await expect(id(page, 'warningsList')).toBeHidden()
+    } finally {
+      await remove(request, project)
+    }
+  })
+
   test('copies the recorder as a console snippet', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await page.goto(APP)

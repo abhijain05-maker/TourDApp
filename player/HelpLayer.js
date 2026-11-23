@@ -109,7 +109,7 @@ sap.ui.define(["./TourPlayer", "sap/base/Log"], function (TourPlayer, Log) {
 			options: {
 				panelTitle: o.panelTitle || "Help Topics",
 				showBadges: o.showBadges !== false,
-				buttonPosition: o.buttonPosition === "bottom" ? "bottom" : "top"
+				buttonPosition: o.buttonPosition === "bottom" || o.buttonPosition === "none" ? o.buttonPosition : "top"
 			},
 			topics: raw.topics.map(function (t, i) {
 				return {
@@ -178,6 +178,7 @@ sap.ui.define(["./TourPlayer", "sap/base/Log"], function (TourPlayer, Log) {
 		this.toggle.addEventListener("click", function () {
 			self.setOpen(!self.isOpen);
 		});
+		this.toggle.hidden = this.help.options.buttonPosition === "none";
 		this.panel = el("aside", "tourd-help-panel");
 		this.panel.setAttribute("aria-label", this.help.options.panelTitle);
 		var head = el("div", "tourd-help-head");
@@ -271,7 +272,8 @@ sap.ui.define(["./TourPlayer", "sap/base/Log"], function (TourPlayer, Log) {
 		// the button stays next to the panel while help is on; when the panel lies over the app it has its own close button
 		var docked = !!this._docked;
 		this.toggle.setAttribute("aria-pressed", String(this.isOpen));
-		this.toggle.hidden = this.isOpen && !docked;
+		// "none": the app has a help button of its own (HelpLayer.toggle()), so the layer shows none
+		this.toggle.hidden = this.help.options.buttonPosition === "none" || (this.isOpen && !docked);
 		this._placeToggle();
 	};
 
@@ -284,12 +286,18 @@ sap.ui.define(["./TourPlayer", "sap/base/Log"], function (TourPlayer, Log) {
 		var body = document.body;
 		if (on && !this._docked && window.innerWidth >= DOCK_MIN_WIDTH) {
 			// (UI5 pages usually say width:100% on the body, so a margin alone would not shrink it)
-			this._docked = { width: body.style.width, maxWidth: body.style.maxWidth };
+			this._docked = { width: body.style.width, maxWidth: body.style.maxWidth, position: body.style.position };
 			body.style.width = "calc(100% - " + PANEL_WIDTH + ")";
 			body.style.maxWidth = "none";
+			// a shell that is positioned absolutely (the UI5 ToolPage is) measures itself against the window, not the body: with the
+			// body as its positioning context it takes the room that is left
+			if (getComputedStyle(body).position === "static") {
+				body.style.position = "relative";
+			}
 		} else if (!on && this._docked) {
 			body.style.width = this._docked.width;
 			body.style.maxWidth = this._docked.maxWidth;
+			body.style.position = this._docked.position;
 			this._docked = null;
 		} else {
 			return;
@@ -776,6 +784,20 @@ sap.ui.define(["./TourPlayer", "sap/base/Log"], function (TourPlayer, Log) {
 			return active.refresh().then(function () {
 				return active && active.openTopic(id);
 			});
+		},
+
+		/** Switches the panel on or off, for an app that has a help button of its own (buttonPosition "none"). Returns whether it is open now. */
+		toggle: function () {
+			if (!active) {
+				return false;
+			}
+			active.setOpen(!active.isOpen);
+			return active.isOpen;
+		},
+
+		/** Whether the panel is open. Changes are also announced as the window events "tourd:help:opened" and "tourd:help:closed". */
+		isOpen: function () {
+			return !!(active && active.isOpen);
 		},
 
 		stop: function () {
