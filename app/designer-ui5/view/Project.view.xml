@@ -53,12 +53,12 @@
 								<NumericContent value="{= ${readiness>/summary} ? ${readiness>/percent} : '…'}" scale="%" valueColor="{= ${readiness>/state} === 'Success' ? 'Good' : ${readiness>/state} === 'Error' ? 'Error' : ${readiness>/state} === 'Warning' ? 'Critical' : 'Neutral'}" icon="sap-icon://sys-enter-2" withMargin="false" />
 							</TileContent>
 						</GenericTile>
-						<GenericTile id="tileAttention" header="{i18n>tileAttention}" subheader="{i18n>tileAttentionHint}" press=".onReadinessTile('attention')" class="sapUiSmallMarginEnd sapUiSmallMarginBottom">
+						<GenericTile id="tileAttention" header="{i18n>tileAttention}" subheader="{i18n>tileAttentionHint}" tooltip="{i18n>tileAttentionTip}" press=".onReadinessTile('attention')" class="sapUiSmallMarginEnd sapUiSmallMarginBottom">
 							<TileContent>
 								<NumericContent value="{= ${readiness>/summary} ? ${readiness>/summary/attention} : '…'}" valueColor="{= ${readiness>/summary/attention} > 0 ? 'Error' : 'Neutral'}" icon="sap-icon://alert" withMargin="false" />
 							</TileContent>
 						</GenericTile>
-						<GenericTile id="tileOpen" header="{i18n>tileNotChecked}" subheader="{i18n>tileNotCheckedHint}" press=".onReadinessTile('open')" class="sapUiSmallMarginEnd sapUiSmallMarginBottom">
+						<GenericTile id="tileOpen" header="{i18n>tileNotChecked}" subheader="{i18n>tileNotCheckedHint}" tooltip="{i18n>tileNotCheckedTip}" press=".onReadinessTile('open')" class="sapUiSmallMarginEnd sapUiSmallMarginBottom">
 							<TileContent>
 								<NumericContent value="{= ${readiness>/summary} ? ${readiness>/summary/open} : '…'}" icon="sap-icon://pending" withMargin="false" />
 							</TileContent>
@@ -90,7 +90,7 @@
 						</link>
 					</MessageStrip>
 
-					<IconTabBar id="tabs" selectedKey="{view>/tab}" select=".onTabSelect" expandable="false" class="tourdCard tourdTabs" stretchContentHeight="false" applyContentPadding="false">
+					<IconTabBar id="tabs" headerMode="Inline" selectedKey="{view>/tab}" select=".onTabSelect" expandable="false" class="tourdCard tourdTabs" stretchContentHeight="false" applyContentPadding="false">
 						<items>
 							<IconTabFilter id="tabSources" key="sources" text="{i18n>tabWorkspace}">
 								<VBox id="paneSources" class="tourdPane" renderType="Bare" />

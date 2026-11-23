@@ -15,12 +15,12 @@ It is the second feature of a project (the first is the guided experience: recor
 | Area | From |
 | --- | --- |
 | Destinations | `mta.yaml` (destination service `init_data`, approuter `destinations`), `xs-app.json` routes, `cds.requires.*.credentials.destination`, code (`destinationName`, `getDestination`) |
-| Services & APIs | `cds.requires` in `package.json` / `.cdsrc.json` (all profiles), the imported metadata (`.edmx`), `cds.connect.to(...)` and direct `/sap/opu/odata...` calls in code, the OData data sources of `manifest.json` |
+| Services & APIs | `cds.requires` in `package.json` / `.cdsrc.json` (all profiles, written at the top or inside `requires`), the imported metadata (`.edmx`), `cds.connect.to(...)` and direct `/sap/opu/odata...` calls in code, the services the project serves itself (`service X @(path: ...)` in `.cds`, linked to the UI data source that uses them), the OData data sources of `manifest.json` |
 | Authorization | `xs-security.json` (scopes, role templates, role collections, foreign scopes, OAuth), `@requires` / `@restrict` in `.cds`, `user.is(...)`, route scopes in `xs-app.json`, the login strategy per profile |
 | Work Zone | `manifest.json` (inbound / outbound navigation intents, `sap.cloud.service`) and one check for the site, content provider and roles |
 | Process automation | process definition ids and workflow API calls in code, process automation / workflow services in `mta.yaml` |
 | BTP services | resources of `mta.yaml` and the extension descriptors (`.mtaext`) |
-| Configuration | `process.env.*` in server code (and whether `mta.yaml` sets it), the database kind per profile |
+| Configuration | `process.env.*` in server code (and whether `mta.yaml` sets it), the database kind per profile. Test and build tooling (karma, wdio, jest, eslint configs, `test/` folders) is not read |
 
 Files that may hold secrets (`.env`, `default-env.json`, keys) are never read into QuickDev (see `shared/workspace-rules.mjs`).
 
@@ -34,6 +34,7 @@ Files that may hold secrets (`.env`, `default-env.json`, keys) are never read in
 - an app with navigation intents but no `sap.cloud.service`; two apps with the same intent
 - an `existing-service` the deployment does not create; an XSUAA file without an XSUAA instance
 - `sqlite` or a mocked login in the production profile
+- role templates in `xs-security.json` with no role collection (nobody gets the role until one is created in the cockpit)
 
 ## How the code is organised
 

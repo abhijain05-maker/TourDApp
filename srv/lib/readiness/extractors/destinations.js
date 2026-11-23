@@ -17,6 +17,12 @@ export const destinationVerify = (name) => [
   'URL, sap-client and authentication point to the system of THIS landscape (development, test or production), not the one the app was built against.',
 ]
 
+/** A value such as ~{srv-api/srv-url} is filled in by the deployment from another module; say so instead of showing the placeholder only. */
+export const urlText = (url) => {
+  const m = /^~\{([^/}]+)\/([^}]+)\}$/.exec(String(url ?? '').trim())
+  return m ? `the URL of the module that provides "${m[1]}" (set at deployment)` : url
+}
+
 export function addDestination(ctx, name, source, extra = {}) {
   return ctx.add({
     category: 'destinations',
@@ -61,7 +67,7 @@ export default {
               name,
               { path: file.path, line },
               {
-                summary: [url, d.Authentication, d.ProxyType].filter(Boolean).join(' · '),
+                summary: [urlText(url), d.Authentication, d.ProxyType].filter(Boolean).join(' · '),
                 attrs: {
                   url,
                   authentication: d.Authentication,
@@ -106,7 +112,7 @@ export default {
             d.name,
             { path: file.path, line: lineOf(file.content, d.name) },
             {
-              summary: d.url ? String(d.url) : undefined,
+              summary: d.url ? String(urlText(d.url)) : undefined,
               attrs: { url: d.url, forwardAuthToken: d.forwardAuthToken, definedIn: 'project' },
             },
           )

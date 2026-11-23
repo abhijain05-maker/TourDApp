@@ -222,7 +222,7 @@ export default {
               ? ['An XSUAA instance is bound to the app (see the BTP services).']
               : [],
       })
-      if (['mocked', 'dummy', 'basic'].includes(kind) && profile === 'production')
+      if (/^(mocked|dummy|basic)/.test(kind) && profile === 'production')
         ctx.signal(
           key,
           'error',

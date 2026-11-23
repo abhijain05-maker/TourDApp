@@ -144,6 +144,45 @@ test.describe('designer-ui5: readiness', () => {
     }
   })
 
+  test('shows the count on the tab, and removes all checks the scan no longer finds at once', async ({
+    page,
+    request,
+  }) => {
+    const project = await seed(request, `Readiness stale ${Date.now()}`)
+    try {
+      await request.post(`${BASE}/scanReadiness`, { data: { projectID: project.ID } })
+      await page.goto(`${APP}#/projects/${project.ID}?tab=checklist`)
+      await expect(id(page, 'rItems').locator('li.tourdRRow').first()).toBeVisible({
+        timeout: 60_000,
+      })
+      // the count sits beside the name of the tab, the tile hints fit on one line
+      await expect(id(page, 'tabChecklist')).toContainText(/Checklist\s*\(\d+\)/)
+      await expect(id(page, 'tileOpen')).toContainText('Waiting for you')
+      await expect(id(page, 'rRemoveAbsent')).toBeHidden()
+
+      // the files lose their content: what was found before is "no longer found"
+      const files = await (
+        await request.get(
+          `${BASE}/Sources?$filter=project_ID eq ${project.ID} and path eq 'xs-security.json'`,
+        )
+      ).json()
+      const file = await (await request.get(`${BASE}/getFile(fileID=${files.value[0].ID})`)).json()
+      await request.post(`${BASE}/saveFile`, {
+        data: { fileID: file.ID, content: '{}', expectedHash: file.hash },
+      })
+      await id(page, 'rChecklistScan').click()
+      await expect(id(page, 'rAbsent')).toBeVisible({ timeout: 15_000 })
+      await expect(id(page, 'rRemoveAbsent')).toBeVisible()
+
+      await id(page, 'rRemoveAbsent').click()
+      await page.locator('.sapMDialog').getByRole('button', { name: 'Delete' }).click()
+      await expect(id(page, 'rAbsent')).toBeHidden({ timeout: 15_000 })
+      await expect(id(page, 'rRemoveAbsent')).toBeHidden()
+    } finally {
+      await remove(request, project)
+    }
+  })
+
   test('the guided experience is still there next to it', async ({ page, request }) => {
     const project = await seed(request, `Readiness guided ${Date.now()}`)
     try {

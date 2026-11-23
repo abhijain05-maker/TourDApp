@@ -235,6 +235,13 @@ sap.ui.define(["sap/ui/model/json/JSONModel", "tourd/designer/util/Format"], fun
 			return row;
 		}
 
+		/** Removes several checks the scan no longer finds; the list and summary are read once at the end. */
+		async removeMany(itemIDs) {
+			for (const id of itemIDs) await this.api.removeReadinessItem(id);
+			await this.refresh();
+			this.component.bus.publish("tourd", "changed", { what: "readiness" });
+		}
+
 		async remove(itemID) {
 			await this.api.removeReadinessItem(itemID);
 			await this.refresh();

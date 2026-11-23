@@ -55,6 +55,16 @@ export default {
               'missing-scope',
               'References a scope that xs-security.json does not define.',
             )
+      // roles reach people only through a role collection (created in the cockpit when the file has none)
+      const templates = ctx.items('auth', 'role-template')
+      if (templates.length && !ctx.items('auth', 'role-collection').length)
+        for (const t of templates)
+          ctx.signal(
+            t.key,
+            'info',
+            'no-role-collection',
+            'xs-security.json defines no role collection. Create one in the BTP cockpit (Security > Role Collections), add this role, and assign it to the users who test; nobody gets the role otherwise.',
+          )
       if (hasMta && !has('xsuaa')) {
         const app = ctx.items('auth', 'application')[0]
         if (app)

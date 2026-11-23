@@ -65,16 +65,19 @@ export function parseJson(text) {
 
 export const parseYaml = (text) => YAML.parse(String(text ?? ''), { prettyErrors: false }) ?? {}
 
+/** Test and build tooling (karma, wdio, jest, eslint ...): it reads variables of the developer's machine, not of the landscape. */
+export const isTooling = (path) =>
+  /(^|\/)(test|tests|__tests__|spec|node_modules|dist|gen|\.karma|\.vscode|\.github)\//.test(path) ||
+  /\.(test|spec)\.[cm]?[jt]s$/.test(path) ||
+  /(^|\/)(karma|wdio|jest|vitest|playwright|eslint|webpack|rollup|vite)(\.[\w-]+)?\.(conf|config)\.[cm]?[jt]s$/i.test(
+    path,
+  )
+
 /** Code that runs on the server (not the browser app, not a test). */
 export const isServerCode = (path) =>
-  /\.(m?js|cjs|ts)$/.test(path) &&
-  !/(^|\/)(test|tests|__tests__|spec|node_modules|webapp|dist|gen)\//.test(path) &&
-  !/\.(test|spec)\.[cm]?[jt]s$/.test(path)
+  /\.(m?js|cjs|ts)$/.test(path) && !/(^|\/)webapp\//.test(path) && !isTooling(path)
 
-export const isCode = (path) =>
-  /\.(m?js|cjs|ts)$/.test(path) &&
-  !/(^|\/)(test|tests|__tests__|spec|node_modules|dist|gen)\//.test(path) &&
-  !/\.(test|spec)\.[cm]?[jt]s$/.test(path)
+export const isCode = (path) => /\.(m?js|cjs|ts)$/.test(path) && !isTooling(path)
 
 /** "$XSAPPNAME.Admin" and "my-app!t123.Admin" both mean the role "Admin". */
 export const roleName = (scope) =>

@@ -40,10 +40,16 @@ export const cdsConfigs = (ctx) =>
       if (!isObject(root)) continue
       const base = dirname(file.path)
       out.push({ file, base, profile: '', config: root })
+      // profiles are written at the top ("[production]": {requires: ...}) or inside requires ("requires": {"[production]": ...})
       for (const [k, v] of Object.entries(root)) {
         const m = /^\[(.+)\]$/.exec(k)
         if (m && isObject(v)) out.push({ file, base, profile: m[1], config: v })
       }
+      if (isObject(root.requires))
+        for (const [k, v] of Object.entries(root.requires)) {
+          const m = /^\[(.+)\]$/.exec(k)
+          if (m && isObject(v)) out.push({ file, base, profile: m[1], config: { requires: v } })
+        }
     }
     return out
   })

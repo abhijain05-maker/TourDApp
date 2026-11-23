@@ -197,6 +197,38 @@ export default {
       }
     }
 
+    // the services this CAP project serves itself (service X @(path: '/x') in .cds)
+    const served = [] // [{key, path}]
+    const norm = (p) => String(p).replace(/^\/+|\/+$/g, '')
+    for (const file of ctx.find((p) => /\.cds$/.test(p) && !/(^|\/)(node_modules|gen)\//.test(p))) {
+      for (const { m, line } of matches(file.content, /^[ \t]*service\s+([\w.]+)([^{;\n]*)/gm)) {
+        const name = m[1]
+        const before = file.content.slice(Math.max(0, m.index - 160), m.index)
+        const own = before.slice(Math.max(before.lastIndexOf('}'), before.lastIndexOf(';')) + 1)
+        const re = /@\(?\s*path\s*:\s*['"]([^'"]+)['"]/
+        const path = re.exec(m[2])?.[1] ?? re.exec(own)?.[1]
+        const shown = path
+          ? '/' + norm(path)
+          : `/odata/v4/${name.replace(/Service$/, '').replace(/\./g, '/').toLowerCase()}`
+        const key = ctx.add({
+          category: 'apis',
+          kind: 'served',
+          name,
+          title: `${name} (${shown})`,
+          summary: path
+            ? `Service of this project, served at ${shown}`
+            : `Service of this project, served at ${shown} (the default path)`,
+          severity: 'normal',
+          source: { path: file.path, line },
+          attrs: { servicePath: shown, pathSetInModel: path ? 'yes' : undefined },
+          verify: [
+            `After deployment ${shown}/$metadata answers 200 for a user who has a role (an answer 401 or 403 also shows the service runs).`,
+          ],
+        })
+        served.push({ key, path: norm(shown) })
+      }
+    }
+
     // the OData data sources of the UI apps, and the route that carries them
     for (const { file, doc } of appManifests(ctx)) {
       const appId = doc['sap.app'].id
@@ -208,8 +240,8 @@ export default {
           category: 'apis',
           kind: 'datasource',
           name: `${appId}/${dsName}`,
-          title: dsName,
-          summary: `Data source of ${appId} · OData ${label(v)} · ${ds.uri}`,
+          title: `${ds.uri} (${appId})`,
+          summary: `Data source "${dsName}" of ${appId} · OData ${label(v)}`,
           severity: 'normal',
           source: { path: file.path, line: lineOf(file.content, `"${dsName}"`) },
           attrs: { odataVersion: label(v), uri: ds.uri, app: appId },
@@ -217,8 +249,10 @@ export default {
             `Open the app and check in the browser network tab that ${ds.uri} answers 200 (the first request of the app).`,
           ],
         })
-        if (ds.uri.startsWith('/')) {
-          const route = routeFor(ctx, ds.uri)
+        const own = served.find((s) => s.path === norm(ds.uri))
+        if (own) ctx.relate(key, own.key)
+        if (ds.uri.startsWith('/') || own) {
+          const route = routeFor(ctx, ds.uri.startsWith('/') ? ds.uri : `/${ds.uri}`)
           if (route?.destination)
             ctx.relate(key, addDestination(ctx, route.destination, { path: route.file.path }))
           else if (!route && xsAppRoutes(ctx).length)

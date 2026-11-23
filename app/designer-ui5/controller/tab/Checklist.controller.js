@@ -212,6 +212,14 @@ sap.ui.define(
 				await this.attempt(() => this.store.remove(sel.ID));
 			},
 
+			async onRemoveAbsent() {
+				const gone = this.store.model.getProperty("/items").filter((i) => i.present === false);
+				if (!gone.length || !(await this.confirm(this.text("rRemoveAbsentText", [gone.length]), this.text("rRemoveAbsent"), this.text("delete")))) return;
+				this.onCloseDetail();
+				this.viewModel().setProperty("/showAbsent", false);
+				await this.attempt(() => this.store.removeMany(gone.map((i) => i.ID)));
+			},
+
 			async onScan() {
 				const result = await this.store.scan();
 				if (result) this.toast(this.text("rScanned", [result.total, result.files]));

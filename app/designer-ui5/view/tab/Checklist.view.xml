@@ -49,6 +49,7 @@
 				</Select>
 				<ToggleButton id="rAttention" text="{i18n>rOnlyAttention}" icon="sap-icon://alert" pressed="{view>/attention}" press=".onFilter" />
 				<ToggleButton id="rAbsent" text="{= ${i18n>rShowRemoved} + ' (' + ${readiness>/summary/absent} + ')'}" pressed="{view>/showAbsent}" visible="{= ${readiness>/summary/absent} > 0}" press=".onFilter" />
+				<Button id="rRemoveAbsent" text="{i18n>rRemoveAbsent}" icon="sap-icon://delete" type="Transparent" visible="{= ${readiness>/summary/absent} > 0}" press=".onRemoveAbsent" />
 				<ToolbarSpacer />
 				<Text id="rCount" text="{view>/countText}" class="tourdMuted" />
 			</OverflowToolbar>
