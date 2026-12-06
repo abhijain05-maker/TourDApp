@@ -290,3 +290,32 @@ body {
 	border-radius: 0.5rem;
 	padding: 0.5rem;
 }
+
+/* the Git repository the files come from (Files page) */
+.tourdRepoLine {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.15rem 0.6rem;
+	margin-top: 0.15rem;
+	font-size: 0.875rem;
+}
+.tourdRepoName {
+	font-weight: 600;
+}
+.tourdRepoRef {
+	font-family: var(--qd-mono, monospace);
+	color: var(--sapContent_LabelColor);
+}
+.tourdRepoState {
+	color: var(--sapContent_LabelColor);
+}
+.tourdRepoState-running {
+	color: var(--sapInformativeColor);
+}
+.tourdRepoState-failed {
+	color: var(--sapNegativeColor);
+}
+.tourdRepoNone {
+	color: var(--sapContent_LabelColor);
+}

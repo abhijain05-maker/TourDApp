@@ -1,0 +1,87 @@
+<mvc:View controllerName="quickreview.controller.Rules" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:mvc="sap.ui.core.mvc" height="100%">
+	<Page id="rulesPage" showHeader="false" class="qrPage">
+		<VBox class="qdPage" renderType="Bare">
+			<MessageStrip text="{view>/error}" type="Error" showIcon="true" visible="{= !!${view>/error} }" class="sapUiSmallMarginBottom" />
+
+			<HBox class="qdPageHead" renderType="Bare">
+				<VBox renderType="Bare">
+					<Text text="{view>/projectName}" class="qdEyebrow" />
+					<Title text="{i18n>projectRulesTitle}" level="H1" class="qdH1" />
+					<Text text="{i18n>projectRulesLead}" class="qdLead" />
+				</VBox>
+				<HBox renderType="Bare" class="qrHeadActions">
+					<Button id="importButton" text="{i18n>importGuideline}" icon="sap-icon://upload" press=".onImport" type="Emphasized" />
+					<MenuButton text="{i18n>addPack}" icon="sap-icon://add-coursebook">
+						<menu>
+							<Menu items="{path: 'app>/meta/packs', templateShareable: false}" itemSelected=".onPack">
+								<MenuItem text="{app>label}" icon="{app>icon}" tooltip="{app>description}">
+									<customData><core:CustomData key="pack" value="{app>id}" /></customData>
+								</MenuItem>
+							</Menu>
+						</menu>
+					</MenuButton>
+					<Button id="copyRulesButton" text="{i18n>copyFromProject}" icon="sap-icon://copy" press=".onCopyFrom" />
+					<Button text="{i18n>newRule}" icon="sap-icon://add" press=".onNewRule" />
+				</HBox>
+			</HBox>
+
+			<!-- pack cards when there is nothing yet -->
+			<VBox renderType="Bare" visible="{= ${view>/rules}.length === 0 &amp;&amp; ${view>/loaded} }" class="sapUiMediumMarginBottom">
+				<Title text="{i18n>startWithPack}" level="H2" class="qdH2 sapUiSmallMarginBottom" />
+				<FlexBox items="{path: 'app>/meta/packs', templateShareable: false}" class="qrPackGrid" renderType="Bare">
+					<VBox class="qdCard qdCardHover qrPackCard" renderType="Bare">
+						<HBox alignItems="Center" renderType="Bare" class="qrPackHead">
+							<core:Icon src="{app>icon}" class="qrCardIcon" />
+							<VBox renderType="Bare">
+								<Title text="{app>label}" level="H3" class="qdH3" />
+								<Text text="{= ${app>rules} + ' ' + ${i18n>rulesWord} }" class="qdFaint" />
+							</VBox>
+						</HBox>
+						<Text text="{app>description}" class="qdMuted" />
+						<Button text="{i18n>addThisPack}" icon="sap-icon://add" press=".onPackCard" />
+					</VBox>
+				</FlexBox>
+			</VBox>
+
+			<!-- guideline documents -->
+			<VBox renderType="Bare" visible="{= ${view>/guidelines}.length > 0 }" class="sapUiMediumMarginBottom">
+				<core:HTML content="{view>/docsHtml}" />
+			</VBox>
+
+			<!-- the rules -->
+			<VBox class="qdCard qrRulesCard" renderType="Bare" visible="{= ${view>/rules}.length > 0 }">
+				<OverflowToolbar class="qrRulesBar" design="Transparent">
+					<SearchField width="18rem" placeholder="{i18n>searchRules}" liveChange=".onSearch" />
+					<Select selectedKey="{view>/category}" change=".onFilter" width="12rem" items="{path: 'view>/categories', templateShareable: false}">
+						<core:Item key="{view>id}" text="{view>label}" />
+					</Select>
+					<ToolbarSpacer />
+					<Text text="{view>/countText}" class="qdFaint" />
+				</OverflowToolbar>
+				<Table id="rulesTable" items="{view>/shown}" growing="true" growingThreshold="100" class="qrRulesTable" itemPress=".onEditRule" sticky="ColumnHeaders" popinLayout="GridSmall">
+					<columns>
+						<Column width="4.5rem"><Text text="{i18n>colOn}" /></Column>
+						<Column width="7rem"><Text text="{i18n>colCode}" /></Column>
+						<Column><Text text="{i18n>colRule}" /></Column>
+						<Column width="7rem" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colSeverity}" /></Column>
+						<Column width="11rem" minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colAppliesTo}" /></Column>
+						<Column width="10rem" minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colSource}" /></Column>
+						<Column width="3rem" hAlign="End" />
+					</columns>
+					<ColumnListItem type="Active">
+						<Switch state="{view>enabled}" change=".onToggleRule" customTextOn=" " customTextOff=" " enabled="{= ${view>editable} }" />
+						<Text text="{view>code}" class="qrRuleCodeCell" />
+						<VBox renderType="Bare">
+							<Text text="{view>title}" class="qrRuleTitleCell" />
+							<Text text="{view>description}" class="qdFaint" maxLines="2" />
+						</VBox>
+						<core:HTML content="{path: 'view>severity', formatter: '.sevChip'}" />
+						<Text text="{path: 'view>appliesTo', formatter: '.filesText'}" class="qdMono qrFilesCell" maxLines="3" />
+						<Text text="{view>source}" class="qdFaint" maxLines="2" />
+						<core:HTML content="{path: 'view>', formatter: '.checkIcon'}" />
+					</ColumnListItem>
+				</Table>
+			</VBox>
+		</VBox>
+	</Page>
+</mvc:View>

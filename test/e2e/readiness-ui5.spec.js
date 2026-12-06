@@ -1,10 +1,13 @@
-// The Readiness feature of the SAPUI5 designer: scan a project, check things off, scan again, add a check by hand.
-// Each test makes its own project through the API and removes it afterwards.
+// The Readiness feature of the SAPUI5 designer, inside QuickDev (area Go-live): scan a project, check things off, scan
+// again, add a check by hand. Each test makes its own project through the API and removes it afterwards.
 import { test, expect } from '@playwright/test'
 import { readinessProject } from '../helpers/readiness-project.js'
 
 const BASE = '/odata/v4/tour'
-const APP = '/designer-ui5/index.html'
+const APP = '/quickdev/index.html'
+const at = (project, tab) => `${APP}#/p/${project.ID}/golive?tab=${tab}`
+// a section of the open project in the QuickDev side navigation (Go-live › Readiness, Design › Recordings …)
+const nav = (page, text) => id(page, 'navList').getByText(text, { exact: true }).click()
 
 test.use({ viewport: { width: 1500, height: 1000 } })
 
@@ -29,13 +32,15 @@ test.describe('designer-ui5: readiness', () => {
     const empty = await seed(request, `Readiness empty ${Date.now()}`, { files: false })
     const full = await seed(request, `Readiness files ${Date.now()}`)
     try {
-      await page.goto(`${APP}#/projects/${empty.ID}?tab=readiness`)
+      await page.goto(at(empty, 'readiness'))
       await expect(id(page, 'rNoFiles')).toBeVisible({ timeout: 60_000 })
       await expect(id(page, 'rScan')).toBeDisabled()
 
-      await page.goto(`${APP}#/projects/${full.ID}?tab=readiness`)
+      await page.goto(at(full, 'readiness'))
       await expect(id(page, 'rNotScanned')).toBeVisible({ timeout: 30_000 })
-      await expect(id(page, 'featureSwitch').locator('.sapMSegBBtnSel')).toContainText('Readiness')
+      // QuickDev says where we are: Go-live › Readiness
+      await expect(id(page, 'crumb')).toContainText('Go-live')
+      await expect(id(page, 'crumb')).toContainText('Readiness')
       await expect(id(page, 'tabRecordings')).toBeHidden()
     } finally {
       await remove(request, empty)
@@ -49,11 +54,11 @@ test.describe('designer-ui5: readiness', () => {
   }) => {
     const project = await seed(request, `Readiness scan ${Date.now()}`)
     try {
-      await page.goto(`${APP}#/projects/${project.ID}?tab=readiness`)
+      await page.goto(at(project, 'readiness'))
       await id(page, 'rNotScanned').getByRole('button', { name: 'Scan the project' }).click()
       await expect(id(page, 'rHero')).toBeVisible()
       await expect(id(page, 'rHeroTitle')).toContainText('0 of')
-      await expect(id(page, 'tileAttention')).toContainText('2')
+      await expect(id(page, 'rStatAttention')).toContainText('2')
 
       // the Authorization card opens that area; search narrows it to the role that is asked for but not defined
       await id(page, 'rCategories').locator('li', { hasText: 'Authorization' }).click()
@@ -83,11 +88,11 @@ test.describe('designer-ui5: readiness', () => {
       await expect(row(page, 'Unused')).toHaveAttribute('data-status', 'broken')
 
       // scan again: the list is the same and the answers are still there
-      await id(page, 'tabReadiness').click()
+      await nav(page, 'Readiness')
       await id(page, 'rScan').click()
       await expect(id(page, 'rHeroTitle')).toContainText('1 of', { timeout: 15_000 })
       await expect(id(page, 'rStatBroken')).toContainText('1')
-      await id(page, 'tabChecklist').click()
+      await nav(page, 'Checklist')
       await row(page, 'Leave Admin').click()
       await expect(id(page, 'rCheckedAt')).toContainText('Answered')
       await expect(
@@ -113,7 +118,7 @@ test.describe('designer-ui5: readiness', () => {
     const project = await seed(request, `Readiness manual ${Date.now()}`)
     try {
       await request.post(`${BASE}/scanReadiness`, { data: { projectID: project.ID } })
-      await page.goto(`${APP}#/projects/${project.ID}?tab=checklist`)
+      await page.goto(at(project, 'checklist'))
       await expect(id(page, 'rItems').locator('li.tourdRRow').first()).toBeVisible({
         timeout: 60_000,
       })
@@ -151,13 +156,11 @@ test.describe('designer-ui5: readiness', () => {
     const project = await seed(request, `Readiness stale ${Date.now()}`)
     try {
       await request.post(`${BASE}/scanReadiness`, { data: { projectID: project.ID } })
-      await page.goto(`${APP}#/projects/${project.ID}?tab=checklist`)
+      await page.goto(at(project, 'checklist'))
       await expect(id(page, 'rItems').locator('li.tourdRRow').first()).toBeVisible({
         timeout: 60_000,
       })
-      // the count sits beside the name of the tab, the tile hints fit on one line
-      await expect(id(page, 'tabChecklist')).toContainText(/Checklist\s*\(\d+\)/)
-      await expect(id(page, 'tileOpen')).toContainText('Waiting for you')
+      await expect(id(page, 'crumb')).toContainText('Checklist')
       await expect(id(page, 'rRemoveAbsent')).toBeHidden()
 
       // the files lose their content: what was found before is "no longer found"
@@ -183,15 +186,15 @@ test.describe('designer-ui5: readiness', () => {
     }
   })
 
-  test('the guided experience is still there next to it', async ({ page, request }) => {
+  test('the guided experience is still there next to it (Design in the side navigation)', async ({ page, request }) => {
     const project = await seed(request, `Readiness guided ${Date.now()}`)
     try {
-      await page.goto(`${APP}#/projects/${project.ID}?tab=readiness`)
-      await expect(id(page, 'tileVerified')).toBeVisible({ timeout: 60_000 })
-      await id(page, 'featureSwitch').getByText('Guided experience').click()
-      await expect(id(page, 'tileRecordings')).toBeVisible()
-      await expect(id(page, 'tileVerified')).toBeHidden()
-      await expect(id(page, 'tabRecordings')).toBeVisible()
+      await page.goto(at(project, 'readiness'))
+      await expect(id(page, 'rNotScanned')).toBeVisible({ timeout: 60_000 })
+      await nav(page, 'Design')
+      await expect(id(page, 'crumb')).toContainText('Design')
+      await expect(id(page, 'recRaw')).toBeVisible({ timeout: 30_000 })
+      await expect(id(page, 'rNotScanned')).toBeHidden()
     } finally {
       await remove(request, project)
     }

@@ -1,0 +1,131 @@
+<mvc:View controllerName="quickreview.controller.Review" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:mvc="sap.ui.core.mvc" height="100%">
+	<Page id="reviewPage" showHeader="false" enableScrolling="false" class="qrPage qrReviewPage">
+		<FlexBox direction="Column" renderType="Bare" height="100%" class="qrReviewLayout">
+
+			<!-- header -->
+			<HBox class="qrReviewHead" renderType="Bare">
+				<Button icon="sap-icon://nav-back" type="Transparent" tooltip="{i18n>backToReviews}" press=".onBack" class="qrBack" />
+				<VBox class="qrReviewHeadMain" renderType="Bare">
+					<HBox alignItems="Center" renderType="Bare" class="qrReviewTitleLine">
+						<Text text="{view>/review/code}" class="qrCodeBadge" />
+						<Title text="{view>/review/title}" level="H1" class="qrReviewTitle" wrapping="false" />
+					</HBox>
+					<core:HTML content="{view>/metaHtml}" />
+				</VBox>
+				<HBox class="qrReviewHeadRight" renderType="Bare" alignItems="Center">
+					<core:HTML content="{view>/verdictHtml}" />
+					<MenuButton id="downloadButton" text="{i18n>download}" icon="sap-icon://download" type="Default" enabled="{= ${view>/review/status} === 'done' }" defaultAction=".onDownloadPdf" buttonMode="Split" useDefaultActionOnly="false">
+						<menu>
+							<Menu>
+								<MenuItem text="{i18n>downloadPdf}" icon="sap-icon://pdf-attachment" press=".onDownloadPdf" />
+								<MenuItem text="{i18n>downloadPdfAll}" icon="sap-icon://pdf-reader" press=".onDownloadPdfAll" />
+								<MenuItem text="{i18n>downloadMd}" icon="sap-icon://document-text" press=".onDownloadMd" />
+							</Menu>
+						</menu>
+					</MenuButton>
+					<Button icon="sap-icon://restart" text="{i18n>runAgain}" press=".onRunAgain" enabled="{= ${view>/review/status} !== 'running' }" class="qdDesktopOnly" />
+					<Button icon="sap-icon://delete" type="Transparent" tooltip="{i18n>deleteReview}" press=".onDelete" enabled="{= ${view>/review/status} !== 'running' }" />
+				</HBox>
+			</HBox>
+
+			<MessageStrip text="{view>/error}" type="Error" showIcon="true" visible="{= !!${view>/error} }" class="qrStrip" />
+
+			<!-- running -->
+			<FlexBox renderType="Bare" class="qrCenterState" visible="{= ${view>/review/status} === 'running' }">
+				<VBox class="qdCard qrRunning" renderType="Bare">
+					<core:HTML content="{view>/runningHtml}" />
+				</VBox>
+			</FlexBox>
+
+			<!-- failed -->
+			<FlexBox renderType="Bare" class="qrCenterState" visible="{= ${view>/review/status} === 'failed' }">
+				<VBox class="qdCard qdEmpty qrFailed" renderType="Bare">
+					<core:Icon src="sap-icon://error" class="qdEmptyIcon qrFailedIcon" />
+					<Title text="{i18n>reviewFailed}" level="H2" class="qdH2" />
+					<Text text="{view>/review/error}" class="qdMuted" textAlign="Center" />
+					<Button text="{i18n>runAgain}" icon="sap-icon://restart" type="Emphasized" press=".onRunAgain" class="sapUiSmallMarginTop" />
+				</VBox>
+			</FlexBox>
+
+			<!-- done: the workbench -->
+			<FlexBox id="bench" renderType="Bare" class="qrBench" visible="{= ${view>/review/status} === 'done' }">
+
+				<!-- left: summary and findings -->
+				<VBox class="qrPane qrPaneLeft" renderType="Bare">
+					<VBox class="qrSummary" renderType="Bare">
+						<core:HTML content="{view>/summaryHtml}" />
+					</VBox>
+					<VBox class="qrFilters" renderType="Bare">
+						<SegmentedButton id="sevFilter" selectedKey="{view>/sev}" selectionChange=".onFilter" class="qrSevSeg" width="100%">
+							<items>
+								<SegmentedButtonItem key="all" text="{view>/sevText/all}" />
+								<SegmentedButtonItem key="blocker" text="{view>/sevText/blocker}" tooltip="{i18n>sevBlocker}" />
+								<SegmentedButtonItem key="major" text="{view>/sevText/major}" tooltip="{i18n>sevMajor}" />
+								<SegmentedButtonItem key="minor" text="{view>/sevText/minor}" tooltip="{i18n>sevMinor}" />
+								<SegmentedButtonItem key="info" text="{view>/sevText/info}" tooltip="{i18n>sevInfo}" />
+							</items>
+						</SegmentedButton>
+						<HBox alignItems="Center" justifyContent="SpaceBetween" renderType="Bare" class="qrStateLine">
+							<CheckBox text="{i18n>showDismissed}" selected="{view>/showDismissed}" select=".onFilter" />
+							<Text text="{view>/shownText}" class="qdFaint" />
+						</HBox>
+					</VBox>
+					<ScrollContainer vertical="true" height="100%" class="qrFindingScroll">
+						<List id="findingList" items="{view>/shown}" mode="SingleSelectMaster" selectionChange=".onPick" showSeparators="None" class="qrFindingList" noDataText="{view>/noFindingsText}">
+							<CustomListItem type="Active">
+								<core:HTML content="{path: 'view>', formatter: '.findingRowHtml'}" />
+							</CustomListItem>
+						</List>
+					</ScrollContainer>
+				</VBox>
+
+				<!-- center: the diff -->
+				<VBox class="qrPane qrPaneCenter" renderType="Bare">
+					<HBox class="qrDiffBar" renderType="Bare" alignItems="Center">
+						<Select id="fileSelect" items="{path: 'view>/fileItems', templateShareable: false}" change=".onFileJump" width="100%" class="qrFileSelect" forceSelection="false" selectedKey="{view>/fileKey}">
+							<core:ListItem key="{view>key}" text="{view>text}" additionalText="{view>info}" />
+						</Select>
+						<ToggleButton icon="sap-icon://full-screen" tooltip="{i18n>focusMode}" pressed="{view>/focus}" press=".onFocus" type="Transparent" />
+					</HBox>
+					<ScrollContainer id="diffScroll" vertical="true" horizontal="false" height="100%" class="qrDiffScroll">
+						<core:HTML id="diffHtml" content="{view>/diffHtml}" preferDOM="false" />
+					</ScrollContainer>
+				</VBox>
+
+				<!-- right: the finding -->
+				<VBox class="qrPane qrPaneRight" renderType="Bare">
+					<ScrollContainer vertical="true" height="100%" class="qrDetailScroll">
+						<VBox renderType="Bare" class="qrDetail" visible="{= !!${view>/current} }">
+							<core:HTML content="{view>/detailHtml}" />
+							<VBox renderType="Bare" class="qrDecide">
+								<Label text="{i18n>note}" labelFor="noteArea" />
+								<TextArea id="noteArea" value="{view>/note}" rows="2" growing="true" width="100%" placeholder="{i18n>notePlaceholder}" valueLiveUpdate="true" />
+								<HBox class="qrDecideButtons" renderType="Bare">
+									<Button text="{i18n>willFix}" icon="sap-icon://accept" type="{= ${view>/current/state} === 'accepted' ? 'Success' : 'Default'}" press=".onAccept" tooltip="{i18n>willFixTooltip}" />
+									<MenuButton text="{i18n>dismiss}" icon="sap-icon://decline" type="{= ${view>/current/state} === 'dismissed' ? 'Reject' : 'Default'}" tooltip="{i18n>dismissTooltip}">
+										<menu>
+											<Menu itemSelected=".onDismiss">
+												<MenuItem text="{i18n>reasonFalsePositive}" />
+												<MenuItem text="{i18n>reasonNotApplicable}" />
+												<MenuItem text="{i18n>reasonAcceptedRisk}" />
+												<MenuItem text="{i18n>reasonLater}" />
+												<MenuItem text="{i18n>reasonNote}" startsSection="true" />
+											</Menu>
+										</menu>
+									</MenuButton>
+									<Button text="{i18n>reopen}" icon="sap-icon://undo" type="Transparent" press=".onReopen" visible="{= ${view>/current/state} !== 'open' }" />
+								</HBox>
+								<Text text="{view>/decidedText}" class="qdFaint" visible="{= !!${view>/decidedText} }" />
+							</VBox>
+							<core:HTML content="{view>/keysHtml}" />
+						</VBox>
+						<VBox renderType="Bare" class="qdEmpty" visible="{= !${view>/current} }">
+							<core:Icon src="sap-icon://inspection" class="qdEmptyIcon" />
+							<Text text="{view>/emptyDetailText}" class="qdMuted" textAlign="Center" />
+						</VBox>
+					</ScrollContainer>
+				</VBox>
+			</FlexBox>
+		</FlexBox>
+	</Page>
+</mvc:View>

@@ -7,6 +7,8 @@ import { registerSecurity } from './security.js'
 import { registerPreview } from './preview.js'
 import { registerExport } from './export.js'
 import { registerQTestRoutes } from './qtest-routes.js'
+import { registerReviewRoutes } from './review-routes.js'
+import { registerErrorWatch } from './lib/agent/diagnostics.js'
 
 try {
   process.loadEnvFile('.env')
@@ -23,3 +25,6 @@ cds.on('bootstrap', registerSecurity)
 cds.on('bootstrap', registerPreview)
 cds.on('bootstrap', registerExport)
 cds.on('bootstrap', registerQTestRoutes) // QuickTest downloads (/qtest)
+cds.on('bootstrap', registerReviewRoutes) // QuickReview reports (/quickreview/review/<id>/report.pdf)
+// failed requests of every service go into the list the QuickDev Agent troubleshoots with (no logs, no bodies)
+registerErrorWatch()

@@ -1,4 +1,4 @@
-// The Cutover feature of the SAPUI5 designer: plans (several per project), a runbook drafted from the readiness checklist,
+// The Cutover feature of the SAPUI5 designer, inside QuickDev (area Go-live): plans (several per project), a runbook drafted from the readiness checklist,
 // tasks with owners and times, the go / no-go decision, a copy of a rehearsal, the timeline and the export.
 // Each test makes its own project through the API and removes it afterwards.
 import { test, expect } from '@playwright/test'
@@ -6,7 +6,10 @@ import { readFileSync } from 'node:fs'
 import { readinessProject } from '../helpers/readiness-project.js'
 
 const BASE = '/odata/v4/tour'
-const APP = '/designer-ui5/index.html'
+const APP = '/quickdev/index.html'
+const at = (project, tab) => `${APP}#/p/${project.ID}/golive?tab=${tab}`
+// a section of the open project in the QuickDev side navigation (Go-live › Cutover plans …)
+const nav = (page, text) => page.locator('[id$="navList"]').getByText(text, { exact: true }).first().click()
 
 test.use({ viewport: { width: 1500, height: 1000 }, acceptDownloads: true })
 
@@ -24,27 +27,22 @@ async function seed(request, name) {
 const remove = (request, project) => request.delete(`${BASE}/Projects(${project.ID})`)
 
 test.describe('designer-ui5: cutover', () => {
-  test('is a third feature: its own tiles and tabs, and an empty start', async ({
+  test('is part of Go-live: its own sections in the side navigation, and an empty start', async ({
     page,
     request,
   }) => {
     const project = await seed(request, `Cutover switch ${Date.now()}`)
     try {
-      await page.goto(`${APP}#/projects/${project.ID}?tab=readiness`)
-      await expect(id(page, 'tileVerified')).toBeVisible({ timeout: 60_000 })
-      await id(page, 'featureSwitch').getByText('Cutover').click()
-      await expect(id(page, 'featureSwitch').locator('.sapMSegBBtnSel')).toContainText('Cutover')
-      await expect(id(page, 'tilePlans')).toBeVisible()
-      await expect(id(page, 'tileBlockers')).toBeVisible()
-      await expect(id(page, 'tabCutover')).toBeVisible()
-      await expect(id(page, 'tabRunbook')).toBeVisible()
-      await expect(id(page, 'tabChecklist')).toBeHidden()
-      await expect(id(page, 'tabRecordings')).toBeHidden()
+      await page.goto(at(project, 'readiness'))
+      await expect(id(page, 'rHero')).toBeVisible({ timeout: 60_000 })
+      await nav(page, 'Cutover plans')
+      await expect(id(page, 'crumb')).toContainText('Cutover plans')
       await expect(id(page, 'coNoPlans')).toBeVisible()
-      // the readiness checks of the project are what could stop a go
-      // the readiness checks of the project are what could stop a go: the tile shows how many
-      await expect(id(page, 'tileBlockers')).not.toContainText('…')
-      await expect(id(page, 'tileBlockers')).not.toContainText(/\b0\b/)
+      await expect(id(page, 'rHero')).toBeHidden()
+      await expect(id(page, 'tabRecordings')).toBeHidden()
+      // the readiness checks of the project are what could stop a go: the project dashboard says how many
+      await nav(page, 'Overview')
+      await expect(page.getByText(/block the cutover/).first()).toBeVisible({ timeout: 30_000 })
     } finally {
       await remove(request, project)
     }
@@ -56,7 +54,7 @@ test.describe('designer-ui5: cutover', () => {
   }) => {
     const project = await seed(request, `Cutover run ${Date.now()}`)
     try {
-      await page.goto(`${APP}#/projects/${project.ID}?tab=cutover`)
+      await page.goto(at(project, 'cutover'))
       await id(page, 'coNewPlan').click()
       await id(page, 'coPlanLandscape').locator('input').fill('S/4HANA DEV2')
       await id(page, 'coPlanConfirm').click()
@@ -137,7 +135,7 @@ test.describe('designer-ui5: cutover', () => {
           data: { projectID: project.ID, name: 'Rehearsal 1', fromReadiness: true },
         })
       ).json()
-      await page.goto(`${APP}#/projects/${project.ID}?tab=runbook`)
+      await page.goto(at(project, 'runbook'))
       await expect(id(page, 'rbPlan')).toBeVisible({ timeout: 30_000 })
       const before = await id(page, 'rbTimes').innerText()
 
@@ -196,7 +194,7 @@ test.describe('designer-ui5: cutover', () => {
           data: { projectID: project.ID, name: 'Rehearsal 1', fromReadiness: true },
         })
       ).json()
-      await page.goto(`${APP}#/projects/${project.ID}?tab=cutover`)
+      await page.goto(at(project, 'cutover'))
       await expect(id(page, 'coPlans').locator('li')).toHaveCount(1, { timeout: 30_000 })
       await expect(id(page, 'coPlans')).toContainText('Rehearsal 1')
 
@@ -226,7 +224,7 @@ test.describe('designer-ui5: cutover', () => {
       expect(csv).toContain('Create or update destination S4_DEV')
 
       // delete the first plan from the list (the newest plan is on top, so the first one is the last row)
-      await id(page, 'tabCutover').click()
+      await nav(page, 'Cutover plans')
       await expect(id(page, 'coPlans').locator('li')).toHaveCount(2)
       await expect(id(page, 'coPlans').locator('li').last()).toContainText('Rehearsal 1')
       await id(page, 'coPlans')
@@ -236,7 +234,6 @@ test.describe('designer-ui5: cutover', () => {
         .click()
       await page.locator('.sapMDialog').getByRole('button', { name: 'Delete' }).click()
       await expect(id(page, 'coPlans').locator('li')).toHaveCount(1)
-      await expect(id(page, 'tilePlans')).toContainText('1')
     } finally {
       await remove(request, project)
     }

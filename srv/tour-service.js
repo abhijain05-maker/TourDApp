@@ -17,6 +17,7 @@ import { registerCutover } from './lib/service/cutover.js'
 import { registerPreviewRecording } from './lib/service/preview-recording.js'
 import { registerAuthz } from './lib/service/authz.js'
 import { deleteProjectData } from './lib/qtest/service/cleanup.js'
+import { deleteReviewData } from './lib/review/service/cleanup.js'
 import { mint, SCOPES } from './lib/capability.js'
 import { getProvider, listProviders, defaultProviderId } from './lib/llm/provider.js'
 import { refineStep } from './lib/llm/refine.js'
@@ -39,6 +40,7 @@ export default class TourService extends cds.ApplicationService {
 
     // QuickTest's tables hang on the project without a foreign key: remove them with it
     this.before('DELETE', srv.Projects, (req) => deleteProjectData(req.data.ID ?? req.params?.at(-1)?.ID ?? req.params?.at(-1)))
+    this.before('DELETE', srv.Projects, (req) => deleteReviewData(req.data.ID ?? req.params?.at(-1)?.ID ?? req.params?.at(-1)))
 
     // ---- helpers -------------------------------------------------------------------------------
 
@@ -208,7 +210,9 @@ export default class TourService extends cds.ApplicationService {
         const { projectID, files, replace } = req.data
         const proj = await project(req, projectID, ['ID', 'skipped'])
         const { accepted, ignored, skipped } = prepareFiles(files)
-        if (!accepted.some((f) => f.kind !== 'other')) {
+        // a UI5 app (views, controllers, manifest, i18n) or a CAP project (package.json, .cds: Readiness reads it)
+        const isApp = (f) => f.kind !== 'other' || /(^|\/)package\.json$|\.cds$/.test(f.path)
+        if (!accepted.some(isApp)) {
           const already =
             !replace &&
             (await SELECT.one
@@ -218,7 +222,7 @@ export default class TourService extends cds.ApplicationService {
           if (!already)
             return req.reject(
               400,
-              'None of the files is a view, fragment, controller, manifest or i18n file',
+              'None of the files is part of a UI5 app or a CAP project (views, controllers, manifest, i18n, package.json, .cds)',
             )
         }
 

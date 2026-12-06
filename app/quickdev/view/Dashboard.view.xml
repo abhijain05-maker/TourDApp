@@ -1,0 +1,8 @@
+<mvc:View controllerName="quickdev.controller.Dashboard" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:mvc="sap.ui.core.mvc" height="100%">
+	<Page id="dashboardPage" showHeader="false" class="qdShellPage">
+		<VBox class="qdPage qdDash" renderType="Bare" busy="{view>/busy}" busyIndicatorDelay="250">
+			<MessageStrip text="{view>/error}" type="Error" showIcon="true" visible="{= !!${view>/error} }" class="sapUiSmallMarginBottom" />
+			<core:HTML id="dashHtml" content="{view>/html}" />
+		</VBox>
+	</Page>
+</mvc:View>

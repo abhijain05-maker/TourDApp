@@ -1,0 +1,67 @@
+<mvc:View
+	controllerName="quickdev.controller.App"
+	displayBlock="true"
+	height="100%"
+	xmlns="sap.m"
+	xmlns:core="sap.ui.core"
+	xmlns:mvc="sap.ui.core.mvc"
+	xmlns:tnt="sap.tnt">
+	<tnt:ToolPage id="toolPage" sideExpanded="{app>/navExpanded}" class="qdToolPage">
+		<tnt:header>
+			<tnt:ToolHeader id="header" class="qdHeader">
+				<Button id="navToggle" icon="sap-icon://menu2" type="Transparent" tooltip="{i18n>toggleNav}" press=".onToggleNav">
+					<layoutData><OverflowToolbarLayoutData priority="NeverOverflow" /></layoutData>
+				</Button>
+				<core:HTML id="brand" content='&lt;a class="qdBrand" href="#/" title="QuickDev"&gt;&lt;span class="qdBrandMark"&gt;QD&lt;/span&gt;&lt;span class="qdBrandName"&gt;QuickDev&lt;/span&gt;&lt;/a&gt;' />
+				<Text text="/" class="qdCrumbSep qdDesktopOnly" visible="{= !!${app>/project} }" />
+				<Button
+					id="projectSwitch"
+					text="{app>/project/name}"
+					icon="sap-icon://slim-arrow-down"
+					iconFirst="false"
+					type="Transparent"
+					class="qdProjectSwitch"
+					visible="{= !!${app>/project} }"
+					tooltip="{i18n>switchProject}"
+					press=".onProjectMenu">
+					<layoutData><OverflowToolbarLayoutData priority="NeverOverflow" /></layoutData>
+				</Button>
+				<Text id="crumb" text="{path: 'app>/loc', formatter: '.crumbText'}" class="qdCrumb qdDesktopOnly" visible="{= !!${app>/project} &amp;&amp; ${app>/loc/page} === 'area' }" />
+				<ToolbarSpacer />
+				<Button id="searchButton" class="qdSearch" icon="sap-icon://search" text="{i18n>searchHint}" type="Transparent" press=".onPalette" tooltip="{i18n>searchTooltip}">
+					<layoutData><OverflowToolbarLayoutData priority="NeverOverflow" /></layoutData>
+				</Button>
+				<ToolbarSpacer />
+				<Button id="agentButton" class="qdAgentButton" icon="sap-icon://ai" text="{i18n>agentButton}" type="Transparent" press=".onAgent" tooltip="{i18n>agentTooltip}">
+					<layoutData><OverflowToolbarLayoutData priority="NeverOverflow" /></layoutData>
+				</Button>
+				<Button id="aiButton" class="qdAiChip" text="{path: 'app>/ai', formatter: '.aiText'}" icon="{= ${app>/ai/ai} ? 'sap-icon://sys-enter-2' : 'sap-icon://hint'}" type="Transparent" tooltip="{path: 'app>/ai', formatter: '.aiTooltip'}" press=".onAiInfo">
+					<layoutData><OverflowToolbarLayoutData priority="Low" /></layoutData>
+				</Button>
+				<Button id="recorderButton" icon="sap-icon://record" type="Transparent" tooltip="{i18n>recorderTooltip}" press=".onRecorder" text="{i18n>recorder}">
+					<layoutData><OverflowToolbarLayoutData priority="Low" /></layoutData>
+				</Button>
+				<!-- never in the overflow menu: the help panel makes the header narrower, and this button closes it again -->
+				<ToggleButton id="helpButton" icon="sap-icon://sys-help" type="Transparent" tooltip="{i18n>helpTooltip}" press=".onHelp" text="{i18n>help}" class="qdHelpButton">
+					<layoutData><OverflowToolbarLayoutData priority="NeverOverflow" /></layoutData>
+				</ToggleButton>
+				<Button id="themeButton" icon="{= ${app>/theme} === 'dark' ? 'sap-icon://light-mode' : 'sap-icon://dark-mode'}" type="Transparent" tooltip="{i18n>themeTooltip}" press=".onTheme" text="{i18n>theme}" class="qdThemeButton">
+					<layoutData><OverflowToolbarLayoutData priority="Low" /></layoutData>
+				</Button>
+			</tnt:ToolHeader>
+		</tnt:header>
+		<tnt:sideContent>
+			<tnt:SideNavigation id="sideNav" selectedKey="{app>/navKey}" itemSelect=".onNavSelect" class="qdSideNav">
+				<tnt:item>
+					<tnt:NavigationList id="navList" />
+				</tnt:item>
+			</tnt:SideNavigation>
+		</tnt:sideContent>
+		<tnt:mainContents>
+			<FlexBox id="main" renderType="Bare" class="qdMainArea" height="100%">
+				<NavContainer id="pages" width="100%" height="100%" defaultTransitionName="show" busy="{app>/areaBusy}" busyIndicatorDelay="150" class="qdPages" />
+				<VBox id="agentPanel" renderType="Bare" class="qdAgentPanel" visible="{app>/agentOpen}" />
+			</FlexBox>
+		</tnt:mainContents>
+	</tnt:ToolPage>
+</mvc:View>

@@ -15,11 +15,15 @@ const HELP_BY_EXTENSION = new Set([
   'improveHelpTopic',
 ])
 
+// the QuickDev Agent: anybody who may read may talk to it; what it changes goes through the area services, which ask
+// for Editor themselves
+const AGENT = new Set(['agent', 'agentConfirm', 'agentStop'])
+
 export const enforcing = () => cds.env.tourd?.enforceRoles === true
 
 /** The role a request needs, from its HTTP method and the action it calls. */
 export function roleNeeded(method, event) {
-  if (READ_METHODS.has(String(method).toUpperCase())) return 'Viewer'
+  if (READ_METHODS.has(String(method).toUpperCase()) || AGENT.has(event)) return 'Viewer'
   if (HELP_BY_EXTENSION.has(event) || event === 'importRecording' || event === 'previewRecording')
     return 'Extension'
   return 'Editor'
@@ -35,7 +39,9 @@ const may = (user, role) => {
 export function registerAuthz(srv) {
   if (!enforcing()) return
   srv.before('*', (req) => {
-    const method = req.http?.req?.method ?? (req.event === 'READ' ? 'GET' : 'POST')
+    // a call from another service (QuickDev's home and dashboard) has no HTTP request: a function only reads
+    const isFunction = srv.model?.definitions?.[`${srv.name}.${req.event}`]?.kind === 'function'
+    const method = req.http?.req?.method ?? (req.event === 'READ' || isFunction ? 'GET' : 'POST')
     const needed = roleNeeded(method, req.event)
     if (!req.user || req.user.id === 'anonymous') return req.reject(401, 'Log in to use TourD.')
     if (!may(req.user, needed))

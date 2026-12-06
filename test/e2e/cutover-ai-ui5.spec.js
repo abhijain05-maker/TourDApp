@@ -7,7 +7,8 @@ import { writeXlsx } from '../../srv/lib/qtest/xlsx.js'
 import { readinessProject } from '../helpers/readiness-project.js'
 
 const BASE = '/odata/v4/tour'
-const APP = '/designer-ui5/index.html'
+const APP = '/quickdev/index.html'
+const at = (project, tab) => `${APP}#/p/${project.ID}/golive?tab=${tab}`
 
 test.use({ viewport: { width: 1500, height: 1100 } })
 
@@ -57,7 +58,7 @@ test.describe('designer-ui5: AI helpers', () => {
     const project = await seed(request, `AI explain ${Date.now()}`)
     try {
       // no provider: the check says so and offers nothing to press
-      await page.goto(`${APP}#/projects/${project.ID}?tab=checklist`)
+      await page.goto(at(project, 'checklist'))
       await expect(id(page, 'rItems').locator('li.tourdRRow').first()).toBeVisible({
         timeout: 60_000,
       })
@@ -151,7 +152,7 @@ test.describe('designer-ui5: AI helpers', () => {
       })
 
       // no AI: the numbers need none
-      await page.goto(`${APP}#/projects/${project.ID}?tab=runbook`)
+      await page.goto(at(project, 'runbook'))
       await expect(id(page, 'rbPlan')).toBeVisible({ timeout: 30_000 })
       await id(page, 'rbViews').getByText('Retrospective').click()
       await expect(id(page, 'rbRetroEmpty')).toBeVisible()
@@ -273,7 +274,7 @@ test.describe('designer-ui5: AI helpers', () => {
           },
         ]),
       )
-      await page.goto(`${APP}#/projects/${project.ID}?tab=cutover`)
+      await page.goto(at(project, 'cutover'))
       await id(page, 'coImport').click()
       await expect(id(page, 'coImpAi')).toBeHidden() // no AI set up: nothing to tick
       const chooser = page.waitForEvent('filechooser')

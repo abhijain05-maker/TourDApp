@@ -1,0 +1,86 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<!-- New project in three steps: the app, where its code is (Git; an upload only for a demo), its guidelines -->
+	<Dialog id="newProjectDialog" title="{i18n>newProject}" contentWidth="40rem" class="qdDialog qdWizard" busy="{np>/busy}" busyIndicatorDelay="0" afterClose=".onNewProjectClosed">
+		<VBox renderType="Bare" class="qdWizardBody">
+			<core:HTML content="{np>/stepsHtml}" />
+			<MessageStrip text="{np>/error}" type="Error" showIcon="true" visible="{= !!${np>/error} }" class="sapUiSmallMarginBottom" />
+
+			<!-- 1 the app -->
+			<VBox renderType="Bare" visible="{= ${np>/step} === 1 }">
+				<Text text="{i18n>newProjectText}" class="qdMuted sapUiSmallMarginBottom" />
+				<Label text="{i18n>projectName}" labelFor="npName" required="true" />
+				<Input id="npName" value="{np>/name}" valueLiveUpdate="true" placeholder="{i18n>projectNamePlaceholder}" submit=".onWizardNext" />
+				<Label text="{i18n>projectDescription}" labelFor="npDesc" class="sapUiSmallMarginTop" />
+				<TextArea id="npDesc" value="{np>/description}" rows="2" width="100%" growing="true" />
+			</VBox>
+
+			<!-- 2 the code -->
+			<VBox renderType="Bare" visible="{= ${np>/step} === 2 }">
+				<Text text="{i18n>npCodeText}" class="qdMuted sapUiSmallMarginBottom" />
+				<SegmentedButton id="npSource" selectedKey="{np>/source}" width="100%" selectionChange=".onSourceChange">
+					<items>
+						<SegmentedButtonItem key="git" text="{i18n>npSourceGit}" icon="sap-icon://source-code" />
+						<SegmentedButtonItem key="upload" text="{i18n>npSourceUpload}" icon="sap-icon://upload" />
+						<SegmentedButtonItem key="later" text="{i18n>npSourceLater}" icon="sap-icon://pending" />
+					</items>
+				</SegmentedButton>
+
+				<VBox renderType="Bare" visible="{= ${np>/source} === 'git' }" class="sapUiSmallMarginTop">
+					<Label text="{i18n>npRepoUrl}" labelFor="npUrl" required="true" />
+					<Input id="npUrl" value="{np>/url}" valueLiveUpdate="true" liveChange=".onRepoEdited" placeholder="https://github.com/my-org/my-app" submit=".onCheckRepo" />
+					<Label text="{i18n>npAccess}" labelFor="npAccess" class="sapUiSmallMarginTop" />
+					<SegmentedButton id="npAccess" selectedKey="{np>/access}" width="100%" selectionChange=".onRepoEdited">
+						<items>
+							<SegmentedButtonItem key="public" text="{i18n>npPublic}" icon="sap-icon://world" />
+							<SegmentedButtonItem key="token" text="{i18n>npPrivate}" icon="sap-icon://locked" />
+						</items>
+					</SegmentedButton>
+					<Text text="{i18n>npPublicText}" class="qdFaint sapUiTinyMarginTop" visible="{= ${np>/access} === 'public' }" />
+					<VBox renderType="Bare" visible="{= ${np>/access} === 'token' }">
+						<Label text="{i18n>npToken}" labelFor="npToken" required="true" class="sapUiSmallMarginTop" />
+						<Input id="npToken" type="Password" value="{np>/token}" valueLiveUpdate="true" liveChange=".onRepoEdited" placeholder="github_pat_… / Azure DevOps PAT" submit=".onCheckRepo" />
+						<Text text="{i18n>npTokenText}" class="qdFaint sapUiTinyMarginTop" />
+					</VBox>
+					<HBox justifyContent="End" class="sapUiSmallMarginTop" renderType="Bare">
+						<Button id="npCheck" text="{i18n>npCheck}" icon="sap-icon://inspection" press=".onCheckRepo" enabled="{= !!${np>/url} &amp;&amp; (${np>/access} === 'public' || !!${np>/token}) }" />
+					</HBox>
+					<core:HTML content="{np>/repoHtml}" />
+					<HBox class="qdWizardGrid" renderType="Bare" visible="{= !!${np>/repo} }">
+						<VBox renderType="Bare">
+							<Label text="{i18n>npBranch}" labelFor="npBranch" />
+							<ComboBox id="npBranch" value="{np>/branch}" width="100%" items="{path: 'np>/repo/branches', templateShareable: false}">
+								<core:Item key="{np>}" text="{np>}" />
+							</ComboBox>
+						</VBox>
+						<VBox renderType="Bare">
+							<Label text="{i18n>npFolder}" labelFor="npFolder" />
+							<Input id="npFolder" value="{np>/folder}" placeholder="{i18n>npFolderHint}" valueLiveUpdate="true" />
+						</VBox>
+					</HBox>
+				</VBox>
+				<MessageStrip text="{i18n>npUploadText}" type="Information" showIcon="true" visible="{= ${np>/source} === 'upload' }" class="sapUiSmallMarginTop" />
+				<MessageStrip text="{i18n>npLaterText}" type="Information" showIcon="true" visible="{= ${np>/source} === 'later' }" class="sapUiSmallMarginTop" />
+			</VBox>
+
+			<!-- 3 the guidelines -->
+			<VBox renderType="Bare" visible="{= ${np>/step} === 3 }">
+				<Text text="{i18n>npGuideText}" class="qdMuted sapUiSmallMarginBottom" />
+				<Label text="{i18n>npPacks}" />
+				<FlexBox items="{path: 'np>/packs', templateShareable: false}" wrap="Wrap" renderType="Bare" class="qdWizardPacks">
+					<CheckBox text="{np>label}" selected="{np>selected}" tooltip="{np>description}" />
+				</FlexBox>
+				<Label text="{i18n>npCopyFrom}" labelFor="npCopy" class="sapUiSmallMarginTop" visible="{= ${np>/others}.length > 0 }" />
+				<Select id="npCopy" selectedKey="{np>/copyFrom}" width="100%" items="{path: 'np>/others', templateShareable: false}" visible="{= ${np>/others}.length > 0 }">
+					<core:Item key="{np>ID}" text="{np>name}" />
+				</Select>
+				<Text text="{i18n>npGuideLater}" class="qdFaint sapUiSmallMarginTop" />
+			</VBox>
+		</VBox>
+		<buttons>
+			<Button text="{i18n>npBack}" press=".onWizardBack" visible="{= ${np>/step} > 1 }" />
+			<Button id="npNext" text="{i18n>npNext}" type="Emphasized" press=".onWizardNext" visible="{= ${np>/step} &lt; 3 }" enabled="{np>/canNext}" />
+			<Button id="npCreate" text="{i18n>create}" type="Emphasized" press=".onCreateProject" visible="{= ${np>/step} === 3 }" />
+			<Button text="{i18n>cancel}" press=".onCancelProject" />
+		</buttons>
+	</Dialog>
+</core:FragmentDefinition>

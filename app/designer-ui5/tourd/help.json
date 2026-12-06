@@ -9,15 +9,15 @@
   },
   "topics": [
     {
-      "id": "app-navtoggle",
-      "title": "Show or hide the menu",
-      "summary": "The list of projects on the left.",
-      "text": "Opens and closes the **navigation** on the left: **Projects** and the projects you opened last. On a phone it covers the page until you pick something.",
+      "id": "tab-workspace-pullgit",
+      "title": "Pull from Git",
+      "summary": "Get the files of the connected repository again.",
+      "text": "Reads the branch and folder set in **Settings** from the Git repository and replaces the files of the project with them. Changes made here that are not in Git are lost, so QuickDev asks first when there are some. In production the files come from Git; an upload is for a demo.",
       "note": "",
       "links": [],
       "target": {
-        "viewName": "tourd.designer.view.App",
-        "controlId": "navToggle",
+        "viewName": "tourd.designer.view.tab.Workspace",
+        "controlId": "pullGit",
         "fallbacks": []
       },
       "meta": {
@@ -25,351 +25,15 @@
       }
     },
     {
-      "id": "app-helpbutton",
-      "title": "Help",
-      "summary": "Open the help for this screen.",
-      "text": "Opens the help **at the side** of the app, so you can read it while you work. It lists the topics of the screen you are on; a **?** badge marks the control each topic is about. Press a topic to see its text next to the control, or search the topics. Press **Help** again, or **×**, to close it.",
+      "id": "tab-workspace-connectgit",
+      "title": "Connect Git",
+      "summary": "Take the files from a Git repository.",
+      "text": "Opens **Settings**, where you connect the GitHub or Azure DevOps repository of the app: a public one needs no token, a private one a personal access token. The files are then pulled from Git and stay current.",
       "note": "",
       "links": [],
       "target": {
-        "viewName": "tourd.designer.view.App",
-        "controlId": "helpButton",
-        "fallbacks": []
-      },
-      "meta": {
-        "source": "designer"
-      }
-    },
-    {
-      "id": "app-palettebutton",
-      "title": "Jump to anything",
-      "summary": "Find a project, a file or an action by typing.",
-      "text": "Opens a search box (also **Ctrl+K**). Type a part of a project name, a file of the open project or an action, and press Enter to go there.",
-      "note": "",
-      "links": [],
-      "target": {
-        "viewName": "tourd.designer.view.App",
-        "controlId": "paletteButton",
-        "fallbacks": []
-      },
-      "meta": {
-        "source": "designer"
-      }
-    },
-    {
-      "id": "app-extensionbutton",
-      "title": "Browser extension",
-      "summary": "Pair the recorder and the help writer with this server.",
-      "text": "The **QuickDev browser extension** records your app and writes help in it. Here you copy the address of this server and create a **token** that pairs the extension. A token is shown once; revoke it here when a browser is no longer yours. There is also a console snippet for apps where the extension cannot run.",
-      "note": "",
-      "links": [],
-      "target": {
-        "viewName": "tourd.designer.view.App",
-        "controlId": "extensionButton",
-        "fallbacks": []
-      },
-      "meta": {
-        "source": "designer"
-      }
-    },
-    {
-      "id": "app-themebutton",
-      "title": "Light or dark",
-      "summary": "Switch the appearance of QuickDev.",
-      "text": "Cycles through **automatic** (follows your system), **light** and **dark**. The choice is remembered in this browser.",
-      "note": "",
-      "links": [],
-      "target": {
-        "viewName": "tourd.designer.view.App",
-        "controlId": "themeButton",
-        "fallbacks": []
-      },
-      "meta": {
-        "source": "designer"
-      }
-    },
-    {
-      "id": "app-navprojects",
-      "title": "Projects",
-      "summary": "Back to the list of all projects.",
-      "text": "Opens the list of projects. A project is one app: its files, recordings, tours, tests, help, readiness checks and cutover plans.",
-      "note": "",
-      "links": [],
-      "target": {
-        "viewName": "tourd.designer.view.App",
-        "controlId": "navProjects",
-        "fallbacks": []
-      },
-      "meta": {
-        "source": "designer"
-      }
-    },
-    {
-      "id": "projects-newproject",
-      "title": "New project",
-      "summary": "A project is one app you work on.",
-      "text": "Creates a project: give it a name and a short description. Then upload the app in the **Workspace** tab. The same project is used by QuickTest.",
-      "note": "",
-      "links": [],
-      "target": {
-        "viewName": "tourd.designer.view.Projects",
-        "controlId": "newProject",
-        "fallbacks": []
-      },
-      "meta": {
-        "source": "designer"
-      }
-    },
-    {
-      "id": "projects-projectstable",
-      "title": "Your projects",
-      "summary": "Open a project, or delete one.",
-      "text": "Each row is a project with its app, the state of its files and when it was made. Press a row to open it. The bin deletes the project with all its files, recordings and tours; you are asked first and it cannot be undone.",
-      "note": "",
-      "links": [],
-      "target": {
-        "viewName": "tourd.designer.view.Projects",
-        "controlId": "projectsTable",
-        "fallbacks": []
-      },
-      "meta": {
-        "source": "designer"
-      }
-    },
-    {
-      "id": "project-featureswitch",
-      "title": "The three features of a project",
-      "summary": "Guided experience, Readiness, Cutover.",
-      "text": "- **Guided experience**: record your app, then make tours, tests and help from the recording.\n- **Readiness**: list what the app depends on (destinations, services, roles ...) and check each part.\n- **Cutover**: plan the move to a new system with tasks, owners and times.\n\nAll three use the same project and the same files (the **Workspace** tab).",
-      "note": "",
-      "links": [],
-      "target": {
-        "viewName": "tourd.designer.view.Project",
-        "controlId": "featureSwitch",
-        "fallbacks": []
-      },
-      "meta": {
-        "source": "designer"
-      }
-    },
-    {
-      "id": "project-nextstep",
-      "title": "The next useful step",
-      "summary": "What QuickDev suggests you do now.",
-      "text": "A hint under the tiles: upload the app, make a recording, scan the project, make the first cutover plan. Press **Open** to go there.",
-      "note": "",
-      "links": [],
-      "target": {
-        "viewName": "tourd.designer.view.Project",
-        "controlId": "nextStep",
-        "fallbacks": []
-      },
-      "meta": {
-        "source": "designer"
-      }
-    },
-    {
-      "id": "project-tabs",
-      "title": "Tabs of the feature",
-      "summary": "The tabs change with the feature you chose.",
-      "text": "**Workspace** is always there: the files of the project. The other tabs belong to the feature chosen above the tiles.",
-      "note": "",
-      "links": [],
-      "target": {
-        "viewName": "tourd.designer.view.Project",
-        "controlId": "tabs",
-        "fallbacks": []
-      },
-      "meta": {
-        "source": "designer"
-      }
-    },
-    {
-      "id": "project-tilesources",
-      "title": "Files",
-      "summary": "How many files the project has.",
-      "text": "Shows how many files are uploaded and whether some changed since the upload. Press it to open the **Workspace**.",
-      "note": "",
-      "links": [],
-      "target": {
-        "viewName": "tourd.designer.view.Project",
-        "controlId": "tileSources",
-        "fallbacks": []
-      },
-      "meta": {
-        "source": "designer"
-      }
-    },
-    {
-      "id": "project-tilerecordings",
-      "title": "Recordings",
-      "summary": "Flows you recorded or imported.",
-      "text": "The number of recordings. A recording is what a user does in your app; tours and tests are made from it.",
-      "note": "",
-      "links": [],
-      "target": {
-        "viewName": "tourd.designer.view.Project",
-        "controlId": "tileRecordings",
-        "fallbacks": []
-      },
-      "meta": {
-        "source": "designer"
-      }
-    },
-    {
-      "id": "project-tiletours",
-      "title": "Tours",
-      "summary": "Guided tours for your users.",
-      "text": "The number of tours. A tour is a series of bubbles that walks a user through the app.",
-      "note": "",
-      "links": [],
-      "target": {
-        "viewName": "tourd.designer.view.Project",
-        "controlId": "tileTours",
-        "fallbacks": []
-      },
-      "meta": {
-        "source": "designer"
-      }
-    },
-    {
-      "id": "project-tiletests",
-      "title": "Tests",
-      "summary": "wdi5 end-to-end tests.",
-      "text": "The number of test plans made from recordings. A plan is turned into wdi5 test files for your project.",
-      "note": "",
-      "links": [],
-      "target": {
-        "viewName": "tourd.designer.view.Project",
-        "controlId": "tileTests",
-        "fallbacks": []
-      },
-      "meta": {
-        "source": "designer"
-      }
-    },
-    {
-      "id": "project-tileverified",
-      "title": "Verified",
-      "summary": "Share of readiness checks you confirmed.",
-      "text": "The share of checks marked **Working** or **Not needed**. It reaches 100 % when everything the project depends on is confirmed.",
-      "note": "",
-      "links": [],
-      "target": {
-        "viewName": "tourd.designer.view.Project",
-        "controlId": "tileVerified",
-        "fallbacks": []
-      },
-      "meta": {
-        "source": "designer"
-      }
-    },
-    {
-      "id": "project-tileattention",
-      "title": "Needs attention",
-      "summary": "Checks with a problem.",
-      "text": "Checks the scan found a problem with, or that you marked **Not working**. Press it to see them in the checklist.",
-      "note": "",
-      "links": [],
-      "target": {
-        "viewName": "tourd.designer.view.Project",
-        "controlId": "tileAttention",
-        "fallbacks": []
-      },
-      "meta": {
-        "source": "designer"
-      }
-    },
-    {
-      "id": "project-tileopen",
-      "title": "Not checked yet",
-      "summary": "Checks that wait for your answer.",
-      "text": "Checks nobody has answered yet. Press it to open the checklist on them.",
-      "note": "",
-      "links": [],
-      "target": {
-        "viewName": "tourd.designer.view.Project",
-        "controlId": "tileOpen",
-        "fallbacks": []
-      },
-      "meta": {
-        "source": "designer"
-      }
-    },
-    {
-      "id": "project-tilefound",
-      "title": "Found in the project",
-      "summary": "How many things the scan found.",
-      "text": "The number of things the project depends on, and how long ago the files were scanned last.",
-      "note": "",
-      "links": [],
-      "target": {
-        "viewName": "tourd.designer.view.Project",
-        "controlId": "tileFound",
-        "fallbacks": []
-      },
-      "meta": {
-        "source": "designer"
-      }
-    },
-    {
-      "id": "project-tileplans",
-      "title": "Plans",
-      "summary": "Rehearsals and cutovers of this project.",
-      "text": "The number of cutover plans. A project has several: one per rehearsal, test system or production.",
-      "note": "",
-      "links": [],
-      "target": {
-        "viewName": "tourd.designer.view.Project",
-        "controlId": "tilePlans",
-        "fallbacks": []
-      },
-      "meta": {
-        "source": "designer"
-      }
-    },
-    {
-      "id": "project-tilenext",
-      "title": "Next cutover",
-      "summary": "The plan that starts next.",
-      "text": "The date of the next plan that has a planned start and is not finished.",
-      "note": "",
-      "links": [],
-      "target": {
-        "viewName": "tourd.designer.view.Project",
-        "controlId": "tileNext",
-        "fallbacks": []
-      },
-      "meta": {
-        "source": "designer"
-      }
-    },
-    {
-      "id": "project-tilerehearsals",
-      "title": "Rehearsals done",
-      "summary": "Practice runs that are finished.",
-      "text": "How many rehearsal plans were run to the end. Rehearse until a run goes without surprises.",
-      "note": "",
-      "links": [],
-      "target": {
-        "viewName": "tourd.designer.view.Project",
-        "controlId": "tileRehearsals",
-        "fallbacks": []
-      },
-      "meta": {
-        "source": "designer"
-      }
-    },
-    {
-      "id": "project-tileblockers",
-      "title": "Blocking go-live",
-      "summary": "Readiness checks that stop a go.",
-      "text": "Checks that are not working, or high priority and not answered yet. It is a guide for the go / no-go decision.",
-      "note": "",
-      "links": [],
-      "target": {
-        "viewName": "tourd.designer.view.Project",
-        "controlId": "tileBlockers",
+        "viewName": "tourd.designer.view.tab.Workspace",
+        "controlId": "connectGit",
         "fallbacks": []
       },
       "meta": {
@@ -378,9 +42,9 @@
     },
     {
       "id": "tab-workspace-pickfolder",
-      "title": "Upload your app",
+      "title": "Upload your app (demo)",
       "summary": "Choose the folder of the app or the whole project.",
-      "text": "Choose the folder that holds the **webapp** (or the whole project). `node_modules` and binary files are left out, and files that may hold secrets are never read. The upload is the starting point: everything you change later is shown against it.",
+      "text": "For a demo or a quick try: choose the folder that holds the **webapp** (or the whole project). `node_modules` and binary files are left out, and files that may hold secrets are never read. In production, connect the Git repository instead.",
       "note": "",
       "links": [],
       "target": {
@@ -649,6 +313,102 @@
       }
     },
     {
+      "id": "tab-workspace-fullscreen",
+      "title": "Full screen",
+      "summary": "More room for the files and the editor.",
+      "text": "Shows the file tree and the editor over the whole page. **Esc** leaves full screen.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Workspace",
+        "controlId": "fullScreen",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-workspace-filetabs",
+      "title": "Open files",
+      "summary": "One tab per file you opened.",
+      "text": "Switch between the files you opened, or close one with its **x**.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Workspace",
+        "controlId": "fileTabs",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-workspace-filestatus",
+      "title": "State of the file",
+      "summary": "Added, changed, removed or unchanged.",
+      "text": "Compares the open file with the version that was pulled from Git or uploaded.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Workspace",
+        "controlId": "fileStatus",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-workspace-dlchanges",
+      "title": "Changes (.zip)",
+      "summary": "Only the files you changed.",
+      "text": "Downloads the added and changed files as a zip, in their folders, to copy over your own source.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Workspace",
+        "controlId": "dlChanges",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-workspace-dlpatch",
+      "title": "Patch",
+      "summary": "The changes as a diff.",
+      "text": "Downloads one diff file of all changes. Apply it in your repository with `git apply`.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Workspace",
+        "controlId": "dlPatch",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-workspace-dlfull",
+      "title": "Whole project",
+      "summary": "Every file as a zip.",
+      "text": "Downloads the whole project as it is now, with your changes.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Workspace",
+        "controlId": "dlFull",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
       "id": "tab-recordings-recformat",
       "title": "Format of the recording",
       "summary": "Which tool made it.",
@@ -722,6 +482,54 @@
       "target": {
         "viewName": "tourd.designer.view.tab.Recordings",
         "controlId": "recordingsTable",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-recordings-recname",
+      "title": "Name",
+      "summary": "A name you will recognise.",
+      "text": "Optional. Without one, the recording is named after the file or its first step.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Recordings",
+        "controlId": "recName",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-recordings-recload",
+      "title": "Load from file",
+      "summary": "Read the recording from a file.",
+      "text": "Choose the file exported from the Chrome DevTools Recorder, the UI5 Test Recorder or the QuickDev recorder. Its text appears in the box, ready to import.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Recordings",
+        "controlId": "recLoad",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-recordings-recfilters",
+      "title": "Show recordings for",
+      "summary": "All, tours or tests.",
+      "text": "Shows every recording, only those for tours, or only those for tests. A recording for both shows in both.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Recordings",
+        "controlId": "recFilters",
         "fallbacks": []
       },
       "meta": {
@@ -882,6 +690,54 @@
       "target": {
         "viewName": "tourd.designer.view.tab.Readiness",
         "controlId": "rReport",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-readiness-rstatattention",
+      "title": "Needs attention",
+      "summary": "Problems that stop a go-live.",
+      "text": "How many checks the scan found a problem with, or that you marked **Not working**. Open the checklist to work on them.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Readiness",
+        "controlId": "rStatAttention",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-readiness-rstatopen",
+      "title": "Open",
+      "summary": "Checks nobody answered yet.",
+      "text": "How many checks are not answered. Confirm each one as **Working**, **Not working** or **Not needed**.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Readiness",
+        "controlId": "rStatOpen",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-readiness-rscaninfo",
+      "title": "Last scan",
+      "summary": "When the project was read.",
+      "text": "When the last scan ran and how many files it read. Scan again after you pull new files from Git.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Readiness",
+        "controlId": "rScanInfo",
         "fallbacks": []
       },
       "meta": {
@@ -1074,6 +930,86 @@
       "target": {
         "viewName": "tourd.designer.view.tab.Checklist",
         "controlId": "rNote",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-checklist-rchecklistscan",
+      "title": "Scan again",
+      "summary": "Read the project files again.",
+      "text": "Runs the readiness scan again. Your answers, owners and notes are kept; new checks are added and checks no longer found are marked.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Checklist",
+        "controlId": "rChecklistScan",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-checklist-rtabs",
+      "title": "Areas",
+      "summary": "One tab per area of checks.",
+      "text": "Destinations, services, roles and the other areas the scan found. The number on a tab counts its checks.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Checklist",
+        "controlId": "rTabs",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-checklist-raiprovider",
+      "title": "Which AI",
+      "summary": "The provider that explains the check.",
+      "text": "Shown when more than one AI provider is set up. The default is the one the server uses.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Checklist",
+        "controlId": "rAiProvider",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-checklist-rsteps",
+      "title": "How to verify it",
+      "summary": "Steps to check it by hand.",
+      "text": "What to look at in the BTP cockpit, the Cloud Connector or the target system to confirm the check works.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Checklist",
+        "controlId": "rSteps",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-checklist-rremove",
+      "title": "Remove",
+      "summary": "Delete this check.",
+      "text": "Only for a check you added, or one the scan no longer finds. Its answer and note are deleted too; you are asked first.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Checklist",
+        "controlId": "rRemove",
         "fallbacks": []
       },
       "meta": {
@@ -1433,6 +1369,262 @@
       }
     },
     {
+      "id": "tab-runbook-rbreopen",
+      "title": "Reopen",
+      "summary": "Work on a finished plan again.",
+      "text": "Sets a finished plan back to running, for example when a task has to be done again.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Runbook",
+        "controlId": "rbReopen",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-runbook-rbstatrunning",
+      "title": "Counts",
+      "summary": "Running, blocked, planned and done.",
+      "text": "How many tasks are in each state. A blocked task stops the tasks that wait for it.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Runbook",
+        "controlId": "rbStatRunning",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-runbook-rbdecisionnote",
+      "title": "Why",
+      "summary": "The reason for the decision.",
+      "text": "What you saw in the readiness checks and the smoke test. It is kept with the decision, who made it and when.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Runbook",
+        "controlId": "rbDecisionNote",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-runbook-rbsearch",
+      "title": "Search the tasks",
+      "summary": "By title, owner or text.",
+      "text": "Shows the tasks whose title, owner, steps or note contain the text.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Runbook",
+        "controlId": "rbSearch",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-runbook-rbphasefilter",
+      "title": "Phase",
+      "summary": "Show the tasks of one phase.",
+      "text": "Pre-deployment, freeze, deployment, post-deployment, verify, go / no-go, hypercare or rollback.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Runbook",
+        "controlId": "rbPhaseFilter",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-runbook-rbstatusfilter",
+      "title": "Status",
+      "summary": "Show the tasks in one state.",
+      "text": "Planned, running, blocked, done or skipped.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Runbook",
+        "controlId": "rbStatusFilter",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-runbook-rbtitle",
+      "title": "Task title",
+      "summary": "What the task is, in a few words.",
+      "text": "Saved when you leave the field. It is the line people see in the runbook and the export.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Runbook",
+        "controlId": "rbTitle",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-runbook-rbphase",
+      "title": "Phase",
+      "summary": "Where the task belongs.",
+      "text": "Moves the task to another phase of the cutover.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Runbook",
+        "controlId": "rbPhase",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-runbook-rbdeps",
+      "title": "Waits for",
+      "summary": "The tasks that must be done first.",
+      "text": "Choose the tasks this one waits for. With none, it can start at the beginning, next to the others. The critical path follows these links.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Runbook",
+        "controlId": "rbDeps",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-runbook-rbdetailtext",
+      "title": "Steps",
+      "summary": "What to do, step by step.",
+      "text": "The instructions of the task: commands, places in the cockpit, values to check. Part of the export.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Runbook",
+        "controlId": "rbDetailText",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-runbook-rbnote",
+      "title": "Note",
+      "summary": "What happened during the run.",
+      "text": "Write what you saw, an error or a ticket number. Never write a secret here.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Runbook",
+        "controlId": "rbNote",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-runbook-rbup",
+      "title": "Move up or down",
+      "summary": "Change the order in the phase.",
+      "text": "Moves the task one place up or down. A task that starts after the one above follows it.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Runbook",
+        "controlId": "rbUp",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-runbook-rbdeletetask",
+      "title": "Delete task",
+      "summary": "Take the task out of the plan.",
+      "text": "Deletes the task. Tasks that waited for it no longer do. You are asked first.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Runbook",
+        "controlId": "rbDeleteTask",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-runbook-rbtimelinehtml",
+      "title": "Timeline",
+      "summary": "One bar per task.",
+      "text": "Shows when each task is planned, or ran, and how long it took. The critical path is marked.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Runbook",
+        "controlId": "rbTimelineHtml",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-runbook-rbretroai",
+      "title": "Ask an AI to read it too",
+      "summary": "Causes and advice for the next run.",
+      "text": "Sends the numbers of the run (no secrets) to the AI provider of the server, which suggests causes of delays and what to change.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Runbook",
+        "controlId": "rbRetroAi",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-runbook-rblog",
+      "title": "Log",
+      "summary": "Every change of a task.",
+      "text": "Who started, finished, blocked or reopened which task, and when.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Runbook",
+        "controlId": "rbLog",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
       "id": "tour-tourtitle",
       "title": "Name of the tour",
       "summary": "Change it any time.",
@@ -1689,6 +1881,294 @@
       }
     },
     {
+      "id": "tour-undo",
+      "title": "Undo",
+      "summary": "Take back the last change.",
+      "text": "Undoes the last change of the tour. **Ctrl+Z** works too, outside a text field.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.Tour",
+        "controlId": "undo",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tour-redo",
+      "title": "Redo",
+      "summary": "Do the change again.",
+      "text": "Brings back a change you undid. **Ctrl+Y** works too.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.Tour",
+        "controlId": "redo",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tour-removetarget",
+      "title": "No control (centered)",
+      "summary": "Show the step in the middle.",
+      "text": "Removes the control from the step, so the bubble shows in the middle of the screen. Good for an introduction.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.Tour",
+        "controlId": "removeTarget",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tour-targetadvanced",
+      "title": "Ids and fallbacks",
+      "summary": "Exactly which control the step uses.",
+      "text": "Shows the view name and the control id. **Fallbacks** are other ways to find the control, tried in order when the id is not found.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.Tour",
+        "controlId": "targetAdvanced",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tour-targetview",
+      "title": "View",
+      "summary": "The view the control is in.",
+      "text": "The full name of the XML view, for example `my.app.view.Orders`.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.Tour",
+        "controlId": "targetView",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tour-targetid",
+      "title": "Control id",
+      "summary": "The id of the control in its view.",
+      "text": "Marked red when no control of the view has this id in your files.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.Tour",
+        "controlId": "targetId",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tour-fallbackadd",
+      "title": "Add fallback",
+      "summary": "Another way to find the control.",
+      "text": "For example by its text or its type, for a control without an id of its own.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.Tour",
+        "controlId": "fallbackAdd",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tour-stephash",
+      "title": "Route hash",
+      "summary": "The page to open before the step.",
+      "text": "The part of the address after `#`, for example `order/new`.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.Tour",
+        "controlId": "stepHash",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tour-sandboxui5",
+      "title": "UI5 version",
+      "summary": "Which UI5 the sandbox runs.",
+      "text": "Try the tour with UI5 1.120, 1.148 or the latest. Choose the one closest to your system.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.Tour",
+        "controlId": "sandboxUi5",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tour-sandboxpage",
+      "title": "Page",
+      "summary": "Start the app on another page.",
+      "text": "Opens the app in the sandbox on one of its routes.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.Tour",
+        "controlId": "sandboxPage",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tour-sandboxrestart",
+      "title": "Replay",
+      "summary": "Play the tour again.",
+      "text": "Plays the tour from its first step in the sandbox.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.Tour",
+        "controlId": "sandboxRestart",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tour-sandboxreload",
+      "title": "Reload",
+      "summary": "Restart the app in the sandbox.",
+      "text": "Loads the app again, for example after you changed its files.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.Tour",
+        "controlId": "sandboxReload",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tour-sandboxreal",
+      "title": "Run the app's own controllers",
+      "summary": "Closer to the real app.",
+      "text": "Off: the views show sample data and buttons change nothing. On: your controllers run too, which is closer to the real app but can fail without its backend.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.Tour",
+        "controlId": "sandboxReal",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tour-livecopy",
+      "title": "Copy snippet",
+      "summary": "Play the tour in your running app.",
+      "text": "Copies a script with the player and this tour, unsaved changes included. Paste it in the browser console of your app. Nothing in the app is changed or saved.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.Tour",
+        "controlId": "liveCopy",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tour-livebookmarklet",
+      "title": "Bookmark",
+      "summary": "Keep the tour as a bookmark.",
+      "text": "Drag the link to your bookmarks bar, open your app and click the bookmark. It holds this version of the tour; make a new one after a change.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.Tour",
+        "controlId": "liveBookmarklet",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tour-livecopyloader",
+      "title": "Copy loader snippet",
+      "summary": "Load the saved tour from QuickDev.",
+      "text": "A short snippet that fetches the player and the saved tour from this server. Your app must be allowed to load scripts from it. Unsaved changes are not included.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.Tour",
+        "controlId": "liveCopyLoader",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tour-jsoneditor",
+      "title": "tour.json",
+      "summary": "The tour as a file.",
+      "text": "The JSON the player reads. You can edit it here; a valid change updates the steps.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.Tour",
+        "controlId": "jsonEditor",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tour-checkslist",
+      "title": "Checks",
+      "summary": "Problems found in the tour.",
+      "text": "Each line is a problem, for example a control that is not in your files or a text that is too long. Fix them before you add the tour to the project.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.Tour",
+        "controlId": "checksList",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
       "id": "testplan-planname",
       "title": "Name of the test",
       "summary": "Used for the test file.",
@@ -1810,6 +2290,86 @@
       "target": {
         "viewName": "tourd.designer.view.TestPlan",
         "controlId": "planFiles",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "testplan-planbaseurl",
+      "title": "Address of the app",
+      "summary": "Where the tests open the app.",
+      "text": "The address wdi5 opens, for example `http://localhost:4004/app/index.html`.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.TestPlan",
+        "controlId": "planBaseUrl",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "testplan-planframework",
+      "title": "Framework",
+      "summary": "Mocha or Jasmine.",
+      "text": "The test framework of the generated wdi5 project. Take the one your project uses.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.TestPlan",
+        "controlId": "planFramework",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "testplan-planauth",
+      "title": "Login",
+      "summary": "How the app asks for a login.",
+      "text": "No login, basic authentication, the SAP BTP / Cloud Foundry login or your own login form. The generated configuration signs in that way.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.TestPlan",
+        "controlId": "planAuth",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "testplan-plantestdir",
+      "title": "Folder of the tests",
+      "summary": "Where the test files go.",
+      "text": "The folder in the project for the generated test files, for example `webapp/test/e2e`.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.TestPlan",
+        "controlId": "planTestDir",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "testplan-runbox",
+      "title": "How to run the tests",
+      "summary": "The commands to start them.",
+      "text": "The commands that install wdi5 and run the generated tests on your machine or in a pipeline.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.TestPlan",
+        "controlId": "runBox",
         "fallbacks": []
       },
       "meta": {

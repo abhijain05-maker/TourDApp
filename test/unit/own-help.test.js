@@ -13,13 +13,16 @@ describe('the help of the QuickDev apps', () => {
     expect(r.status).toBe(0)
   })
 
-  for (const app of ['designer-ui5', 'quicktest'])
+  // the shell (Home, dashboard, header) has few controls of its own; the areas have many
+  const APPS = { quickdev: 15, 'designer-ui5': 100, quicktest: 100, quickreview: 35 }
+
+  for (const app of Object.keys(APPS))
     it(`${app}: help.json is valid, every topic has a text, and each id is used once`, () => {
       const help = JSON.parse(readFileSync(`app/${app}/tourd/help.json`, 'utf8'))
       const checked = validateHelp(help)
       expect(checked.ok).toBe(true)
       expect(checked.issues.filter((i) => i.severity === 'error')).toEqual([])
-      expect(help.topics.length).toBeGreaterThan(40)
+      expect(help.topics.length).toBeGreaterThanOrEqual(APPS[app])
       expect(new Set(help.topics.map((t) => t.id)).size).toBe(help.topics.length)
       for (const t of help.topics) {
         expect(t.text.length, t.id).toBeGreaterThan(20)
@@ -30,10 +33,11 @@ describe('the help of the QuickDev apps', () => {
     })
 
   it('the manifests find the help layer and the components start it', () => {
-    for (const app of ['designer-ui5', 'quicktest']) {
+    for (const app of Object.keys(APPS)) {
       const manifest = readFileSync(`app/${app}/manifest.json`, 'utf8')
       expect(manifest, app).toContain('"tourd": "./tourd/"')
-      expect(readFileSync(`app/${app}/Component.js`, 'utf8'), app).toContain('HelpLayer.start(')
+      // inside QuickDev each area starts its own help.json from the header's Help button (suiteAction / suiteHelp)
+      expect(readFileSync(`app/${app}/Component.js`, 'utf8'), app).toMatch(/\.start\(sap\.ui\.require\.toUrl\("[\w/]*help\.json"\)/)
     }
   })
 })

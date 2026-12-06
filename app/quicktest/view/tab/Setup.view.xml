@@ -58,7 +58,7 @@
 			<Text text="{i18n>setupRecorderHint}" class="qtMuted sapUiTinyMarginBottom" />
 			<HBox wrap="Wrap">
 				<Button id="setupPair" icon="sap-icon://puzzle" text="{i18n>recorderPair}" press=".onRecorder" class="sapUiTinyMarginEnd" />
-				<Link text="{i18n>setupOpenDesigner}" href="{view>/designerUrl}" target="_blank" class="sapUiTinyMarginTop" />
+				<Link text="{i18n>setupOpenDesigner}" href="{view>/designerUrl}" class="sapUiTinyMarginTop" />
 			</HBox>
 		</VBox>
 	</VBox>

@@ -25,6 +25,8 @@ sap.ui.define(
 			readiness: { tabs: ["readiness", "checklist"], start: "readiness" },
 			cutover: { tabs: ["cutover", "runbook"], start: "cutover" }
 		};
+		// the title of the slim bar above a tab
+		const TITLE = { sources: "tabWorkspace", recordings: "tabRecordings", tours: "tabTours", tests: "tabTests", help: "tabHelp", readiness: "tabReadinessOverview", checklist: "tabChecklist", cutover: "tabCutoverPlans", runbook: "tabRunbook" };
 		const featureOf = (tab) => Object.keys(FEATURES).find((f) => FEATURES[f].tabs.includes(tab));
 		const FEATURE_KEY = "tourd.feature";
 		const rememberedFeature = () => {
@@ -38,8 +40,9 @@ sap.ui.define(
 
 		return BaseController.extend("tourd.designer.controller.Project", {
 			onInit() {
-				this.initViewModel({ feature: rememberedFeature(), tab: "sources", counts: {}, next: {}, extra: {}, loading: false, error: "", createdValue: "", createdAgo: "", updatedValue: "", updatedAgo: "" });
-				this.getRouter().getRoute("project").attachPatternMatched(this._onMatched, this);
+				this.initViewModel({ title: "", feature: rememberedFeature(), tab: "sources", counts: {}, next: {}, extra: {}, loading: false, error: "", createdValue: "", createdAgo: "", updatedValue: "", updatedAgo: "" });
+				// inside QuickDev the project's tabs are in different areas, each a route of its own (see Component._mapRoutes)
+				for (const route of ["design", "golive", "files", "scripts"]) this.getRouter().getRoute(route).attachPatternMatched(this._onMatched, this);
 				this.store = this.getOwnerComponent().readiness;
 				this.cutover = this.getOwnerComponent().cutover;
 				// the readiness numbers follow the store; the hint under the tiles follows them
@@ -61,7 +64,11 @@ sap.ui.define(
 			async _onMatched(e) {
 				const args = e.getParameter("arguments");
 				const query = args["?query"] || {};
-				const tab = Object.prototype.hasOwnProperty.call(TABS, query.tab) ? query.tab : "sources";
+				const route = e.getParameter("name");
+				const START = { design: "recordings", golive: "readiness", files: "sources", scripts: "tests" };
+				const ofRoute = { design: FEATURES.guided.tabs.filter((t) => t !== "tests"), golive: FEATURES.readiness.tabs.concat(FEATURES.cutover.tabs), files: ["sources"], scripts: ["tests"] }[route];
+				const tab = ofRoute.includes(query.tab) ? query.tab : START[route];
+				this.viewModel().setProperty("/title", this.text(TITLE[tab]));
 				if (this._id !== args.id) {
 					this._id = args.id;
 					this._tabViews = {};
@@ -155,7 +162,9 @@ sap.ui.define(
 			},
 
 			async _showTab(key) {
-				if (this._tabViews[key]) return;
+				// a tab is created once per project and kept: shown again, it re-reads what may have changed elsewhere
+				// (the Git repository connected in Settings)
+				if (this._tabViews[key]) return this.getBus().publish("tourd", "tabShown", { key });
 				const def = TABS[key];
 				const pane = this.byId(def.pane);
 				this._tabViews[key] = true;

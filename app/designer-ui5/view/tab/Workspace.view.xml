@@ -9,10 +9,15 @@
 		<HBox justifyContent="SpaceBetween" wrap="Wrap" alignItems="Center">
 			<VBox renderType="Bare">
 				<Title text="{i18n>wsTitle}" level="H4" />
-				<Text text="{i18n>wsIntro}" class="tourdMuted" visible="{= !${view>/inventory/show}}" />
+				<!-- where the files come from: the project's Git repository (or how to connect it) -->
+				<core:HTML content="{view>/repoHtml}" />
+				<Text text="{i18n>wsIntro}" class="tourdMuted" visible="{= !${view>/inventory/show} &amp;&amp; !${view>/repo}}" />
 			</VBox>
-			<HBox wrap="Wrap">
-				<Button id="pickFolder" icon="sap-icon://open-folder" text="{i18n>wsFolder}" type="Emphasized" enabled="{= !${view>/importing}}" press=".onPickFolder" class="sapUiTinyMarginEnd" />
+			<HBox wrap="Wrap" alignItems="Center">
+				<Button id="pullGit" icon="sap-icon://download" text="{i18n>wsPullGit}" type="Emphasized" visible="{= !!${view>/repo}}" enabled="{= !${view>/importing} &amp;&amp; !${view>/pulling}}" press=".onPullGit" class="sapUiTinyMarginEnd" />
+				<Button id="connectGit" icon="sap-icon://chain-link" text="{i18n>wsConnectGit}" type="Emphasized" visible="{= !${view>/repo} &amp;&amp; ${view>/repoLoaded}}" press=".onConnectGit" class="sapUiTinyMarginEnd" />
+				<Text text="{i18n>wsDemo}" class="tourdMuted sapUiTinyMarginEnd" />
+				<Button id="pickFolder" icon="sap-icon://open-folder" text="{i18n>wsFolder}" enabled="{= !${view>/importing}}" press=".onPickFolder" class="sapUiTinyMarginEnd" />
 				<Button id="pickZip" icon="sap-icon://folder" text="{i18n>wsZip}" enabled="{= !${view>/importing}}" press=".onPickZip" class="sapUiTinyMarginEnd" />
 				<Button id="pickFiles" icon="sap-icon://document" text="{i18n>wsFiles}" enabled="{= !${view>/importing}}" press=".onPickFiles" class="sapUiTinyMarginEnd" />
 				<Button id="pasteFile" icon="sap-icon://paste" text="{i18n>wsPaste}" enabled="{= !${view>/importing}}" press=".onPaste" />

@@ -1,11 +1,15 @@
-// The SAPUI5 designer (app/designer-ui5, served at /designer-ui5/): the same work as designer.spec.js and its neighbours,
-// done in the UI5 app. Each test makes its own project through the API and removes it afterwards.
+// The SAPUI5 designer (app/designer-ui5) inside QuickDev (/quickdev/): Design, Files and the wdi5 scripts of Testing.
+// The same work as designer.spec.js and its neighbours, done in the UI5 app. Each test makes its own project through
+// the API and removes it afterwards.
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { test, expect } from '@playwright/test'
 
 const BASE = '/odata/v4/tour'
-const APP = '/designer-ui5/index.html'
+const APP = '/quickdev/index.html'
+// a tab of the designer, as QuickDev links it (app/quickdev/util/Areas.js)
+const AREA = { sources: 'files', tests: 'test/scripts', recordings: 'design', tours: 'design', help: 'design' }
+const at = (project, tab) => `${APP}#/p/${project.ID}/${AREA[tab]}${AREA[tab] === 'design' ? `?tab=${tab}` : ''}`
 const DEMO = join(import.meta.dirname, '../../samples/demo-app/webapp')
 const RECORDING = join(import.meta.dirname, '../fixtures/recordings/demo-create-order.txt')
 
@@ -38,28 +42,37 @@ const id = (page, suffix) => page.locator(`[id$="${suffix}"]`)
 test.describe('designer-ui5: projects and recordings', () => {
   test('creates, opens and deletes a project, and switches the appearance', async ({ page, request }) => {
     const name = `UI5 projects ${Date.now()}`
+    // the projects are on the home page of QuickDev; a new one opens on its dashboard
     await page.goto(APP)
-    await expect(page.getByRole('button', { name: 'New project' })).toBeVisible({ timeout: 30_000 })
-    await page.getByRole('button', { name: 'New project' }).click()
-    await page.getByLabel('Name', { exact: true }).fill(name)
-    await page.getByRole('button', { name: 'Create', exact: true }).click()
-    await expect(id(page, 'projectTitle')).toHaveText(name)
-    await expect(id(page, 'tileSources')).toContainText('Files')
+    await expect(id(page, 'newProjectButton')).toBeVisible({ timeout: 30_000 })
+    await id(page, 'newProjectButton').click()
+    // the wizard: the app, where its code is (Git, an upload for a demo, or later), its guidelines
+    await id(page, 'npName').locator('input').fill(name)
+    await id(page, 'npNext').click()
+    await expect(id(page, 'npUrl')).toBeVisible()
+    await expect(id(page, 'npNext')).toBeDisabled() // Git first: not without a checked repository
+    await id(page, 'npSource').getByText('Later', { exact: true }).click()
+    await id(page, 'npNext').click()
+    await expect(page.locator('.qdWizardPacks .sapMCb').first()).toBeVisible()
+    await id(page, 'npCreate').click()
+    await expect(id(page, 'projectSwitch')).toContainText(name)
+    await expect(page.locator('.qdStepper')).toContainText('Files')
 
     await id(page, 'themeButton').click()
     await expect(page.locator('html')).toHaveAttribute('data-theme', /dark|light/)
 
-    await page.getByRole('link', { name: 'Projects' }).first().click()
-    await expect(id(page, 'projectsTable').getByText(name)).toBeVisible()
-    await page.locator('[id$="projectsTable"] tbody tr', { hasText: name }).getByRole('button', { name: 'Delete project' }).click()
-    await page.locator('.sapMDialog').getByRole('button', { name: 'Delete' }).click()
-    await expect(id(page, 'projectsTable').getByText(name)).toHaveCount(0)
+    // the project is deleted in its settings (side navigation)
+    await id(page, 'navList').getByText('Settings', { exact: true }).click()
+    await page.getByRole('button', { name: 'Delete project' }).click()
+    await page.locator('.sapMDialog').getByRole('button', { name: 'Delete', exact: true }).click()
+    await expect(id(page, 'newProjectButton')).toBeVisible()
+    await expect(page.locator('.qdProjCard', { hasText: name })).toHaveCount(0)
   })
 
   test('imports a recording, relabels it and shows how the steps were matched', async ({ page, request }) => {
     const project = await seed(request, `UI5 recordings ${Date.now()}`)
     try {
-      await page.goto(`${APP}#/projects/${project.ID}?tab=recordings`)
+      await page.goto(at(project, 'recordings'))
       await id(page, 'recRaw').locator('textarea').fill(readFileSync(RECORDING, 'utf8'))
       await id(page, 'recName').locator('input').fill('plain order')
       await id(page, 'recImport').click()
@@ -71,8 +84,78 @@ test.describe('designer-ui5: projects and recordings', () => {
       await expect.poll(async () => (await rows(request, `/Recordings?$filter=project_ID eq ${project.ID}`))[0]?.purpose).toBe('test')
 
       await page.getByRole('button', { name: 'Show how the steps were matched' }).first().click()
-      await expect(page.getByText('Matched by')).toBeVisible()
+      await expect(page.getByText('Matched by', { exact: true })).toBeVisible()
       await page.getByRole('button', { name: 'Close' }).last().click()
+    } finally {
+      await remove(request, project)
+    }
+  })
+})
+
+test.describe('QuickDev Agent: answers with cards, tables and guide results', () => {
+  test('a status card with links, a project table, and a how-to from the guide', async ({ page, request }) => {
+    const project = await seed(request, `Agent blocks ${Date.now()}`)
+    const ask = async (text) => {
+      const input = page.locator('.qdAgent textarea')
+      await input.fill(text)
+      await input.press('Enter')
+    }
+    try {
+      await page.goto(`${APP}#/p/${project.ID}`)
+      await expect(id(page, 'agentButton')).toBeVisible({ timeout: 30_000 })
+      await id(page, 'agentButton').click()
+
+      await ask(`Status of ${project.name}`)
+      const card = page.locator('.qdAgCard').last()
+      await expect(card).toContainText(project.name, { timeout: 20_000 })
+      await expect(card.locator('.qdAgKpi', { hasText: 'Files' })).toBeVisible()
+      await card.locator('.qdAgKpi', { hasText: 'Files' }).click()
+      await expect(page).toHaveURL(new RegExp(`#/p/${project.ID}/files`))
+
+      await ask('List my projects')
+      const table = page.locator('.qdAgBlock .qdAgTable').last()
+      await expect(table.locator('th', { hasText: 'Project' })).toBeVisible({ timeout: 20_000 })
+      await expect(table.getByText(project.name, { exact: true })).toBeVisible()
+
+      await ask('How do I connect a private repository?')
+      await expect(page.locator('.qdAgDocs').last()).toContainText(/token/i, { timeout: 20_000 })
+    } finally {
+      await remove(request, project)
+    }
+  })
+
+  test('troubleshoots: sees the failed request and the script error of the page, and checks the project', async ({ page, request }) => {
+    const project = await seed(request, `Agent trouble ${Date.now()}`)
+    const ask = async (text) => {
+      const input = page.locator('.qdAgent textarea')
+      await input.fill(text)
+      await input.press('Enter')
+    }
+    try {
+      await page.goto(`${APP}#/p/${project.ID}`)
+      await expect(id(page, 'agentButton')).toBeVisible({ timeout: 30_000 })
+      // something goes wrong in the page: a refused request (no repository) and a script error
+      await page.evaluate(async (pid) => {
+        await fetch('/odata/v4/review/testConnection', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projectID: pid }) })
+        setTimeout(() => {
+          throw new Error('Boom in a view')
+        })
+      }, project.ID)
+      await expect.poll(() => page.evaluate(() => window.qdDiag.recent().length)).toBeGreaterThanOrEqual(2)
+      await id(page, 'agentButton').click()
+
+      await ask('show the recent errors')
+      const errors = page.locator('.qdAgBlock .qdAgTable').last()
+      await expect(errors).toContainText('testConnection', { timeout: 20_000 })
+      await expect(errors).toContainText('Boom in a view')
+      // the page's copy of the request keeps the address without a query and the message of the answer
+      await expect(errors).toContainText('Connect the repository of this project first')
+
+      await ask(`the review is not working`)
+      const checks = page.locator('.qdAgBlock .qdAgTable').last()
+      await expect(checks.locator('th', { hasText: 'What to do' })).toBeVisible({ timeout: 20_000 })
+      await expect(checks).toContainText('No Git repository connected')
+      await expect(checks).toContainText('in the browser on the open page')
     } finally {
       await remove(request, project)
     }
@@ -83,8 +166,10 @@ test.describe('designer-ui5: workspace', () => {
   test('uploads a folder, edits and saves a file in CodeMirror, compares and accepts', async ({ page, request }) => {
     const project = await seed(request, `UI5 workspace ${Date.now()}`, { sources: false })
     try {
-      await page.goto(`${APP}#/projects/${project.ID}?tab=sources`)
+      await page.goto(at(project, 'sources'))
       await expect(page.getByText('Upload your app to see its files here.')).toBeVisible({ timeout: 30_000 })
+      // Git is the way in production; an upload is for a demo
+      await expect(id(page, 'connectGit')).toBeVisible()
 
       const chooser = page.waitForEvent('filechooser')
       await id(page, 'pickFolder').click()
@@ -141,7 +226,7 @@ test.describe('designer-ui5: workspace', () => {
           ],
         },
       })
-      await page.goto(`${APP}#/projects/${project.ID}?tab=sources`)
+      await page.goto(at(project, 'sources'))
       await expect(id(page, 'inventory')).toBeVisible({ timeout: 30_000 })
       const toggle = id(page, 'warningsToggle')
       await expect(toggle).toBeVisible()
@@ -162,8 +247,9 @@ test.describe('designer-ui5: workspace', () => {
 
   test('copies the recorder as a console snippet', async ({ page, context }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    // the Recorder button of the QuickDev header works on every page
     await page.goto(APP)
-    await id(page, 'extensionButton').click()
+    await id(page, 'recorderButton').click()
     await expect(id(page, 'extAddress').locator('input')).toHaveValue(/^http/)
     await id(page, 'snippetCopy').click()
     await expect(page.getByText('Copied')).toBeVisible()
@@ -175,7 +261,7 @@ test.describe('designer-ui5: tours', () => {
   test('generates a tour, edits it with autosave and undo, and checks the export', async ({ page, request }) => {
     const project = await seed(request, `UI5 tours ${Date.now()}`, { recording: true })
     try {
-      await page.goto(`${APP}#/projects/${project.ID}?tab=tours`)
+      await page.goto(at(project, 'tours'))
       await id(page, 'generateTour').click()
       await expect(id(page, 'genStart')).toBeEnabled({ timeout: 15_000 })
       await id(page, 'genStart').click()
@@ -214,7 +300,7 @@ test.describe('designer-ui5: tests, help and the palette', () => {
   test('makes wdi5 tests from a recording, edits and saves the plan, adds the files', async ({ page, request }) => {
     const project = await seed(request, `UI5 tests ${Date.now()}`, { recording: true })
     try {
-      await page.goto(`${APP}#/projects/${project.ID}?tab=tests`)
+      await page.goto(at(project, 'tests'))
       await id(page, 'newTestPlan').click()
       await id(page, 'testName').locator('input').fill('Order tests')
       await expect(id(page, 'createTestPlan')).toBeEnabled()
@@ -256,7 +342,7 @@ test.describe('designer-ui5: tests, help and the palette', () => {
           }),
         },
       })
-      await page.goto(`${APP}#/projects/${project.ID}?tab=help`)
+      await page.goto(at(project, 'help'))
       await page.getByText('Search orders').first().click()
       await id(page, 'helpEditText').locator('textarea').fill('Type a customer name. It is **fast**.')
       await id(page, 'helpEditSave').click()
@@ -267,10 +353,10 @@ test.describe('designer-ui5: tests, help and the palette', () => {
       await page.locator('.sapMDialog').getByRole('button', { name: 'Delete' }).click()
       await expect(page.getByText('No topics yet.')).toBeVisible()
 
-      await page.goto(`${APP}#/projects/${project.ID}?tab=sources`)
+      await page.goto(at(project, 'sources'))
       await expect(page.getByText('Main.view.xml', { exact: true })).toBeVisible({ timeout: 20_000 })
       await page.keyboard.press('Control+k')
-      await id(page, 'paletteInput').locator('input').fill('detail.contr')
+      await id(page, 'paletteSearch').locator('input').fill('detail.contr')
       await page.keyboard.press('Enter')
       await expect(id(page, 'filePath')).toContainText('Detail.controller.js')
     } finally {

@@ -1,0 +1,129 @@
+{
+	"_version": "1.60.0",
+	"sap.app": {
+		"id": "quickreview",
+		"type": "application",
+		"i18n": "i18n/i18n.properties",
+		"title": "{{appTitle}}",
+		"description": "{{appDescription}}",
+		"applicationVersion": {
+			"version": "1.0.0"
+		}
+	},
+	"sap.ui": {
+		"technology": "UI5",
+		"deviceTypes": {
+			"desktop": true,
+			"tablet": true,
+			"phone": true
+		}
+	},
+	"sap.ui5": {
+		"resourceRoots": {
+			"tourd": "./tourd/",
+			"qd": "../qd/"
+		},
+		"rootView": {
+			"viewName": "quickreview.view.App",
+			"type": "XML",
+			"async": true,
+			"id": "app"
+		},
+		"dependencies": {
+			"minUI5Version": "1.120.0",
+			"libs": {
+				"sap.m": {},
+				"sap.ui.core": {},
+				"sap.ui.layout": {},
+				"sap.f": {},
+				"sap.ui.unified": {}
+			}
+		},
+		"contentDensities": {
+			"compact": true,
+			"cozy": true
+		},
+		"models": {
+			"i18n": {
+				"type": "sap.ui.model.resource.ResourceModel",
+				"settings": {
+					"bundleName": "quickreview.i18n.i18n",
+					"supportedLocales": [
+						""
+					],
+					"fallbackLocale": ""
+				}
+			}
+		},
+		"resources": {
+			"css": [
+				{
+					"uri": "../qd/qd.css"
+				},
+				{
+					"uri": "css/style.css"
+				}
+			]
+		},
+		"routing": {
+			"config": {
+				"routerClass": "sap.m.routing.Router",
+				"viewType": "XML",
+				"viewPath": "quickreview.view",
+				"controlId": "pages",
+				"controlAggregation": "pages",
+				"transition": "show",
+				"async": true
+			},
+			"routes": [
+				{
+					"name": "home",
+					"pattern": ":?query:"
+				},
+				{
+					"name": "project",
+					"pattern": "p/{id}/review:?query:",
+					"target": "project"
+				},
+				{
+					"name": "rules",
+					"pattern": "p/{id}/review/rules",
+					"target": "rules"
+				},
+				{
+					"name": "guidelines",
+					"pattern": "p/{id}/settings/guidelines",
+					"target": "rules"
+				},
+				{
+					"name": "review",
+					"pattern": "p/{id}/review/run/{rid}",
+					"target": "review"
+				},
+				{
+					"name": "settings",
+					"pattern": "p/{id}/settings",
+					"target": "settings"
+				}
+			],
+			"targets": {
+				"project": {
+					"viewName": "Project",
+					"viewId": "project"
+				},
+				"review": {
+					"viewName": "Review",
+					"viewId": "review"
+				},
+				"rules": {
+					"viewName": "Rules",
+					"viewId": "rules"
+				},
+				"settings": {
+					"viewName": "Settings",
+					"viewId": "settings"
+				}
+			}
+		}
+	}
+}

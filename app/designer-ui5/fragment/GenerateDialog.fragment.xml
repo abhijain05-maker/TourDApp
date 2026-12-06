@@ -21,7 +21,8 @@
 						</Select>
 					</VBox>
 					<VBox visible="{gen>/isAi}" renderType="Bare" class="tourdStack">
-						<VBox renderType="Bare">
+						<!-- the model is a server setting (.env): users do not see or choose it -->
+						<VBox renderType="Bare" visible="false">
 							<Label text="{i18n>genModel}" labelFor="genModel" />
 							<Input id="genModel" value="{gen>/model}" placeholder="{gen>/modelHint}" valueLiveUpdate="true" />
 						</VBox>

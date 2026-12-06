@@ -1,0 +1,22 @@
+<mvc:View controllerName="quickdev.controller.Home" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:mvc="sap.ui.core.mvc" height="100%">
+	<Page id="homePage" showHeader="false" class="qdShellPage">
+		<VBox class="qdPage qdHome" renderType="Bare">
+			<MessageStrip text="{app>/home/error}" type="Error" showIcon="true" visible="{= !!${app>/home/error} }" class="sapUiSmallMarginBottom" />
+			<core:HTML id="hero" content="{view>/heroHtml}" />
+			<HBox class="qdSectionHead" alignItems="Center" justifyContent="SpaceBetween" renderType="Bare">
+				<Title text="{i18n>projects}" level="H2" class="qdH2" />
+				<HBox alignItems="Center" renderType="Bare" class="qdSectionTools">
+					<SearchField id="projectSearch" width="16rem" placeholder="{i18n>searchProjects}" liveChange=".onSearch" value="{view>/query}" />
+					<SegmentedButton id="homeFilter" selectedKey="{view>/filter}" selectionChange=".onFilter">
+						<items>
+							<SegmentedButtonItem key="all" text="{i18n>filterAll}" />
+							<SegmentedButtonItem key="attention" text="{i18n>filterAttention}" />
+						</items>
+					</SegmentedButton>
+					<Button id="newProjectButton" text="{i18n>newProject}" icon="sap-icon://add" type="Emphasized" press=".onNewProject" />
+				</HBox>
+			</HBox>
+			<core:HTML id="grid" content="{view>/gridHtml}" />
+		</VBox>
+	</Page>
+</mvc:View>

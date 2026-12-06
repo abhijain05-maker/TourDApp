@@ -30,7 +30,6 @@
 						<Text text="{= 'v' + ${view>version}}" />
 						<HBox alignItems="Center">
 							<ObjectStatus text="{view>generator}" state="{view>generatorState}" visible="{= !!${view>generator}}" class="sapUiTinyMarginEnd" />
-							<Text text="{view>model}" class="tourdMuted" />
 						</HBox>
 						<ObjectStatus text="{view>checksText}" state="{view>checksState}" />
 						<Text text="{view>changedText}" />

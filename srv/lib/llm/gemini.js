@@ -41,11 +41,15 @@ export function createGeminiProvider({
     isConfigured: () => !!env.GEMINI_API_KEY && !providerDisabled(env, 'gemini'),
     defaultModel: () => env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL,
 
-    /** @returns {Promise<{text: string, usage: object, finishReason?: string}>} */
-    async complete({ system, messages, schema, model, signal }) {
+    /**
+     * @param {object} req  thinking: 'low' | 'high' (optional): how long the model thinks first. Quick answers (the
+     *   QuickDev Agent) ask for 'low'; a model that does not know thinking levels is asked again without.
+     * @returns {Promise<{text: string, usage: object, finishReason?: string}>}
+     */
+    async complete({ system, messages, schema, model, signal, thinking }) {
       const client = createClient(env.GEMINI_API_KEY)
-      try {
-        const response = await client.models.generateContent({
+      const request = (withThinking) =>
+        client.models.generateContent({
           model: model || provider.defaultModel(),
           contents: messages.map((m) => ({
             role: m.role === 'assistant' ? 'model' : 'user',
@@ -57,8 +61,17 @@ export function createGeminiProvider({
             responseJsonSchema: schema,
             abortSignal: signal,
             httpOptions: { timeout: TIMEOUT_MS },
+            ...(withThinking ? { thinkingConfig: { thinkingLevel: thinking } } : {}),
           },
         })
+      try {
+        let response
+        try {
+          response = await request(!!thinking)
+        } catch (e) {
+          if (!thinking || (e?.status ?? e?.cause?.status) !== 400 || !/thinking/i.test(String(e?.message))) throw e
+          response = await request(false)
+        }
         const usage = response.usageMetadata ?? {}
         return {
           text: response.text ?? '',

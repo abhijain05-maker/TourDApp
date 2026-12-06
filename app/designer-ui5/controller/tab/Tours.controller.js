@@ -94,7 +94,7 @@ sap.ui.define(
 					hidden: 0,
 					noneFit: false,
 					providers: [],
-					provider: remembered() || "rules",
+					provider: "rules",
 					model: "",
 					modelHint: "model name",
 					title: "",
@@ -113,7 +113,12 @@ sap.ui.define(
 				this._fillRecordings(model, false);
 				dialog.open();
 				try {
-					model.setProperty("/providers", await this.getApi().providers());
+					// the default is the provider of the server's .env (the same in every area of QuickDev)
+					const [providers, env] = await Promise.all([this.getApi().providers(), fetch("/odata/v4/quickdev/ai()").then((r) => (r.ok ? r.json() : null)).catch(() => null)]);
+					const fromEnv = env && typeof env.value === "string" ? JSON.parse(env.value).id : "";
+					model.setProperty("/providers", providers);
+					const want = providers.some((p) => p.id === fromEnv && p.configured) ? fromEnv : remembered();
+					if (want && providers.some((p) => p.id === want)) model.setProperty("/provider", want);
 					this._providerChanged(model);
 				} catch (e) {
 					model.setProperty("/error", this.errorMessage(e));

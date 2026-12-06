@@ -39,7 +39,11 @@ sap.ui.define(
 					skipped: [],
 					inventory: { show: false, unstable: 0, warnings: [] },
 					emptyText: "",
-					dl: {}
+					dl: {},
+					repo: null, // the project's Git repository (ReviewService), null: none
+					repoLoaded: false,
+					repoHtml: "",
+					pulling: false
 				});
 				this._onUnload = (e) => {
 					if (Object.keys(this._drafts).length) e.preventDefault();
@@ -58,6 +62,13 @@ sap.ui.define(
 				this._load().then(() => this._openPending());
 				// the readiness checklist asks to show the file a check was found in
 				this.getBus().subscribe("tourd", "openFile", this._openPending, this);
+				// the page is kept between visits: the repository may have been connected (or changed) in Settings since
+				this.getBus().subscribe("tourd", "tabShown", this._onShown, this);
+			},
+
+			_onShown(channel, event, data) {
+				// the files too: a pull may have ended meanwhile (_load reads the repository at its end)
+				if (data && data.key === "sources") this._load();
 			},
 
 			_openPending() {
@@ -101,6 +112,7 @@ sap.ui.define(
 			onExit() {
 				Device.resize.detachHandler(this._onResize);
 				this.getBus().unsubscribe("tourd", "openFile", this._openPending, this);
+				this.getBus().unsubscribe("tourd", "tabShown", this._onShown, this);
 				this.getOwnerComponent().unregisterCommands("workspace");
 				window.removeEventListener("beforeunload", this._onUnload);
 				window.removeEventListener("keydown", this._onKey);
@@ -138,6 +150,73 @@ sap.ui.define(
 				this._registerCommands();
 				if (files.length) this._loadInventory();
 				else model.setProperty("/inventory/show", false);
+				this._loadRepo();
+			},
+
+			// ---- the files from Git ----
+
+			async _review(path, body) {
+				const res = await fetch("/odata/v4/review/" + path, body ? { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body), credentials: "same-origin" } : { headers: { Accept: "application/json" }, credentials: "same-origin" });
+				const data = await res.json().catch(() => null);
+				if (!res.ok) throw new Error((data && data.error && data.error.message) || res.statusText);
+				return data && typeof data.value === "string" ? JSON.parse(data.value) : data && data.value;
+			},
+
+			async _loadRepo() {
+				const model = this.viewModel();
+				const id = this._project().ID;
+				let info;
+				try {
+					info = await this._review(`projectInfo(projectID=${id})`);
+				} catch (e) {
+					return; // the files work without it
+				}
+				const c = info && info.connection;
+				model.setProperty("/repo", c || null);
+				model.setProperty("/repoLoaded", true);
+				const s = c && c.sync;
+				model.setProperty("/pulling", !!(s && s.status === "running"));
+				const esc = (v) => String(v == null ? "" : v).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+				model.setProperty(
+					"/repoHtml",
+					c
+						? `<div class="tourdRepoLine"><span class="tourdRepoName">${esc(c.name)}</span><span class="tourdRepoRef">${esc(c.branch || c.defaultBranch || "")}${c.folder ? " / " + esc(c.folder) : ""}</span><span class="tourdRepoState tourdRepoState-${s ? s.status : "none"}">${esc(
+								!s ? this.text("wsNotPulled") : s.status === "running" ? this.text("wsPulling") + " " + (s.text || "") : s.text || ""
+							)}</span></div>`
+						: `<div class="tourdRepoLine tourdRepoNone">${esc(this.text("wsNoRepo"))}</div>`
+				);
+				clearTimeout(this._repoPoll);
+				if (s && s.status === "running") this._repoPoll = setTimeout(() => this._afterPull(), 1500);
+			},
+
+			async _afterPull() {
+				const wasPulling = this.viewModel().getProperty("/pulling");
+				await this._loadRepo();
+				// the pull ended: the files are new
+				if (wasPulling && !this.viewModel().getProperty("/pulling")) {
+					const s = this.viewModel().getProperty("/repo/sync");
+					if (s && s.status === "ok") this.toast(s.text);
+					await this._load();
+				}
+			},
+
+			async onPullGit() {
+				const repo = this.viewModel().getProperty("/repo");
+				if (!repo) return;
+				const changed = this.viewModel().getProperty("/changeCount");
+				if (changed && !(await this.confirm(this.text("wsPullConfirm", [changed]), this.text("wsPullGit")))) return;
+				try {
+					await this._review("syncFiles", { projectID: this._project().ID });
+				} catch (e) {
+					this.viewModel().setProperty("/error", e.message);
+					return;
+				}
+				this.viewModel().setProperty("/pulling", true);
+				this._loadRepo();
+			},
+
+			onConnectGit() {
+				window.location.hash = "#/p/" + this._project().ID + "/settings";
 			},
 
 			async _loadInventory() {
@@ -474,7 +553,9 @@ sap.ui.define(
 				model.setProperty("/full", full);
 				this.byId("workspace").toggleStyleClass("tourdWsFull", full);
 				document.body.classList.toggle("tourdWsFullBody", full);
-				const app = this.appModel();
+				// inside QuickDev the side menu is the one of the QuickDev shell
+				const data = this.getOwnerComponent().getComponentData();
+				const app = data && data.shell ? data.shell.getModel("app") : this.appModel();
 				if (full) {
 					this._navWasExpanded = app.getProperty("/navExpanded");
 					app.setProperty("/navExpanded", false);

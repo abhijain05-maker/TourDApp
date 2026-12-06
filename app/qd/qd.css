@@ -1,0 +1,665 @@
+/* QuickDev design system: the shell (top bar + rail), surfaces, page headers, cards, chips and empty states shared by
+   the SAPUI5 apps (designer, QuickTest, QuickReview). It sits on top of SAP Horizon and follows its light and dark
+   themes; html[data-theme] is set by each app's Theme util. */
+
+:root {
+	--qd-accent: #4f46e5;
+	--qd-accent-2: #0ea5e9;
+	--qd-accent-soft: rgba(79, 70, 229, 0.1);
+	--qd-gradient: linear-gradient(135deg, #4f46e5 0%, #2563eb 55%, #0ea5e9 100%);
+	--qd-bg: #f5f6fa;
+	--qd-surface: #ffffff;
+	--qd-surface-2: #f0f2f7;
+	--qd-surface-3: #e8ebf2;
+	--qd-border: #e3e6ee;
+	--qd-border-strong: #cfd5e1;
+	--qd-text: #121826;
+	--qd-muted: #5b6477;
+	--qd-faint: #8a93a6;
+	--qd-radius: 12px;
+	--qd-radius-sm: 8px;
+	--qd-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 1px 3px rgba(16, 24, 40, 0.07);
+	--qd-shadow-md: 0 4px 12px -2px rgba(16, 24, 40, 0.1), 0 2px 4px -2px rgba(16, 24, 40, 0.06);
+	--qd-shadow-lg: 0 24px 48px -12px rgba(16, 24, 40, 0.25);
+	--qd-blocker: #dc2626;
+	--qd-major: #ea580c;
+	--qd-minor: #2563eb;
+	--qd-info: #64748b;
+	--qd-good: #16a34a;
+	--qd-good-soft: rgba(22, 163, 74, 0.1);
+	--qd-bad-soft: rgba(220, 38, 38, 0.09);
+	--qd-warn-soft: rgba(234, 88, 12, 0.1);
+	--qd-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+	--qd-topbar: 52px;
+	--qd-rail: 60px;
+	--qd-rail-open: 236px;
+	--qd-add-bg: rgba(22, 163, 74, 0.09);
+	--qd-add-num: rgba(22, 163, 74, 0.16);
+	--qd-del-bg: rgba(220, 38, 38, 0.08);
+	--qd-del-num: rgba(220, 38, 38, 0.14);
+}
+
+html[data-theme="dark"] {
+	--qd-accent: #818cf8;
+	--qd-accent-2: #38bdf8;
+	--qd-accent-soft: rgba(129, 140, 248, 0.14);
+	--qd-gradient: linear-gradient(135deg, #6366f1 0%, #3b82f6 55%, #0ea5e9 100%);
+	--qd-bg: #0d111a;
+	--qd-surface: #151b27;
+	--qd-surface-2: #1b2232;
+	--qd-surface-3: #232b3d;
+	--qd-border: #262f42;
+	--qd-border-strong: #364056;
+	--qd-text: #e7eaf1;
+	--qd-muted: #a1aabd;
+	--qd-faint: #6f7a90;
+	--qd-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+	--qd-shadow-md: 0 6px 16px -4px rgba(0, 0, 0, 0.5);
+	--qd-shadow-lg: 0 24px 48px -12px rgba(0, 0, 0, 0.7);
+	--qd-blocker: #f87171;
+	--qd-major: #fb923c;
+	--qd-minor: #60a5fa;
+	--qd-info: #94a3b8;
+	--qd-good: #4ade80;
+	--qd-good-soft: rgba(74, 222, 128, 0.12);
+	--qd-bad-soft: rgba(248, 113, 113, 0.12);
+	--qd-warn-soft: rgba(251, 146, 60, 0.12);
+	--qd-add-bg: rgba(74, 222, 128, 0.08);
+	--qd-add-num: rgba(74, 222, 128, 0.14);
+	--qd-del-bg: rgba(248, 113, 113, 0.08);
+	--qd-del-num: rgba(248, 113, 113, 0.14);
+}
+
+/* ------------------------------------------------------------------ shell */
+
+html:has(.qdShell),
+html:has(.qdShell) body,
+.qdApp .sapUiComponentContainer,
+.qdApp .sapUiComponentContainer > div {
+	height: 100%;
+}
+
+.qdApp,
+.qdApp.sapUiBody {
+	background: var(--qd-bg) !important;
+}
+.qdShell {
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	background: var(--qd-bg);
+	color: var(--qd-text);
+}
+.qdTopbar.sapMTB,
+.qdTopbar {
+	height: var(--qd-topbar);
+	min-height: var(--qd-topbar);
+	flex: 0 0 var(--qd-topbar);
+	background: color-mix(in srgb, var(--qd-surface) 88%, transparent) !important;
+	backdrop-filter: saturate(1.4) blur(10px);
+	border-bottom: 1px solid var(--qd-border) !important;
+	box-shadow: none !important;
+	padding: 0 0.75rem 0 0.5rem !important;
+	z-index: 30;
+}
+.qdBrandMark {
+	width: 30px;
+	height: 30px;
+	border-radius: 9px;
+	background: var(--qd-gradient);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: #fff;
+	font-weight: 800;
+	font-size: 0.8rem;
+	letter-spacing: -0.02em;
+	box-shadow: 0 4px 10px -3px rgba(79, 70, 229, 0.55);
+	flex: none;
+}
+.qdBrand {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.6rem;
+	margin: 0 0.75rem 0 0.25rem;
+	cursor: pointer;
+	user-select: none;
+}
+.qdBrandName {
+	font-weight: 700;
+	font-size: 1rem;
+	letter-spacing: -0.01em;
+	color: var(--qd-text);
+}
+.qdBrandSuite {
+	font-size: 0.7rem;
+	color: var(--qd-faint);
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	margin-left: 0.15rem;
+}
+.qdCrumbSep.sapMText {
+	color: var(--qd-faint) !important;
+	margin: 0 0.25rem;
+}
+.qdSearch.sapMBtn .sapMBtnInner {
+	min-width: 15rem;
+	justify-content: flex-start;
+	border-radius: 9px !important;
+	background: var(--qd-surface-2) !important;
+	border: 1px solid var(--qd-border) !important;
+	color: var(--qd-muted) !important;
+}
+.qdSearch.sapMBtn .sapMBtnInner .sapMBtnContent {
+	color: var(--qd-muted);
+}
+.qdKbd {
+	font-family: var(--qd-mono);
+	font-size: 0.7rem;
+	padding: 0.05rem 0.35rem;
+	border-radius: 5px;
+	border: 1px solid var(--qd-border-strong);
+	color: var(--qd-faint);
+	background: var(--qd-surface);
+}
+.qdBody {
+	flex: 1 1 auto;
+	min-height: 0;
+	display: flex;
+	position: relative;
+}
+.qdMain {
+	flex: 1 1 auto;
+	min-width: 0;
+	height: 100%;
+	margin-left: var(--qd-rail);
+	transition: margin-left 0.2s ease;
+	position: relative;
+}
+.qdBody.qdPinned .qdMain {
+	margin-left: var(--qd-rail-open);
+}
+.qdMain > .sapMNav,
+.qdMain > .sapMNav > .sapMNavItem {
+	height: 100%;
+	background: transparent;
+}
+.qdMain .sapMPage > section,
+.qdMain .sapMPageBgStandard,
+.qdMain .sapMPageBgSolid {
+	background: var(--qd-bg) !important;
+}
+
+/* the rail */
+.qdRail {
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	width: var(--qd-rail);
+	z-index: 25;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	padding: 0.6rem 0.5rem;
+	box-sizing: border-box;
+	background: var(--qd-surface);
+	border-right: 1px solid var(--qd-border);
+	overflow: hidden;
+	transition: width 0.2s ease, box-shadow 0.2s ease;
+}
+.qdRail:hover,
+.qdRail:focus-within,
+.qdRail.qdRailPinned,
+.qdRail.qdRailOpen {
+	width: var(--qd-rail-open);
+}
+.qdRail:hover:not(.qdRailPinned),
+.qdRail:focus-within:not(.qdRailPinned),
+.qdRail.qdRailOpen {
+	box-shadow: var(--qd-shadow-lg);
+}
+.qdRailItems {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+.qdRailItem {
+	display: flex;
+	align-items: center;
+	gap: 0.8rem;
+	height: 40px;
+	padding: 0 0.7rem;
+	border-radius: 10px;
+	color: var(--qd-muted);
+	text-decoration: none;
+	white-space: nowrap;
+	font-size: 0.875rem;
+	font-weight: 500;
+	position: relative;
+	transition: background 0.12s, color 0.12s;
+}
+.qdRailItem:hover {
+	background: var(--qd-surface-2);
+	color: var(--qd-text);
+}
+.qdRailItem:focus-visible {
+	outline: 2px solid var(--qd-accent);
+	outline-offset: -2px;
+}
+.qdRailSelected,
+.qdRailSelected:hover {
+	background: var(--qd-accent-soft);
+	color: var(--qd-accent);
+	font-weight: 600;
+}
+.qdRailSelected::before {
+	content: "";
+	position: absolute;
+	left: -0.5rem;
+	top: 9px;
+	bottom: 9px;
+	width: 3px;
+	border-radius: 0 3px 3px 0;
+	background: var(--qd-accent);
+}
+.qdRailDisabled {
+	opacity: 0.4;
+	pointer-events: none;
+}
+.qdRailIcon {
+	font-size: 1.1rem;
+	width: 1.25rem;
+	text-align: center;
+	flex: none;
+}
+.qdRailText {
+	opacity: 0;
+	transition: opacity 0.15s;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.qdRail:hover .qdRailText,
+.qdRail:focus-within .qdRailText,
+.qdRailPinned .qdRailText,
+.qdRailOpen .qdRailText {
+	opacity: 1;
+}
+.qdRailBadge {
+	margin-left: auto;
+	font-size: 0.7rem;
+	font-weight: 700;
+	background: var(--qd-accent);
+	color: #fff;
+	border-radius: 999px;
+	padding: 0 0.4rem;
+	line-height: 1.1rem;
+}
+.qdRailHeading {
+	font-size: 0.65rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.09em;
+	color: var(--qd-faint);
+	padding: 0.9rem 0.75rem 0.3rem;
+	white-space: nowrap;
+	opacity: 0;
+	height: 0.5rem;
+	transition: opacity 0.15s;
+}
+.qdRail:hover .qdRailHeading,
+.qdRail:focus-within .qdRailHeading,
+.qdRailPinned .qdRailHeading,
+.qdRailOpen .qdRailHeading {
+	opacity: 1;
+	height: auto;
+}
+.qdRailPin {
+	color: var(--qd-faint);
+	font-size: 0.8rem;
+}
+
+/* ------------------------------------------------------------------ pages */
+
+.qdPage {
+	padding: 1.75rem 2rem 3rem;
+	box-sizing: border-box;
+	max-width: 1680px;
+	margin: 0 auto;
+}
+.qdPageWide {
+	max-width: none;
+}
+.qdPageHead {
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 1rem;
+	flex-wrap: wrap;
+	margin-bottom: 1.5rem;
+}
+.qdEyebrow.sapMText,
+.qdEyebrow {
+	font-size: 0.72rem !important;
+	font-weight: 700 !important;
+	letter-spacing: 0.09em;
+	text-transform: uppercase;
+	color: var(--qd-accent) !important;
+}
+.qdH1.sapMTitle,
+.qdH1 {
+	font-size: 1.75rem !important;
+	font-weight: 750 !important;
+	letter-spacing: -0.025em;
+	color: var(--qd-text) !important;
+	line-height: 1.2 !important;
+}
+.qdH2.sapMTitle {
+	font-size: 1.1rem !important;
+	font-weight: 700 !important;
+	letter-spacing: -0.01em;
+	color: var(--qd-text) !important;
+}
+.qdH3.sapMTitle {
+	font-size: 0.95rem !important;
+	font-weight: 650 !important;
+	color: var(--qd-text) !important;
+}
+.qdLead.sapMText {
+	font-size: 0.95rem !important;
+	color: var(--qd-muted) !important;
+	line-height: 1.5 !important;
+}
+.qdMuted.sapMText,
+.qdMuted.sapMLabel {
+	color: var(--qd-muted) !important;
+}
+.qdFaint.sapMText {
+	color: var(--qd-faint) !important;
+	font-size: 0.8rem !important;
+}
+.qdMono.sapMText,
+.qdMono {
+	font-family: var(--qd-mono) !important;
+	font-size: 0.8rem !important;
+}
+
+/* surfaces */
+.qdCard {
+	background: var(--qd-surface);
+	border: 1px solid var(--qd-border);
+	border-radius: var(--qd-radius);
+	box-shadow: var(--qd-shadow);
+	box-sizing: border-box;
+}
+.qdCardPad {
+	padding: 1.25rem 1.35rem;
+}
+.qdCardHover {
+	transition: box-shadow 0.15s, border-color 0.15s, transform 0.15s;
+	cursor: pointer;
+}
+.qdCardHover:hover {
+	border-color: var(--qd-border-strong);
+	box-shadow: var(--qd-shadow-md);
+	transform: translateY(-1px);
+}
+.qdSection {
+	margin-top: 2rem;
+}
+.qdSectionHead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin-bottom: 0.85rem;
+	gap: 0.5rem;
+}
+
+/* stat tiles */
+.qdStats {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+	gap: 1rem;
+}
+.qdStat {
+	padding: 1.1rem 1.25rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.15rem;
+}
+.qdStatValue {
+	font-size: 1.85rem;
+	font-weight: 750;
+	letter-spacing: -0.03em;
+	color: var(--qd-text);
+	line-height: 1.1;
+}
+.qdStatLabel {
+	font-size: 0.8rem;
+	color: var(--qd-muted);
+	font-weight: 500;
+}
+
+/* chips */
+.qdChip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	font-size: 0.72rem;
+	font-weight: 650;
+	padding: 0.15rem 0.55rem;
+	border-radius: 999px;
+	line-height: 1.15rem;
+	white-space: nowrap;
+	background: var(--qd-surface-2);
+	color: var(--qd-muted);
+	border: 1px solid transparent;
+}
+.qdChipDot::before {
+	content: "";
+	width: 0.45rem;
+	height: 0.45rem;
+	border-radius: 50%;
+	background: currentColor;
+}
+.qdChip-blocker {
+	background: var(--qd-bad-soft);
+	color: var(--qd-blocker);
+}
+.qdChip-major {
+	background: var(--qd-warn-soft);
+	color: var(--qd-major);
+}
+.qdChip-minor {
+	background: rgba(37, 99, 235, 0.1);
+	color: var(--qd-minor);
+}
+.qdChip-info {
+	background: var(--qd-surface-2);
+	color: var(--qd-info);
+}
+.qdChip-pass,
+.qdChip-ok {
+	background: var(--qd-good-soft);
+	color: var(--qd-good);
+}
+.qdChip-fail,
+.qdChip-failed {
+	background: var(--qd-bad-soft);
+	color: var(--qd-blocker);
+}
+.qdChip-running {
+	background: var(--qd-accent-soft);
+	color: var(--qd-accent);
+}
+.qdChip-accent {
+	background: var(--qd-accent-soft);
+	color: var(--qd-accent);
+}
+.qdDot {
+	display: inline-block;
+	width: 0.55rem;
+	height: 0.55rem;
+	border-radius: 50%;
+	background: var(--qd-faint);
+	flex: none;
+}
+.qdDot-ok {
+	background: var(--qd-good);
+	box-shadow: 0 0 0 3px var(--qd-good-soft);
+}
+.qdDot-failed {
+	background: var(--qd-blocker);
+	box-shadow: 0 0 0 3px var(--qd-bad-soft);
+}
+
+/* empty state */
+.qdEmpty {
+	text-align: center;
+	padding: 3rem 1.5rem;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.6rem;
+}
+.qdEmptyIcon {
+	width: 56px;
+	height: 56px;
+	border-radius: 16px;
+	background: var(--qd-accent-soft);
+	color: var(--qd-accent);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 1.5rem;
+	margin-bottom: 0.35rem;
+}
+
+/* buttons: a little rounder and calmer than standard Horizon */
+.qdShell .sapMBtnInner {
+	border-radius: 8px;
+}
+.qdShell .sapMBtnEmphasized .sapMBtnInner {
+	box-shadow: 0 1px 2px rgba(16, 24, 40, 0.15);
+}
+.qdBtnGradient.sapMBtn .sapMBtnInner {
+	background: var(--qd-gradient) !important;
+	border: none !important;
+	color: #fff !important;
+	box-shadow: 0 6px 14px -6px rgba(79, 70, 229, 0.7);
+}
+.qdBtnGradient.sapMBtn .sapMBtnInner .sapMBtnIcon,
+.qdBtnGradient.sapMBtn .sapMBtnInner .sapMBtnContent {
+	color: #fff !important;
+}
+.qdBtnGradient.sapMBtn:hover .sapMBtnInner {
+	filter: brightness(1.07);
+}
+
+/* inputs on cards */
+.qdShell .sapMInputBaseContentWrapper,
+.qdShell .sapMTextAreaInner {
+	border-radius: 8px;
+}
+
+/* a code block */
+.qdCode {
+	font-family: var(--qd-mono);
+	font-size: 0.78rem;
+	line-height: 1.55;
+	background: var(--qd-surface-2);
+	border: 1px solid var(--qd-border);
+	border-radius: var(--qd-radius-sm);
+	padding: 0.7rem 0.85rem;
+	white-space: pre-wrap;
+	word-break: break-word;
+	color: var(--qd-text);
+	margin: 0;
+	overflow: auto;
+	max-height: 22rem;
+}
+.qdCodeFix {
+	background: var(--qd-add-bg);
+	border-color: color-mix(in srgb, var(--qd-good) 30%, transparent);
+}
+
+/* dialogs */
+.qdShell ~ .sapUiBLy,
+.sapMDialog.qdDialog {
+	border-radius: 16px;
+	overflow: hidden;
+}
+.qdDialog .sapMDialogScrollCont {
+	padding: 1.25rem 1.5rem !important;
+}
+
+/* phones: the rail is hidden until the menu button opens it */
+.qdPhoneOnly {
+	display: none !important;
+}
+@media (max-width: 760px) {
+	.qdPhoneOnly {
+		display: inline-block !important;
+	}
+	.qdDesktopOnly {
+		display: none !important;
+	}
+	.qdRail {
+		transform: translateX(-100%);
+		width: var(--qd-rail-open);
+		transition: transform 0.2s ease;
+	}
+	.qdRail.qdRailOpen {
+		transform: none;
+	}
+	.qdRail .qdRailText,
+	.qdRail .qdRailHeading {
+		opacity: 1;
+		height: auto;
+	}
+	.qdRailPin {
+		display: none;
+	}
+	.qdMain,
+	.qdBody.qdPinned .qdMain {
+		margin-left: 0;
+	}
+	.qdPage {
+		padding: 1rem 0.9rem 2rem;
+	}
+	.qdH1.sapMTitle {
+		font-size: 1.4rem !important;
+	}
+	.qdSearch.sapMBtn .sapMBtnInner {
+		min-width: 0;
+	}
+}
+
+/* ------------------------------------------------------------------ area bar (inside QuickDev) */
+/* the slim row at the top of an area page: the section's title and its actions; the menu replaces banners and tab bars */
+.qdAreaBar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	flex-wrap: wrap;
+	margin: 0 0 1rem;
+	min-height: 2.5rem;
+}
+.qdAreaTitle.sapMTitle {
+	font-size: 1.35rem !important;
+	font-weight: 750 !important;
+	letter-spacing: -0.015em;
+	color: var(--qd-text) !important;
+}
+.qdAreaActions {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	flex-wrap: wrap;
+}
+/* an IconTabBar whose tabs are picked by the QuickDev menu: only its content is shown */
+.qdNoTabHeader > .sapMITH {
+	display: none !important;
+}

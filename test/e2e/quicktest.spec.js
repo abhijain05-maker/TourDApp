@@ -1,4 +1,4 @@
-// QuickTest (app/quicktest): the main flows in a real browser. The UI5 runtime comes from the CDN, so this needs internet.
+// QuickTest (app/quicktest) inside QuickDev (/quickdev/, area Testing): the main flows in a real browser. The UI5 runtime comes from the CDN, so this needs internet.
 // Without a configured AI the "AI" buttons use the rules, so no model is called.
 import { test, expect } from '@playwright/test'
 
@@ -34,21 +34,23 @@ test.afterAll(async ({ playwright, baseURL }) => {
 const open = async (page, hash = '') => {
   const problems = []
   page.on('pageerror', (e) => problems.push(e.message))
-  await page.goto(`/quicktest/index.html#/${hash}`)
+  await page.goto(`/quickdev/index.html#/${hash}`)
   await expect(page.locator('.sapMPage').first()).toBeVisible({ timeout: 60_000 })
   return problems
 }
 
 test('the project list shows the project and opens it', async ({ page }) => {
+  // the projects are on the home page of QuickDev; Testing is an area of the project
   const problems = await open(page)
-  await page.getByText(projectName).first().click()
-  await expect(page.locator('[id$="--projectName"]')).toHaveText(projectName)
+  await page.locator('.qdProjCard', { hasText: projectName }).click()
+  await expect(page.locator('[id$="--projectSwitch"]')).toContainText(projectName)
+  await page.locator('[id$="--navList"]').getByText('Testing', { exact: true }).click()
   await expect(page.getByText('Requirement coverage')).toBeVisible()
   expect(problems).toEqual([])
 })
 
 test('requirements and test cases by hand, linked, in the matrix', async ({ page }) => {
-  const problems = await open(page, `p/${projectId}?tab=requirements`)
+  const problems = await open(page, `p/${projectId}/test?tab=requirements`)
   await page.locator('[id$="--reqNew"]').click()
   await page.locator('[id$="--reqTitle"] input').fill('A buyer can create an order')
   await page.locator('[id$="--reqAcceptance"] textarea').fill('The form opens\nA message is shown')
@@ -57,7 +59,7 @@ test('requirements and test cases by hand, linked, in the matrix', async ({ page
   await expect(page.locator('.qtBanner .qtCode:visible').first()).toHaveText('REQ-002')
 
   // a test case with steps, linked to the requirement on the Requirements section
-  await page.goto(`/quicktest/index.html#/p/${projectId}/case/new`)
+  await page.goto(`/quickdev/index.html#/p/${projectId}/test/case/new`)
   await page.locator('[id$="--caseTitle"] input').fill('Create an order with valid data')
   await page.locator('#qtTeststeps, [id$="--stepList"] textarea').first().fill('Open the application')
   await page.locator('[id$="--stepAdd"]').click()
@@ -69,7 +71,7 @@ test('requirements and test cases by hand, linked, in the matrix', async ({ page
   await page.locator('[id$="--caseSave"]').click()
   await expect(page.locator('.qtBanner .qtCode:visible').first()).toHaveText('TC-002')
 
-  await page.goto(`/quicktest/index.html#/p/${projectId}?tab=matrix`)
+  await page.goto(`/quickdev/index.html#/p/${projectId}/test?tab=matrix`)
   await expect(page.locator('td.qtMatrixCell.qtLinked')).toHaveCount(2)
   // unlink and link again with a click (the second requirement, the second test case)
   const cell = page.locator('td.qtMatrixCell[data-r]').nth(3)
@@ -81,11 +83,11 @@ test('requirements and test cases by hand, linked, in the matrix', async ({ page
 })
 
 test('the AI dialogs draft by rules and nothing is saved before the review', async ({ page, request, baseURL }) => {
-  const problems = await open(page, `p/${projectId}?tab=requirements`)
+  const problems = await open(page, `p/${projectId}/test?tab=requirements`)
   await page.locator('[id$="--reqAi"]').click()
   await page.locator('[id$="aiReqText"] textarea').fill('As a buyer, I want to filter orders by status, so that I find the open ones.\n\nThe app must show an error when the customer is missing.')
   await page.locator('[id$="aiReqDraft"]').click()
-  await expect(page.getByText('Review')).toBeVisible()
+  await expect(page.locator('.sapMDialog').getByText('Review').first()).toBeVisible()
   const before = await (await request.get(`${baseURL}${Q}/listRequirements(projectID=${projectId})`)).json()
   const count = JSON.parse(before.value).length
   await page.locator('[id$="aiReqSave"]').click()
@@ -95,13 +97,13 @@ test('the AI dialogs draft by rules and nothing is saved before the review', asy
   await page.locator('[id$="aiCasesDraft"]').click()
   await expect(page.locator('[id$="aiCasesList"] .qtReviewItem').first()).toBeVisible()
   await page.locator('[id$="aiCasesSave"]').click()
-  await page.goto(`/quicktest/index.html#/p/${projectId}?tab=cases`)
+  await page.goto(`/quickdev/index.html#/p/${projectId}/test?tab=cases`)
   await expect(page.locator('[id$="--caseTable"] tbody tr').nth(2)).toBeVisible()
   expect(problems).toEqual([])
 })
 
 test('a run: start it, give verdicts, close it, download the report', async ({ page }) => {
-  const problems = await open(page, `p/${projectId}?tab=runs`)
+  const problems = await open(page, `p/${projectId}/test?tab=runs`)
   await page.locator('[id$="--runNew"]').click()
   await page.locator('[id$="--runName"] input').fill('Smoke run')
   await page.locator('[id$="--runCreate"]').click()
@@ -121,7 +123,7 @@ test('a run: start it, give verdicts, close it, download the report', async ({ p
 })
 
 test('upload: preview what would change, then apply', async ({ page }) => {
-  const problems = await open(page, `p/${projectId}`)
+  const problems = await open(page, `p/${projectId}/test`)
   await page.locator('[id$="--importButton"]').click()
   const csv = 'ID,Title,Priority,Type\nREQ-040,Imported requirement,high,security\n'
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.locator('[id$="importPick"]').click()])
@@ -131,13 +133,13 @@ test('upload: preview what would change, then apply', async ({ page }) => {
   await page.locator('[id$="importApply"]').click()
   await expect(page.getByText('Requirements: 1 new').first()).toBeVisible()
   await page.locator('[id$="importClose"]').click()
-  await page.goto(`/quicktest/index.html#/p/${projectId}?tab=requirements`)
+  await page.goto(`/quickdev/index.html#/p/${projectId}/test?tab=requirements`)
   await expect(page.locator('.qtCode:visible', { hasText: 'REQ-040' })).toBeVisible()
   expect(problems).toEqual([])
 })
 
 test('downloads of the test book work and the template is offered', async ({ page }) => {
-  await open(page, `p/${projectId}`)
+  await open(page, `p/${projectId}/test`)
   for (const [item, name] of [[/Excel\)/, /testbook\.xlsx$/], [/JSON/, /testbook\.json$/]]) {
     const [download] = await Promise.all([page.waitForEvent('download'), (async () => {
       await page.locator('[id$="--exportButton"]').click()
@@ -148,11 +150,13 @@ test('downloads of the test book work and the template is offered', async ({ pag
 })
 
 test('the recorder dialog explains pairing; Ctrl+K finds a project', async ({ page }) => {
-  await open(page)
-  await page.getByRole('button', { name: /Recorder/ }).first().click()
+  // the Recorder button of the QuickDev header opens the dialog of the area that is open
+  await open(page, `p/${projectId}/test`)
+  await expect(page.getByText('Requirement coverage')).toBeVisible({ timeout: 30_000 })
+  await page.locator('[id$="--recorderButton"]').click()
   await expect(page.getByText('Pair it with a token')).toBeVisible()
   await page.locator('[id$="extensionClose"]').click()
   await page.keyboard.press('Control+k')
-  await page.locator('[id$="paletteInput"] input').fill('qt e2e')
+  await page.locator('[id$="paletteSearch"] input').fill('qt e2e')
   await expect(page.getByText(projectName).first()).toBeVisible()
 })

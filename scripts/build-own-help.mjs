@@ -2,7 +2,7 @@
 // any uploaded app: the topics (scripts/own-help/<app>.mjs) are checked against the controls of the app's own views, then the help
 // layer, help.json, the manifest entry and the start in the Component are worked out by planHelpApply and written into the app.
 //
-//   node scripts/build-own-help.mjs            writes app/designer-ui5/tourd/* and app/quicktest/tourd/*
+//   node scripts/build-own-help.mjs            writes app/<app>/tourd/* of quickdev (the shell), designer-ui5, quicktest, quickreview
 //   node scripts/build-own-help.mjs --check    writes nothing; exits 1 when a file would change (for CI)
 //   node scripts/build-own-help.mjs quicktest  only one app
 //
@@ -65,7 +65,7 @@ function helpOf(def) {
 
 let changed = 0
 let failed = false
-for (const name of apps.length ? apps : ['designer-ui5', 'quicktest']) {
+for (const name of apps.length ? apps : ['quickdev', 'designer-ui5', 'quicktest', 'quickreview']) {
   const def = (await import(pathToFileURL(join(ROOT, 'scripts/own-help', `${name}.mjs`)).href)).default
   const dir = join(ROOT, 'app', def.app)
   const files = loadApp(dir)

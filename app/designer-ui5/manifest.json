@@ -19,7 +19,9 @@
 		}
 	},
 	"sap.ui5": {
-		"resourceRoots": { "tourd": "./tourd/" },
+		"resourceRoots": {
+			"tourd": "./tourd/"
+		},
 		"rootView": {
 			"viewName": "tourd.designer.view.App",
 			"type": "XML",
@@ -84,30 +86,40 @@
 			"routes": [
 				{
 					"name": "projects",
-					"pattern": ":?query:",
-					"target": "projects"
+					"pattern": ":?query:"
 				},
 				{
-					"name": "project",
-					"pattern": "projects/{id}:?query:",
+					"name": "design",
+					"pattern": "p/{id}/design:?query:",
+					"target": "project"
+				},
+				{
+					"name": "golive",
+					"pattern": "p/{id}/golive:?query:",
+					"target": "project"
+				},
+				{
+					"name": "files",
+					"pattern": "p/{id}/files:?query:",
+					"target": "project"
+				},
+				{
+					"name": "scripts",
+					"pattern": "p/{id}/test/scripts:?query:",
 					"target": "project"
 				},
 				{
 					"name": "tour",
-					"pattern": "tours/{id}",
+					"pattern": "p/{pid}/design/tour/{id}",
 					"target": "tour"
 				},
 				{
 					"name": "testplan",
-					"pattern": "tests/{id}",
+					"pattern": "p/{pid}/test/scripts/{id}",
 					"target": "testplan"
 				}
 			],
 			"targets": {
-				"projects": {
-					"viewName": "Projects",
-					"viewId": "projects"
-				},
 				"project": {
 					"viewName": "Project",
 					"viewId": "project"

@@ -1,0 +1,56 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<Dialog id="ruleDialog" title="{= ${rule>/ID} ? ${i18n>editRule} : ${i18n>newRule} }" contentWidth="40rem" class="qdDialog" busy="{rule>/busy}" busyIndicatorDelay="0">
+		<VBox renderType="Bare" class="qrForm">
+			<MessageStrip text="{rule>/error}" type="Error" visible="{= !!${rule>/error} }" class="sapUiSmallMarginBottom" />
+			<MessageStrip text="{i18n>companyRuleReadOnly}" type="Information" visible="{= !${rule>/editable} }" class="sapUiSmallMarginBottom" />
+			<HBox renderType="Bare" class="qrFormRow">
+				<VBox renderType="Bare" width="9rem">
+					<Label text="{i18n>colCode}" labelFor="ruleCode" />
+					<Input id="ruleCode" value="{rule>/code}" valueLiveUpdate="true" placeholder="SEC-010" editable="{rule>/editable}" />
+				</VBox>
+				<VBox renderType="Bare" class="qrGrow">
+					<Label text="{i18n>colRule}" labelFor="ruleTitle" required="true" />
+					<Input id="ruleTitle" value="{rule>/title}" valueLiveUpdate="true" placeholder="{i18n>ruleTitlePlaceholder}" editable="{rule>/editable}" />
+				</VBox>
+			</HBox>
+			<Label text="{i18n>ruleDescription}" labelFor="ruleDesc" class="sapUiSmallMarginTop" />
+			<TextArea id="ruleDesc" value="{rule>/description}" rows="3" growing="true" width="100%" editable="{rule>/editable}" placeholder="{i18n>ruleDescPlaceholder}" />
+			<HBox renderType="Bare" class="qrFormRow sapUiSmallMarginTop">
+				<VBox renderType="Bare" class="qrGrow">
+					<Label text="{i18n>colSeverity}" labelFor="ruleSev" />
+					<Select id="ruleSev" selectedKey="{rule>/severity}" items="{path: 'app>/meta/severities', templateShareable: false}" width="100%" enabled="{rule>/editable}">
+						<core:ListItem key="{app>id}" text="{app>label}" additionalText="{app>hint}" />
+					</Select>
+				</VBox>
+				<VBox renderType="Bare" class="qrGrow">
+					<Label text="{i18n>category}" labelFor="ruleCat" />
+					<Select id="ruleCat" selectedKey="{rule>/category}" items="{path: 'app>/meta/categories', templateShareable: false}" width="100%" enabled="{rule>/editable}">
+						<core:ListItem key="{app>id}" text="{app>label}" icon="{app>icon}" />
+					</Select>
+				</VBox>
+			</HBox>
+			<Label text="{i18n>colAppliesTo}" labelFor="ruleApplies" class="sapUiSmallMarginTop" />
+			<Input id="ruleApplies" value="{rule>/appliesTo}" valueLiveUpdate="true" placeholder="srv/**/*.js, **/*.cds" editable="{rule>/editable}" />
+			<Text text="{i18n>appliesToHelp}" class="qdFaint" />
+			<Label text="{i18n>checkPattern}" labelFor="ruleCheck" class="sapUiSmallMarginTop" />
+			<Input id="ruleCheck" value="{rule>/check}" valueLiveUpdate="true" placeholder="console\.log\(" class="qrMonoInput" editable="{rule>/editable}" />
+			<Text text="{i18n>checkHelp}" class="qdFaint" />
+			<HBox renderType="Bare" class="qrFormRow sapUiSmallMarginTop">
+				<VBox renderType="Bare" class="qrGrow">
+					<Label text="{i18n>exampleBad}" labelFor="ruleBad" />
+					<TextArea id="ruleBad" value="{rule>/bad}" rows="2" growing="true" width="100%" class="qrMonoInput" editable="{rule>/editable}" />
+				</VBox>
+				<VBox renderType="Bare" class="qrGrow">
+					<Label text="{i18n>exampleGood}" labelFor="ruleGood" />
+					<TextArea id="ruleGood" value="{rule>/good}" rows="2" growing="true" width="100%" class="qrMonoInput" editable="{rule>/editable}" />
+				</VBox>
+			</HBox>
+			<Text text="{rule>/sourceText}" class="qdFaint sapUiSmallMarginTop" visible="{= !!${rule>/sourceText} }" />
+		</VBox>
+		<buttons>
+			<Button text="{i18n>delete}" type="Reject" icon="sap-icon://delete" press=".onDeleteRule" visible="{= !!${rule>/ID} &amp;&amp; ${rule>/editable} }" />
+			<Button text="{i18n>save}" type="Emphasized" press=".onSaveRule" visible="{rule>/editable}" enabled="{= !!${rule>/title} }" />
+			<Button text="{i18n>close}" press=".onCloseRule" />
+		</buttons>
+	</Dialog>
+</core:FragmentDefinition>

@@ -24,6 +24,8 @@ if (!existsSync(at('app/designer/index.html'))) {
 }
 mkdirSync(at('gen/srv/app'), { recursive: true })
 cpSync(at('app'), at('gen/srv/app'), { recursive: true })
+// the QuickDev guide: the agent's document grounding (srv/lib/agent/knowledge.js reads docs/knowledge)
+cpSync(at('docs/knowledge'), at('gen/srv/docs/knowledge'), { recursive: true })
 
 // files of the project root that cds build copies along and a deployment does not need
 for (const f of ['playwright.config.js', 'vitest.config.js', 'vitest.live.config.js', 'vitest.wdi5.config.js'])

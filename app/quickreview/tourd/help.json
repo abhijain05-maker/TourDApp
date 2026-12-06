@@ -1,0 +1,668 @@
+{
+  "schemaVersion": 1,
+  "id": "quickreview",
+  "title": "QuickDev review help",
+  "options": {
+    "panelTitle": "QuickDev help",
+    "showBadges": true,
+    "buttonPosition": "none"
+  },
+  "topics": [
+    {
+      "id": "project-providerseg",
+      "title": "Where the code is",
+      "summary": "GitHub or Azure DevOps.",
+      "text": "Choose the service that hosts the repository of the app.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Project",
+        "controlId": "providerSeg",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "project-repourl",
+      "title": "Address of the repository",
+      "summary": "Copy it from the browser.",
+      "text": "For example `https://github.com/my-org/my-repo` or `https://dev.azure.com/my-org/my-project/_git/my-repo`.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Project",
+        "controlId": "repoUrl",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "project-accessseg",
+      "title": "Public or private",
+      "summary": "A public repository needs no token.",
+      "text": "**Public**: anyone can read it, no token is needed. **Private**: paste a personal access token. Without a token GitHub allows only about 60 requests an hour, so teams should add one even for a public repository.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Project",
+        "controlId": "accessSeg",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "project-repotoken",
+      "title": "Access token",
+      "summary": "Read-only is enough.",
+      "text": "GitHub: a fine-grained token with **Contents: read** and **Pull requests: read**. Azure DevOps: a token with **Code (Read)**. It is tested, stored encrypted and never shown again; it never goes to the AI.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Project",
+        "controlId": "repoToken",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "project-connectbutton",
+      "title": "Connect and test",
+      "summary": "Check the address and the token.",
+      "text": "Tests the connection before anything is saved, then lists the pull requests and branches.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Project",
+        "controlId": "connectButton",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "project-newreviewtoggle",
+      "title": "New review",
+      "summary": "Review a pull request or commits.",
+      "text": "Opens the form to choose what to review. Ask the agent \"review my latest PR\" to do it in one step.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Project",
+        "controlId": "newReviewToggle",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "project-kindseg",
+      "title": "What to review",
+      "summary": "A pull request, a range or a commit.",
+      "text": "**Pull request**: the changes of a pull request. **Range**: everything between two branches, tags or commits. **Commit**: one commit of a branch.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Project",
+        "controlId": "kindSeg",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "project-pulllist",
+      "title": "Pull requests",
+      "summary": "Choose the one to review.",
+      "text": "The open pull requests of the repository.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Project",
+        "controlId": "pullList",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "project-prnumber",
+      "title": "Or a number",
+      "summary": "Type the number of a pull request.",
+      "text": "For a pull request that is not in the list, for example an older one.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Project",
+        "controlId": "prNumber",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "project-rangebase",
+      "title": "From",
+      "summary": "Where the change starts.",
+      "text": "A branch, tag or commit, for example `main`. Only the changes after it are reviewed.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Project",
+        "controlId": "rangeBase",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "project-rangehead",
+      "title": "To",
+      "summary": "Where the change ends.",
+      "text": "A branch, tag or commit, for example `feature/my-change`.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Project",
+        "controlId": "rangeHead",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "project-commitbranch",
+      "title": "Branch",
+      "summary": "The branch whose commits are listed.",
+      "text": "Choose a branch, then a commit from the list below.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Project",
+        "controlId": "commitBranch",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "project-commitlist",
+      "title": "Commits",
+      "summary": "Choose the one to review.",
+      "text": "The newest commits of the branch.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Project",
+        "controlId": "commitList",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "project-providerselect",
+      "title": "Review with",
+      "summary": "An AI, or patterns only.",
+      "text": "With **Google Gemini** or **SAP AI Core** every changed file is checked against all rules and gets explanations and fixes. **Patterns only** checks the rules that have a pattern, without AI. The default is what the server uses; your choice counts for this review only.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Project",
+        "controlId": "providerSelect",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "project-startbutton",
+      "title": "Start review",
+      "summary": "Runs in the background.",
+      "text": "The review reads the changed lines, checks them against the project's rules and shows its progress. You can leave the page meanwhile.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Project",
+        "controlId": "startButton",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "project-reviewlist",
+      "title": "Reviews",
+      "summary": "Every review of the project.",
+      "text": "Each row shows what was reviewed, when, the findings by severity and whether it passed the gate. Press one to open its findings.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Project",
+        "controlId": "reviewList",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "review-downloadbutton",
+      "title": "Download",
+      "summary": "The report of the review.",
+      "text": "**PDF** of this review, a **PDF of all reviews** of the pull request, or **Markdown** to paste into the pull request.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Review",
+        "controlId": "downloadButton",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "review-sevfilter",
+      "title": "Severity",
+      "summary": "Show blockers, majors, minors or info.",
+      "text": "Shows only the findings of one severity. The gate counts blockers and majors.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Review",
+        "controlId": "sevFilter",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "review-findinglist",
+      "title": "Findings",
+      "summary": "Press one to see the code.",
+      "text": "Each finding names the rule it breaks, the severity, the file and line, why it matters and a suggested fix.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Review",
+        "controlId": "findingList",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "review-fileselect",
+      "title": "File",
+      "summary": "Jump to a changed file.",
+      "text": "Shows the changes of one file, with the findings in their lines.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Review",
+        "controlId": "fileSelect",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "review-diffscroll",
+      "title": "The change",
+      "summary": "The changed lines with the findings.",
+      "text": "Added lines are green, removed lines red. A finding is shown under the line it is about.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Review",
+        "controlId": "diffScroll",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "review-notearea",
+      "title": "Note",
+      "summary": "Why you accept or dismiss it.",
+      "text": "Write what you will do or why the finding does not apply. **Will fix** accepts it; **Dismiss** asks for a reason. A finding dismissed once stays dismissed in later reviews of the project.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Review",
+        "controlId": "noteArea",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "rules-importbutton",
+      "title": "Upload a guideline",
+      "summary": "Turn a coding guideline into rules.",
+      "text": "Upload the client's coding guideline (PDF, Word, Markdown or text) or paste it. QuickDev proposes rules from it and you choose which to keep. Every rule remembers the section it comes from, so a finding can quote it.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Rules",
+        "controlId": "importButton",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "rules-copyrulesbutton",
+      "title": "Copy from project",
+      "summary": "Use the guidelines of another project.",
+      "text": "Projects of the same client share their standards. Rules with a code this project already has are left out.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Rules",
+        "controlId": "copyRulesButton",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "rules-rulestable",
+      "title": "The rules of this project",
+      "summary": "Press one to edit it.",
+      "text": "A rule has a code, a title, a severity, the files it applies to and, optionally, a pattern that finds it without AI. Switch a rule off in the first column without deleting it. Reviews of the project check only its own rules.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Rules",
+        "controlId": "rulesTable",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "settings-setname",
+      "title": "Project name",
+      "summary": "The name of the app.",
+      "text": "Shown on Home, in the header and in reports.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Settings",
+        "controlId": "setName",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "settings-setdesc",
+      "title": "Description",
+      "summary": "A line about the app.",
+      "text": "Helps to tell projects apart; Home searches it too.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Settings",
+        "controlId": "setDesc",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "settings-pullfilesbutton",
+      "title": "Pull files",
+      "summary": "Get the newest files from Git.",
+      "text": "Downloads the branch and folder and replaces the project's files with them, in the background. Changes made in QuickDev that were not exported are replaced: export or accept them first.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Settings",
+        "controlId": "pullFilesButton",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "settings-seturl",
+      "title": "Address of the repository",
+      "summary": "GitHub or Azure DevOps.",
+      "text": "For example `https://github.com/my-org/my-repo`.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Settings",
+        "controlId": "setUrl",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "settings-setaccess",
+      "title": "Public or private",
+      "summary": "A public repository needs no token.",
+      "text": "Choose **Private** and paste a token for a private repository, or to get past the GitHub limit of about 60 requests an hour.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Settings",
+        "controlId": "setAccess",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "settings-settoken",
+      "title": "Access token",
+      "summary": "Leave empty to keep the stored one.",
+      "text": "A read-only personal access token. It is stored encrypted and never shown again.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Settings",
+        "controlId": "setToken",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "settings-setbranch",
+      "title": "Branch",
+      "summary": "Where the files come from.",
+      "text": "Empty means the default branch of the repository. **Check** lists the branches.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Settings",
+        "controlId": "setBranch",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "settings-setfolder",
+      "title": "Folder in the repository",
+      "summary": "For a repository with several apps.",
+      "text": "For example `app/sales`: only that folder is imported and its path is cut off. Pull the files again after a change.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Settings",
+        "controlId": "setFolder",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "settings-checkrepobutton",
+      "title": "Check",
+      "summary": "Test before you save.",
+      "text": "Tests the address and the token and lists the branches. Nothing is saved.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Settings",
+        "controlId": "checkRepoButton",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "settings-saveconnectionbutton",
+      "title": "Connect and test",
+      "summary": "Save the repository.",
+      "text": "Tests the connection and saves it.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Settings",
+        "controlId": "saveConnectionButton",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "settings-gateblocker",
+      "title": "Gate: blockers",
+      "summary": "The most blockers a review may have.",
+      "text": "A review with more blocker findings than this fails its gate. 0 means any blocker fails it.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Settings",
+        "controlId": "gateBlocker",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "settings-gatemajor",
+      "title": "Gate: majors",
+      "summary": "The most majors a review may have.",
+      "text": "A review with more major findings than this fails its gate.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Settings",
+        "controlId": "gateMajor",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "settings-generalswitch",
+      "title": "General findings",
+      "summary": "Problems no rule covers.",
+      "text": "On: the AI may also report bugs and risks that none of the project's rules describe.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Settings",
+        "controlId": "generalSwitch",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "settings-confselect",
+      "title": "Confidence",
+      "summary": "Hide unsure AI findings.",
+      "text": "The lowest confidence of an AI finding that is shown: low, medium or high.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Settings",
+        "controlId": "confSelect",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "settings-maxfiles",
+      "title": "Max files",
+      "summary": "How many files of a change are reviewed.",
+      "text": "A very large pull request is cut to this many files.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Settings",
+        "controlId": "maxFiles",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "settings-skiparea",
+      "title": "Skip patterns",
+      "summary": "Files that are never reviewed.",
+      "text": "One pattern per line, for example `docs/**` or `**/*.md`. Lock files and generated code are always left out.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickreview.view.Settings",
+        "controlId": "skipArea",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    }
+  ]
+}

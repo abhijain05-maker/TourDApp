@@ -2,32 +2,23 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>QuickDev (SAPUI5)</title>
+  <title>QuickDev</title>
   <script>
-    // 1.148 is the newest SAPUI5 release with long-term support (ui5.sap.com/version.json). Other versions for testing: index.html?ui5=1.120 | latest
+    // The SAPUI5 designer is now part of QuickDev (/quickdev/): Design, Go-live, Files and the wdi5 scripts of Testing.
+    // Old links forward to the same page there.
     (function () {
-      var v = new URLSearchParams(location.search).get("ui5") || "1.148";
-      var theme = "sap_horizon";
-      try {
-        var saved = localStorage.getItem("tourd.theme");
-        var dark = saved === "dark" || (saved !== "light" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
-        if (dark) theme = "sap_horizon_dark";
-      } catch (e) { /* default theme */ }
-      var s = document.createElement("script");
-      s.id = "sap-ui-bootstrap";
-      s.src = "https://ui5.sap.com/" + (v === "latest" ? "" : v + "/") + "resources/sap-ui-core.js";
-      s.setAttribute("data-sap-ui-async", "true");
-      s.setAttribute("data-sap-ui-theme", theme);
-      s.setAttribute("data-sap-ui-compat-version", "edge");
-      s.setAttribute("data-sap-ui-resource-roots", JSON.stringify({ "tourd.designer": "./" }));
-      s.setAttribute("data-sap-ui-on-init", "module:sap/ui/core/ComponentSupport");
-      s.setAttribute("data-sap-ui-oninit", "module:sap/ui/core/ComponentSupport");
-      document.head.appendChild(s);
+      var h = location.hash.replace(/^#\/?/, "");
+      var AREA = { sources: "files", recordings: "design", tours: "design", help: "design", tests: "test/scripts", readiness: "golive", checklist: "golive", cutover: "golive", runbook: "golive" };
+      var m, to = "";
+      if ((m = h.match(/^projects\/([^/?]+)(?:\?(.*))?$/))) {
+        var tab = ((m[2] || "").match(/(?:^|&)tab=([^&]*)/) || [])[1] || "";
+        var area = AREA[tab] || "";
+        to = "p/" + m[1] + (area ? "/" + area : "") + (tab && (area === "design" || area === "golive") ? "?tab=" + tab : "");
+      } else if ((m = h.match(/^tours\/([^/?]+)/))) to = "p/-/design/tour/" + m[1];
+      else if ((m = h.match(/^tests\/([^/?]+)/))) to = "p/-/test/scripts/" + m[1];
+      location.replace("../quickdev/index.html" + location.search + (to ? "#/" + to : ""));
     })();
   </script>
 </head>
-<body class="sapUiBody" id="content" style="height:100%">
-  <div data-sap-ui-component data-name="tourd.designer" data-id="container" data-settings='{"id": "tourd-designer"}' data-handle-validation="true" style="height:100%"></div>
-</body>
+<body></body>
 </html>

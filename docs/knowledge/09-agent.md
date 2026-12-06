@@ -1,0 +1,28 @@
+# QuickDev Agent
+
+## What the agent does
+Page: home
+The QuickDev Agent (Ctrl+J, or the Agent button) knows QuickDev and acts in it for you: it reads where projects stand, lists pull requests and starts reviews, creates projects from a Git repository, pulls files, adds rule packs, copies guidelines, scans readiness, creates cutover plans and test runs, generates tours, opens pages, the recorder and the help, and answers questions from this guide. It shows results as tables and cards with buttons for the next step.
+
+## Changes need your confirmation
+Page: home
+Anything that changes data is shown as a card first (what will happen, for which project); nothing changes until you press its button. Reading and opening pages happen at once. The agent acts with your own rights.
+
+## Tokens never go into the chat
+Page: settings
+The agent never asks for a token, password or key, and never accepts one. A private repository is connected in Settings: the agent opens the form. A public repository can be connected by the agent directly.
+
+## The agent troubleshoots
+Page: home
+When something does not work, tell the agent ("the review failed", "the files are not loading", "check Sales orders for problems"). It runs fixed checks of the project (diagnose_project: files, Git connection tested live, file sync, rules, failed or stuck reviews, tour generation, AI, failing tests, readiness), reads the failed requests of the server and the errors of your open page (recent_errors), looks up the known fix in the troubleshooting guide, and can read details of QuickDev's own data (read_data, read only, never secrets) and the server's state (server_health). It explains what is wrong and what to do, and offers the page or the fix, which you confirm.
+
+## Without AI
+Page: home
+When the server has no AI (or it does not answer), the agent still understands the common requests: status of projects, problem reports ("the review failed": it checks the project), recent errors, server health, review a pull request, create a project, pull files, scan readiness, create a test run or cutover plan, open a page, and questions it can answer from this guide.
+
+<!-- the agent's tools (test/unit/knowledge.test.js checks that every tool is listed here):
+list_projects project_status design_status repository_status list_pull_requests list_branches list_commits list_reviews
+review_findings project_rules testing_status list_test_cases list_runs readiness_status cutover_status search_docs
+create_project connect_public_repository pull_files start_review add_rule_pack copy_rules scan_readiness create_cutover_plan
+create_test_run generate_tour diagnose_project recent_errors read_data server_health open_page open_review connect_repository open_recorder show_help
+-->

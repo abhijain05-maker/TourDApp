@@ -13,7 +13,7 @@ sap.ui.define(["quicktest/controller/BaseController"], function (BaseController)
 		onInit() {
 			this.initViewModel({ files: 0, appText: "", outcome: "", skipped: [], importing: false, error: "", designerUrl: "", providers: [] });
 			this._projectId = (this.appModel().getProperty("/project") || {}).ID;
-			this.viewModel().setProperty("/designerUrl", "/designer-ui5/index.html#/projects/" + this._projectId + "?tab=sources");
+			this.viewModel().setProperty("/designerUrl", "#/p/" + this._projectId + "/files");
 			this._providers();
 			this.appModel().bindProperty("/providers").attachChange(() => this._providers());
 			this._load();

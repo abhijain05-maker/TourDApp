@@ -1,0 +1,143 @@
+<mvc:View controllerName="quickreview.controller.Settings" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:mvc="sap.ui.core.mvc" height="100%">
+	<Page id="settingsPage" showHeader="false" class="qrPage">
+		<VBox class="qdPage qrSettings" renderType="Bare">
+			<MessageStrip text="{view>/error}" type="Error" showIcon="true" visible="{= !!${view>/error} }" class="sapUiSmallMarginBottom" />
+			<HBox class="qdPageHead" renderType="Bare">
+				<VBox renderType="Bare">
+					<Text text="{view>/project/name}" class="qdEyebrow" />
+					<Title text="{i18n>settingsTitle}" level="H1" class="qdH1" />
+				</VBox>
+			</HBox>
+
+			<!-- project -->
+			<VBox class="qdCard qdCardPad qrSetCard" renderType="Bare" busy="{view>/projectBusy}" busyIndicatorDelay="0">
+				<Title text="{i18n>projectCard}" level="H2" class="qdH2" />
+				<Text text="{i18n>projectCardText}" class="qdMuted" />
+				<HBox class="qrSetGrid qrProjectForm" renderType="Bare">
+					<VBox renderType="Bare">
+						<Label text="{i18n>projectName}" labelFor="setName" required="true" />
+						<Input id="setName" value="{view>/edit/name}" valueLiveUpdate="true" />
+					</VBox>
+					<VBox renderType="Bare">
+						<Label text="{i18n>projectDescription}" labelFor="setDesc" />
+						<Input id="setDesc" value="{view>/edit/description}" valueLiveUpdate="true" />
+					</VBox>
+				</HBox>
+				<HBox justifyContent="End" renderType="Bare">
+					<Button text="{i18n>saveProject}" type="Emphasized" icon="sap-icon://save" press=".onSaveProject" enabled="{= !!${view>/edit/name} &amp;&amp; (${view>/edit/name} !== ${view>/project/name} || (${view>/edit/description} || '') !== (${view>/project/description} || '')) }" />
+				</HBox>
+			</VBox>
+
+			<!-- repository -->
+			<VBox class="qdCard qdCardPad qrSetCard" renderType="Bare" busy="{view>/busy}" busyIndicatorDelay="0">
+				<HBox class="qrSetHead" renderType="Bare">
+					<VBox renderType="Bare">
+						<Title text="{i18n>repository}" level="H2" class="qdH2" />
+						<Text text="{i18n>repositoryText}" class="qdMuted" />
+					</VBox>
+				</HBox>
+				<VBox renderType="Bare" visible="{= !!${view>/connection} }">
+					<core:HTML content="{view>/repoHtml}" />
+					<HBox class="qrSetButtons" renderType="Bare">
+						<Button id="pullFilesButton" text="{i18n>pullFiles}" icon="sap-icon://download" type="Emphasized" press=".onPull" enabled="{= !${view>/syncing} }" />
+						<Button text="{i18n>testConnection}" icon="sap-icon://connected" press=".onTest" />
+						<Button text="{i18n>changeConnection}" icon="sap-icon://edit" press=".onEditConnection" visible="{= !${view>/editing} }" />
+						<Button text="{i18n>disconnect}" icon="sap-icon://disconnected" type="Transparent" press=".onDisconnect" />
+					</HBox>
+				</VBox>
+				<VBox renderType="Bare" visible="{= !${view>/connection} || ${view>/editing} }" class="qrForm sapUiSmallMarginTop">
+					<SegmentedButton selectedKey="{view>/form/provider}" class="qrProviderSeg" width="100%">
+						<items>
+							<SegmentedButtonItem key="github" text="GitHub" icon="sap-icon://source-code" />
+							<SegmentedButtonItem key="azure" text="Azure DevOps" icon="sap-icon://cloud" />
+						</items>
+					</SegmentedButton>
+					<Label text="{i18n>repoUrl}" labelFor="setUrl" required="true" class="sapUiSmallMarginTop" />
+					<Input id="setUrl" value="{view>/form/url}" valueLiveUpdate="true" />
+					<Label text="{i18n>repoAccess}" labelFor="setAccess" class="sapUiSmallMarginTop" />
+					<SegmentedButton id="setAccess" selectedKey="{view>/form/access}" width="100%">
+						<items>
+							<SegmentedButtonItem key="public" text="{i18n>accessPublic}" icon="sap-icon://world" />
+							<SegmentedButtonItem key="token" text="{i18n>accessPrivate}" icon="sap-icon://locked" />
+						</items>
+					</SegmentedButton>
+					<Text text="{i18n>accessPublicText}" class="qdFaint sapUiTinyMarginTop" visible="{= ${view>/form/access} === 'public' }" />
+					<Label text="{i18n>accessToken}" labelFor="setToken" class="sapUiSmallMarginTop" visible="{= ${view>/form/access} === 'token' }" required="{= !${view>/connection/tokenHint} }" />
+					<Input id="setToken" type="Password" value="{view>/form/token}" valueLiveUpdate="true" visible="{= ${view>/form/access} === 'token' }" placeholder="{= ${view>/connection/tokenHint} ? ${i18n>tokenKeep} : ${i18n>tokenPlaceholderGithub} }" />
+					<HBox class="qrSetGrid sapUiSmallMarginTop" renderType="Bare">
+						<VBox renderType="Bare">
+							<Label text="{i18n>repoBranch}" labelFor="setBranch" />
+							<ComboBox id="setBranch" value="{view>/form/branch}" placeholder="{i18n>repoBranchHint}" width="100%" items="{path: 'view>/branches', templateShareable: false}">
+								<core:Item key="{view>}" text="{view>}" />
+							</ComboBox>
+						</VBox>
+						<VBox renderType="Bare">
+							<Label text="{i18n>repoFolder}" labelFor="setFolder" />
+							<Input id="setFolder" value="{view>/form/folder}" placeholder="{i18n>repoFolderHint}" valueLiveUpdate="true" />
+						</VBox>
+					</HBox>
+					<MessageStrip text="{view>/checkText}" type="Success" showIcon="true" visible="{= !!${view>/checkText} }" class="sapUiSmallMarginTop" />
+					<HBox justifyContent="End" class="sapUiSmallMarginTop qrSetButtons" renderType="Bare">
+						<Button text="{i18n>cancel}" press=".onCancelEdit" type="Transparent" visible="{= !!${view>/connection} }" />
+						<Button id="checkRepoButton" text="{i18n>checkRepo}" icon="sap-icon://inspection" press=".onCheck" enabled="{= !!${view>/form/url} &amp;&amp; (${view>/form/access} === 'public' || !!${view>/form/token} || !!${view>/connection/tokenHint}) }" />
+						<Button id="saveConnectionButton" text="{i18n>connectAndTest}" type="Emphasized" icon="sap-icon://chain-link" press=".onSaveConnection" enabled="{= !!${view>/form/url} &amp;&amp; (${view>/form/access} === 'public' || !!${view>/form/token} || !!${view>/connection/tokenHint}) }" />
+					</HBox>
+				</VBox>
+			</VBox>
+
+			<!-- review settings -->
+			<VBox class="qdCard qdCardPad qrSetCard" renderType="Bare" visible="{= !!${view>/connection} }">
+				<Title text="{i18n>reviewSettings}" level="H2" class="qdH2" />
+				<Text text="{i18n>reviewSettingsText}" class="qdMuted" />
+				<HBox class="qrSetGrid" renderType="Bare">
+					<VBox renderType="Bare">
+						<Label text="{i18n>gateTitle}" />
+						<Text text="{i18n>gateText}" class="qdFaint" />
+						<HBox class="qrGate sapUiTinyMarginTop" renderType="Bare">
+							<Label text="{i18n>sevBlocker}" labelFor="gateBlocker" />
+							<StepInput id="gateBlocker" value="{view>/s/gate/blocker}" min="0" max="99" width="7.5rem" />
+							<Label text="{i18n>sevMajor}" labelFor="gateMajor" />
+							<StepInput id="gateMajor" value="{view>/s/gate/major}" min="0" max="99" width="7.5rem" />
+						</HBox>
+					</VBox>
+					<VBox renderType="Bare">
+						<Label text="{i18n>generalTitle}" labelFor="generalSwitch" />
+						<Text text="{i18n>generalText}" class="qdFaint" />
+						<Switch id="generalSwitch" state="{view>/s/general}" class="sapUiTinyMarginTop" />
+					</VBox>
+					<VBox renderType="Bare">
+						<Label text="{i18n>confidenceTitle}" labelFor="confSelect" />
+						<Text text="{i18n>confidenceText}" class="qdFaint" />
+						<SegmentedButton id="confSelect" selectedKey="{view>/s/minConfidence}" class="sapUiTinyMarginTop">
+							<items>
+								<SegmentedButtonItem key="low" text="{i18n>confLow}" />
+								<SegmentedButtonItem key="medium" text="{i18n>confMedium}" />
+								<SegmentedButtonItem key="high" text="{i18n>confHigh}" />
+							</items>
+						</SegmentedButton>
+					</VBox>
+					<VBox renderType="Bare">
+						<Label text="{i18n>maxFilesTitle}" labelFor="maxFiles" />
+						<Text text="{i18n>maxFilesText}" class="qdFaint" />
+						<StepInput id="maxFiles" value="{view>/s/maxFiles}" min="1" max="300" step="10" width="8rem" class="sapUiTinyMarginTop" />
+					</VBox>
+				</HBox>
+				<Label text="{i18n>skipTitle}" labelFor="skipArea" class="sapUiSmallMarginTop" />
+				<Text text="{view>/skipHelp}" class="qdFaint" />
+				<TextArea id="skipArea" value="{view>/skipText}" rows="4" width="100%" growing="true" class="qrMonoInput" placeholder="docs/**&#10;**/*.md" />
+				<HBox justifyContent="End" class="sapUiSmallMarginTop" renderType="Bare">
+					<Button text="{i18n>saveSettings}" type="Emphasized" icon="sap-icon://save" press=".onSaveSettings" />
+				</HBox>
+			</VBox>
+
+			<!-- danger zone -->
+			<VBox class="qdCard qdCardPad qrSetCard qrDanger" renderType="Bare">
+				<Title text="{i18n>dangerTitle}" level="H2" class="qdH2" />
+				<HBox justifyContent="SpaceBetween" alignItems="Center" class="qrInline" renderType="Bare">
+					<Text text="{i18n>deleteProjectText}" class="qdMuted" />
+					<Button text="{i18n>deleteProject}" type="Reject" icon="sap-icon://delete" press=".onDeleteProject" />
+				</HBox>
+			</VBox>
+		</VBox>
+	</Page>
+</mvc:View>

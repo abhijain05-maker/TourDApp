@@ -1,0 +1,76 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:u="sap.ui.unified">
+	<Dialog id="importDialog" title="{i18n>importGuideline}" contentWidth="52rem" contentHeight="34rem" class="qdDialog" busy="{imp>/busy}" busyIndicatorDelay="0" verticalScrolling="true">
+		<!-- step 1: the document -->
+		<VBox renderType="Bare" visible="{= ${imp>/step} === 1 }" class="qrForm">
+			<Text text="{i18n>importText}" class="qdMuted" />
+			<MessageStrip text="{imp>/error}" type="Error" visible="{= !!${imp>/error} }" class="sapUiSmallMarginTop" />
+			<SegmentedButton selectedKey="{imp>/mode}" class="sapUiSmallMarginTop">
+				<items>
+					<SegmentedButtonItem key="file" text="{i18n>importFile}" icon="sap-icon://upload" />
+					<SegmentedButtonItem key="paste" text="{i18n>importPaste}" icon="sap-icon://paste" />
+				</items>
+			</SegmentedButton>
+			<VBox renderType="Bare" visible="{= ${imp>/mode} === 'file' }" class="qrDrop sapUiSmallMarginTop">
+				<core:Icon src="sap-icon://upload-to-cloud" class="qdEmptyIcon" />
+				<u:FileUploader id="guideFile" buttonText="{i18n>chooseFile}" fileType="pdf,docx,md,markdown,txt" change=".onFileChosen" sameFilenameAllowed="true" placeholder="{i18n>fileTypes}" width="22rem" />
+				<Text text="{imp>/fileText}" class="qdFaint" />
+			</VBox>
+			<VBox renderType="Bare" visible="{= ${imp>/mode} === 'paste' }" class="sapUiSmallMarginTop">
+				<Label text="{i18n>docName}" labelFor="pasteName" />
+				<Input id="pasteName" value="{imp>/name}" valueLiveUpdate="true" placeholder="Coding guideline" />
+				<TextArea value="{imp>/text}" rows="12" width="100%" valueLiveUpdate="true" placeholder="{i18n>pastePlaceholder}" class="sapUiTinyMarginTop" />
+			</VBox>
+			<HBox renderType="Bare" class="qrFormRow sapUiMediumMarginTop" alignItems="End">
+				<VBox renderType="Bare" class="qrGrow" visible="false">
+					<Label text="{i18n>importScope}" />
+					<SegmentedButton selectedKey="{imp>/scope}">
+						<items>
+							<SegmentedButtonItem key="project" text="{i18n>scopeProjectLong}" />
+							<SegmentedButtonItem key="company" text="{i18n>scopeCompanyLong}" />
+						</items>
+					</SegmentedButton>
+				</VBox>
+				<VBox renderType="Bare" class="qrGrow">
+					<Label text="{i18n>proposeWith}" />
+					<Select selectedKey="{imp>/provider}" items="{path: 'app>/providers', templateShareable: false}" width="100%">
+						<core:ListItem key="{app>id}" text="{= ${app>configured} ? ${app>label} : ${app>label} + ' — ' + ${i18n>notSetUp} }" enabled="{app>configured}" icon="{= ${app>ai} ? 'sap-icon://ai' : 'sap-icon://syntax'}" />
+					</Select>
+				</VBox>
+			</HBox>
+		</VBox>
+
+		<!-- step 2: tick the rules to keep -->
+		<VBox renderType="Bare" visible="{= ${imp>/step} === 2 }">
+			<MessageStrip text="{imp>/info}" type="{= ${imp>/usedAi} ? 'Success' : 'Information'}" showIcon="true" class="sapUiSmallMarginBottom" />
+			<MessageStrip text="{imp>/warning}" type="Warning" showIcon="true" visible="{= !!${imp>/warning} }" class="sapUiSmallMarginBottom" />
+			<MessageStrip text="{imp>/error}" type="Error" visible="{= !!${imp>/error} }" class="sapUiSmallMarginBottom" />
+			<Table id="proposalTable" items="{imp>/proposals}" mode="MultiSelect" growing="true" growingThreshold="200" noDataText="{i18n>noProposals}" selectionChange=".onProposalSelect">
+				<columns>
+					<Column width="7rem"><Text text="{i18n>colCode}" /></Column>
+					<Column><Text text="{i18n>colRule}" /></Column>
+					<Column width="8rem"><Text text="{i18n>colSeverity}" /></Column>
+					<Column width="9rem" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>category}" /></Column>
+				</columns>
+				<ColumnListItem selected="{imp>selected}">
+					<Input value="{imp>code}" class="qrMonoInput" />
+					<VBox renderType="Bare">
+						<Input value="{imp>title}" />
+						<Text text="{imp>source}" class="qdFaint" />
+					</VBox>
+					<Select selectedKey="{imp>severity}" items="{path: 'app>/meta/severities', templateShareable: false}" width="100%">
+						<core:Item key="{app>id}" text="{app>label}" />
+					</Select>
+					<Select selectedKey="{imp>category}" items="{path: 'app>/meta/categories', templateShareable: false}" width="100%">
+						<core:Item key="{app>id}" text="{app>label}" />
+					</Select>
+				</ColumnListItem>
+			</Table>
+		</VBox>
+		<buttons>
+			<Button text="{i18n>back}" press=".onImportBack" visible="{= ${imp>/step} === 2 }" />
+			<Button text="{i18n>readDocument}" type="Emphasized" icon="sap-icon://ai" press=".onReadDocument" visible="{= ${imp>/step} === 1 }" enabled="{= ${imp>/mode} === 'file' ? !!${imp>/content} : !!${imp>/text} }" />
+			<Button text="{imp>/saveText}" type="Emphasized" press=".onSaveProposals" visible="{= ${imp>/step} === 2 }" enabled="{= ${imp>/selectedCount} > 0 }" />
+			<Button text="{i18n>cancel}" press=".onCloseImport" />
+		</buttons>
+	</Dialog>
+</core:FragmentDefinition>

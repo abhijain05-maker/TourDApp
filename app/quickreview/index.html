@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>QuickDev</title>
+  <script>
+    // QuickReview is now the Review area of QuickDev (/quickdev/). Old links forward to the same page there.
+    (function () {
+      var h = location.hash.replace(/^#\/?/, "");
+      var m, to = "";
+      if ((m = h.match(/^p\/([^/?]+)\/review\/([^/?]+)/))) to = "p/" + m[1] + "/review/run/" + m[2];
+      else if ((m = h.match(/^p\/([^/?]+)\/rules/))) to = "p/" + m[1] + "/review/rules";
+      else if ((m = h.match(/^p\/([^/?]+)\/settings/))) to = "p/" + m[1] + "/settings";
+      else if ((m = h.match(/^p\/([^/?]+)(\?.*)?$/))) to = "p/" + m[1] + "/review" + (m[2] || "");
+      else if (/^rules/.test(h)) to = "standards";
+      location.replace("../quickdev/index.html" + location.search + (to ? "#/" + to : ""));
+    })();
+  </script>
+</head>
+<body></body>
+</html>

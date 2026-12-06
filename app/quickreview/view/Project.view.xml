@@ -1,0 +1,174 @@
+<mvc:View controllerName="quickreview.controller.Project" xmlns="sap.m" xmlns:core="sap.ui.core" xmlns:mvc="sap.ui.core.mvc" height="100%">
+	<Page id="projectPage" showHeader="false" class="qrPage">
+		<VBox class="qdPage" renderType="Bare">
+			<MessageStrip text="{view>/error}" type="Error" showIcon="true" visible="{= !!${view>/error} }" class="sapUiSmallMarginBottom" />
+
+			<!-- ======================== setup: connect the repository ======================== -->
+			<VBox renderType="Bare" visible="{= ${view>/loaded} &amp;&amp; !${view>/connection} }">
+				<VBox class="qdPageHead qrSetupHead" renderType="Bare">
+					<Text text="{i18n>setupEyebrow}" class="qdEyebrow" />
+					<Title text="{i18n>setupTitle}" level="H1" class="qdH1" />
+					<Text text="{i18n>setupLead}" class="qdLead" />
+				</VBox>
+				<core:HTML content="{view>/progressHtml}" />
+				<HBox class="qrSetup" renderType="Bare">
+					<VBox class="qdCard qdCardPad qrSetupForm" renderType="Bare" busy="{view>/connecting}" busyIndicatorDelay="0">
+						<Title text="{i18n>connectTitle}" level="H2" class="qdH2" />
+						<Text text="{i18n>connectText}" class="qdMuted sapUiTinyMarginTop" />
+						<Label text="{i18n>gitProvider}" class="sapUiMediumMarginTop" />
+						<SegmentedButton id="providerSeg" selectedKey="{view>/form/provider}" class="qrProviderSeg" width="100%">
+							<items>
+								<SegmentedButtonItem key="github" text="GitHub" icon="sap-icon://source-code" />
+								<SegmentedButtonItem key="azure" text="Azure DevOps" icon="sap-icon://cloud" />
+							</items>
+						</SegmentedButton>
+						<Label text="{i18n>repoUrl}" labelFor="repoUrl" required="true" class="sapUiSmallMarginTop" />
+						<Input id="repoUrl" value="{view>/form/url}" valueLiveUpdate="true" placeholder="{= ${view>/form/provider} === 'azure' ? 'https://dev.azure.com/my-org/my-project/_git/my-repo' : 'https://github.com/my-org/my-repo' }" submit=".onConnect" />
+						<Label text="{i18n>repoAccess}" labelFor="accessSeg" class="sapUiSmallMarginTop" />
+						<SegmentedButton id="accessSeg" selectedKey="{view>/form/access}" width="100%">
+							<items>
+								<SegmentedButtonItem key="public" text="{i18n>accessPublic}" icon="sap-icon://world" />
+								<SegmentedButtonItem key="token" text="{i18n>accessPrivate}" icon="sap-icon://locked" />
+							</items>
+						</SegmentedButton>
+						<Text text="{i18n>accessPublicText}" class="qdFaint sapUiTinyMarginTop" visible="{= ${view>/form/access} === 'public' }" />
+						<Label text="{i18n>accessToken}" labelFor="repoToken" required="true" class="sapUiSmallMarginTop" visible="{= ${view>/form/access} === 'token' }" />
+						<Input id="repoToken" type="Password" value="{view>/form/token}" valueLiveUpdate="true" visible="{= ${view>/form/access} === 'token' }" placeholder="{= ${view>/form/provider} === 'azure' ? ${i18n>tokenPlaceholderAzure} : ${i18n>tokenPlaceholderGithub} }" submit=".onConnect" />
+						<HBox class="qrTokenHelp" renderType="Bare" visible="{= ${view>/form/access} === 'token' }">
+							<core:Icon src="sap-icon://hint" class="qrTokenHelpIcon" />
+							<VBox renderType="Bare">
+								<Text text="{= ${view>/form/provider} === 'azure' ? ${i18n>tokenHelpAzure} : ${i18n>tokenHelpGithub} }" class="qdMuted" />
+								<Link text="{i18n>howToToken}" href="{= ${view>/form/provider} === 'azure' ? 'https://learn.microsoft.com/azure/devops/organizations/accounts/use-personal-access-tokens-to-authenticate' : 'https://github.com/settings/personal-access-tokens/new' }" target="_blank" />
+							</VBox>
+						</HBox>
+						<HBox justifyContent="End" class="sapUiMediumMarginTop">
+							<Button id="connectButton" text="{i18n>connectAndTest}" icon="sap-icon://chain-link" class="qdBtnGradient" press=".onConnect" enabled="{= !!${view>/form/url} &amp;&amp; (${view>/form/access} === 'public' || !!${view>/form/token}) }" />
+						</HBox>
+					</VBox>
+					<VBox class="qrSetupSide" renderType="Bare">
+						<core:HTML content="{view>/sideHtml}" />
+					</VBox>
+				</HBox>
+			</VBox>
+
+			<!-- ======================== connected: reviews ======================== -->
+			<VBox renderType="Bare" visible="{= ${view>/loaded} &amp;&amp; !!${view>/connection} }">
+				<HBox class="qdPageHead" renderType="Bare">
+					<VBox renderType="Bare">
+						<HBox alignItems="Center" class="qrRepoLine" renderType="Bare">
+							<core:Icon src="{= ${view>/connection/provider} === 'azure' ? 'sap-icon://cloud' : 'sap-icon://source-code'}" class="qrRepoIcon" />
+							<Link text="{view>/connection/name}" href="{view>/connection/webUrl}" target="_blank" class="qrRepoLink" />
+							<core:HTML content="{path: 'view>/connection', formatter: '.statusChip'}" />
+						</HBox>
+						<Title text="{i18n>reviewsPageTitle}" level="H1" class="qdH1" />
+					</VBox>
+					<HBox renderType="Bare" class="qrHeadActions">
+						<Button icon="sap-icon://refresh" tooltip="{i18n>refresh}" type="Transparent" press=".onRefresh" />
+						<Button id="newReviewToggle" text="{i18n>newReview}" icon="sap-icon://inspection" class="qdBtnGradient" press=".onToggleNew" visible="{= !${view>/showNew} }" />
+					</HBox>
+				</HBox>
+
+				<MessageStrip
+					type="Warning"
+					showIcon="true"
+					visible="{= ${view>/rules} === 0 }"
+					text="{i18n>noRulesWarning}"
+					class="sapUiSmallMarginBottom">
+					<link><Link text="{i18n>addRules}" press=".onGoRules" /></link>
+				</MessageStrip>
+
+				<!-- new review -->
+				<VBox id="newReview" class="qdCard qrNewReview" renderType="Bare" visible="{view>/showNew}" busy="{view>/starting}" busyIndicatorDelay="0">
+					<HBox class="qrNewHead" renderType="Bare">
+						<VBox renderType="Bare">
+							<Title text="{i18n>newReviewTitle}" level="H2" class="qdH2" />
+							<Text text="{i18n>newReviewText}" class="qdMuted" />
+						</VBox>
+						<Button icon="sap-icon://decline" type="Transparent" tooltip="{i18n>close}" press=".onToggleNew" visible="{= ${view>/reviews}.length > 0 }" />
+					</HBox>
+					<SegmentedButton id="kindSeg" selectedKey="{view>/kind}" class="qrKindSeg" selectionChange=".onKind">
+						<items>
+							<SegmentedButtonItem key="pr" text="{i18n>kindPr}" icon="sap-icon://merge" />
+							<SegmentedButtonItem key="range" text="{i18n>kindRange}" icon="sap-icon://process" />
+							<SegmentedButtonItem key="commit" text="{i18n>kindCommit}" icon="sap-icon://commit" />
+						</items>
+					</SegmentedButton>
+
+					<!-- pull request -->
+					<VBox renderType="Bare" visible="{= ${view>/kind} === 'pr' }" class="qrPick">
+						<List id="pullList" items="{view>/pulls}" mode="SingleSelectMaster" selectionChange=".onPull" busy="{view>/loadingPulls}" busyIndicatorDelay="0" noDataText="{view>/pullsEmpty}" class="qrPickList" growing="true" growingThreshold="8">
+							<CustomListItem type="Active">
+								<core:HTML content="{path: 'view>', formatter: '.pullHtml'}" />
+							</CustomListItem>
+						</List>
+						<HBox alignItems="Center" class="qrInline" renderType="Bare">
+							<Label text="{i18n>orPrNumber}" labelFor="prNumber" />
+							<Input id="prNumber" value="{view>/number}" valueLiveUpdate="true" width="8rem" type="Number" placeholder="42" submit=".onStart" />
+						</HBox>
+					</VBox>
+
+					<!-- range -->
+					<VBox renderType="Bare" visible="{= ${view>/kind} === 'range' }" class="qrPick">
+						<Text text="{i18n>rangeText}" class="qdMuted" />
+						<HBox class="qrRange" renderType="Bare">
+							<VBox renderType="Bare" class="qrRangeEnd">
+								<Label text="{i18n>rangeFrom}" labelFor="rangeBase" />
+								<ComboBox id="rangeBase" value="{view>/base}" items="{path: 'view>/refs', templateShareable: false}" width="100%" placeholder="main" showSecondaryValues="true">
+									<core:ListItem key="{view>key}" text="{view>key}" additionalText="{view>info}" />
+								</ComboBox>
+							</VBox>
+							<core:Icon src="sap-icon://arrow-right" class="qrRangeArrow" />
+							<VBox renderType="Bare" class="qrRangeEnd">
+								<Label text="{i18n>rangeTo}" labelFor="rangeHead" />
+								<ComboBox id="rangeHead" value="{view>/head}" items="{path: 'view>/refs', templateShareable: false}" width="100%" placeholder="feature/my-change" showSecondaryValues="true">
+									<core:ListItem key="{view>key}" text="{view>key}" additionalText="{view>info}" />
+								</ComboBox>
+							</VBox>
+						</HBox>
+					</VBox>
+
+					<!-- single commit -->
+					<VBox renderType="Bare" visible="{= ${view>/kind} === 'commit' }" class="qrPick">
+						<HBox alignItems="Center" class="qrInline" renderType="Bare">
+							<Label text="{i18n>branch}" labelFor="commitBranch" />
+							<Select id="commitBranch" selectedKey="{view>/branch}" items="{path: 'view>/branches', templateShareable: false}" change=".onBranch" width="16rem">
+								<core:Item key="{view>name}" text="{view>name}" />
+							</Select>
+						</HBox>
+						<List id="commitList" items="{view>/commitList}" mode="SingleSelectMaster" selectionChange=".onCommit" busy="{view>/loadingCommits}" busyIndicatorDelay="0" class="qrPickList" growing="true" growingThreshold="8" noDataText="{i18n>noCommits}">
+							<CustomListItem type="Active">
+								<core:HTML content="{path: 'view>', formatter: '.commitHtml'}" />
+							</CustomListItem>
+						</List>
+					</VBox>
+
+					<!-- start -->
+					<HBox class="qrStartBar" renderType="Bare">
+						<HBox alignItems="Center" class="qrStartWith" renderType="Bare">
+							<Label text="{i18n>reviewWith}" labelFor="providerSelect" />
+							<Select id="providerSelect" selectedKey="{app>/provider}" items="{app>/providers}" change=".onProvider" width="15rem">
+								<core:ListItem key="{app>id}" text="{= ${app>configured} ? ${app>label} : ${app>label} + ' — ' + ${i18n>notSetUp} }" icon="{= ${app>ai} ? 'sap-icon://ai' : 'sap-icon://syntax'}" enabled="{app>configured}" />
+							</Select>
+							<Input id="modelInput" value="{view>/model}" valueLiveUpdate="true" width="14rem" placeholder="{view>/modelPlaceholder}" visible="false" tooltip="{i18n>modelTooltip}" />
+						</HBox>
+						<Text text="{view>/selectionText}" class="qdFaint qrSelectionText" />
+						<Button id="startButton" text="{i18n>startReview}" icon="sap-icon://media-play" class="qdBtnGradient" press=".onStart" enabled="{view>/canStart}" />
+					</HBox>
+				</VBox>
+
+				<!-- history -->
+				<VBox class="qdSection" renderType="Bare">
+					<HBox class="qdSectionHead" renderType="Bare">
+						<Title text="{i18n>reviewHistory}" level="H2" class="qdH2" />
+						<Text text="{= ${view>/reviews}.length + ' ' + ${i18n>reviewsCount} }" class="qdFaint" />
+					</HBox>
+					<List id="reviewList" items="{view>/reviews}" class="qdCard qrReviewList" showSeparators="Inner" itemPress=".onOpenReview" noDataText="{i18n>noReviewsYet}">
+						<CustomListItem type="Navigation">
+							<core:HTML content="{path: 'view>', formatter: '.reviewRowHtml'}" />
+						</CustomListItem>
+					</List>
+				</VBox>
+			</VBox>
+		</VBox>
+	</Page>
+</mvc:View>
