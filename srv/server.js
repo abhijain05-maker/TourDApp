@@ -2,7 +2,7 @@
 // (GEMINI_API_KEY, AICORE_SERVICE_KEY, ...). Real environment variables win over the file.
 import cds from '@sap/cds'
 import { readFileSync } from 'node:fs'
-import { loadAiCoreKeyFile } from './lib/llm/config.js'
+import { loadAiCoreKeyFile, checkAiCoreKey } from './lib/llm/config.js'
 import { registerSecurity } from './security.js'
 import { registerPreview } from './preview.js'
 import { registerExport } from './export.js'
@@ -17,7 +17,8 @@ try {
 }
 
 // AICORE_SERVICE_KEY_FILE=<path of the downloaded service key> instead of pasting the JSON into AICORE_SERVICE_KEY
-const keyProblem = loadAiCoreKeyFile(process.env, (p) => readFileSync(p, 'utf8'))
+const keyProblem =
+  loadAiCoreKeyFile(process.env, (p) => readFileSync(p, 'utf8')) ?? checkAiCoreKey(process.env)
 if (keyProblem) cds.log('tourd').warn(keyProblem)
 
 // the guards come first; then the sandbox/live preview (/preview, /live) and the export bundle (/export)

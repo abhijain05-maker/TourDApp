@@ -144,7 +144,9 @@ AICORE_MODEL=gpt-4o
 AICORE_RESOURCE_GROUP=default
 ```
 
-Keep the single quotes around the JSON. Restart the server (`npm run dev`).
+Keep the single quotes around the JSON: without them `.env` cuts the value at the first `#`, and client secrets can
+contain one. The server checks the key when it starts and logs a warning if it is not valid JSON. Instead of pasting, you
+can give the downloaded file: `AICORE_SERVICE_KEY_FILE=C:\keys\aicore-key.json`. Restart the server (`npm run dev`).
 
 ### B.4 Check that it works
 
@@ -158,6 +160,8 @@ Keep the single quotes around the JSON. Restart the server (`npm run dev`).
 | SAP AI Core found no deployment for this model/resource group | no running `orchestration` deployment in that resource group, or `AICORE_RESOURCE_GROUP` is wrong (B.1 step 3) |
 | No model chosen for SAP Generative AI Hub | set `AICORE_MODEL` or type the model into the Generate dialog |
 | rate limit reached | wait and try again, or use a model with more quota |
+| AICORE_SERVICE_KEY is not valid JSON | the pasted key is missing its single quotes or is incomplete (B.3); or use `AICORE_SERVICE_KEY_FILE` |
+| The answer was cut off | the model's default output limit is too small: set `AICORE_MAX_TOKENS` (e.g. 16000) |
 | (400, response format) | some models do not support structured output; QuickDev retries once without it by itself |
 
 Behind a company proxy the server needs the proxy too: set `HTTPS_PROXY` and `HTTP_PROXY` in the environment before

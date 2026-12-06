@@ -31,3 +31,26 @@ export function loadAiCoreKeyFile(env, readFile) {
   }
   return null
 }
+
+/**
+ * Checks AICORE_SERVICE_KEY at startup, so a broken key is reported when the server starts instead of at the first AI
+ * call. The usual cause: JSON pasted into .env without quotes is cut at the first "#" (Node reads the rest as a
+ * comment), and client secrets can contain "#". Returns a sentence when something is wrong, else null.
+ */
+export function checkAiCoreKey(env) {
+  const raw = env.AICORE_SERVICE_KEY
+  if (!raw) return null
+  const hint =
+    "wrap the JSON in single quotes in .env (AICORE_SERVICE_KEY='{...}') or use AICORE_SERVICE_KEY_FILE"
+  let key
+  try {
+    key = JSON.parse(raw)
+  } catch {
+    return `AICORE_SERVICE_KEY is not valid JSON (${raw.length} characters read); ${hint}`
+  }
+  const missing = ['clientid', 'clientsecret', 'url'].filter((k) => !key?.[k])
+  if (!key?.serviceurls?.AI_API_URL) missing.push('serviceurls.AI_API_URL')
+  if (missing.length)
+    return `AICORE_SERVICE_KEY lacks ${missing.join(', ')}: use the complete service key of the AI Core instance`
+  return null
+}

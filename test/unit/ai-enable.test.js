@@ -1,6 +1,6 @@
 import cds from '@sap/cds'
 import { describe, it, expect } from 'vitest'
-import { loadAiCoreKeyFile } from '../../srv/lib/llm/config.js'
+import { loadAiCoreKeyFile, checkAiCoreKey } from '../../srv/lib/llm/config.js'
 import { registerProvider } from '../../srv/lib/llm/provider.js'
 
 const { POST } = cds.test(import.meta.dirname + '/../..')
@@ -24,6 +24,21 @@ describe('AICORE_SERVICE_KEY_FILE', () => {
     const missing = () => { throw Object.assign(new Error('nope'), { code: 'ENOENT' }) }
     expect(loadAiCoreKeyFile({ AICORE_SERVICE_KEY_FILE: 'x.json' }, missing)).toMatch(/ENOENT/)
     expect(loadAiCoreKeyFile({}, read(''))).toBeNull()
+  })
+})
+
+describe('checkAiCoreKey (startup check of AICORE_SERVICE_KEY)', () => {
+  const key = { clientid: 'c', clientsecret: 'ab#cd', url: 'https://x', serviceurls: { AI_API_URL: 'https://ai' } }
+
+  it('accepts a complete key and an unset one', () => {
+    expect(checkAiCoreKey({ AICORE_SERVICE_KEY: JSON.stringify(key) })).toBeNull()
+    expect(checkAiCoreKey({})).toBeNull()
+  })
+
+  it('reports JSON cut at "#" (unquoted in .env) and missing fields', () => {
+    const cut = JSON.stringify(key).split('#')[0]
+    expect(checkAiCoreKey({ AICORE_SERVICE_KEY: cut })).toMatch(/not valid JSON.*single quotes/)
+    expect(checkAiCoreKey({ AICORE_SERVICE_KEY: '{"clientid":"c"}' })).toMatch(/lacks clientsecret, url, serviceurls.AI_API_URL/)
   })
 })
 

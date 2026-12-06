@@ -23,7 +23,10 @@ export function friendlySapError(e) {
     status >= 500 ||
     ['ECONNRESET', 'ETIMEDOUT', 'ENOTFOUND', 'EAI_AGAIN'].includes(code)
   let message = scrub(e?.message ?? String(e))
-  if (status === 401 || status === 403)
+  if (/parsing service key/i.test(message))
+    message =
+      "AICORE_SERVICE_KEY is not valid JSON: wrap it in single quotes in .env (AICORE_SERVICE_KEY='{...}') or use AICORE_SERVICE_KEY_FILE"
+  else if (status === 401 || status === 403)
     message =
       'SAP AI Core rejected the credentials (check AICORE_SERVICE_KEY or the service binding)'
   else if (status === 404)
@@ -63,9 +66,11 @@ export function createSapAiCoreProvider({
       const deployment = env.AICORE_RESOURCE_GROUP
         ? { resourceGroup: env.AICORE_RESOURCE_GROUP }
         : undefined
+      // optional output limit, for a model whose default cuts long answers (tour drafts, reviews) short
+      const maxTokens = Number.parseInt(env.AICORE_MAX_TOKENS, 10)
       const configFor = (withFormat) => ({
         promptTemplating: {
-          model: { name },
+          model: { name, ...(maxTokens > 0 ? { params: { max_tokens: maxTokens } } : {}) },
           ...(withFormat
             ? {
                 prompt: {

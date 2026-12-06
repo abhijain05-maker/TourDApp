@@ -174,6 +174,20 @@ describe('SAP Generative AI Hub provider', () => {
   const complete = (p, extra = {}) =>
     p.complete({ system: 'SYS', messages, schema: DRAFT_SCHEMA, ...extra })
 
+  it('sends max_tokens only when AICORE_MAX_TOKENS is set', async () => {
+    const record = []
+    await complete(make({ AICORE_MAX_TOKENS: '16000' }, response(), record))
+    expect(record[0].config.promptTemplating.model).toEqual({ name: 'gpt-x', params: { max_tokens: 16000 } })
+    const plain = []
+    await complete(make({ AICORE_MAX_TOKENS: 'abc' }, response(), plain))
+    expect(plain[0].config.promptTemplating.model).toEqual({ name: 'gpt-x' })
+  })
+
+  it('explains a service key the SDK cannot parse', () => {
+    const e = friendlySapError(new Error('Error in parsing service key from the "AICORE_SERVICE_KEY" environment variable.'))
+    expect(e.message).toMatch(/not valid JSON.*single quotes/)
+  })
+
   it('configures model and a json_schema response format in the orchestration config', async () => {
     const record = []
     const out = await complete(make({ AICORE_RESOURCE_GROUP: 'rg1' }, response(), record))
