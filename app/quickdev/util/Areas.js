@@ -34,6 +34,14 @@ sap.ui.define([], function () {
 			]
 		},
 		{
+			key: "review",
+			icon: "sap-icon://inspection",
+			text: "areaReview",
+			hint: "areaReviewHint",
+			comp: "quickreview",
+			sections: [{ key: "reviews", text: "secReviews", icon: "sap-icon://inspection", link: (id) => `p/${id}/review` }]
+		},
+		{
 			key: "testing",
 			icon: "sap-icon://lab",
 			text: "areaTesting",
@@ -49,14 +57,6 @@ sap.ui.define([], function () {
 				{ key: "scripts", text: "secScripts", icon: "sap-icon://syntax", comp: "designer", link: (id) => `p/${id}/test/scripts` },
 				{ key: "setup", text: "secTestSetup", icon: "sap-icon://action-settings", link: (id) => `p/${id}/test${q("setup")}` }
 			]
-		},
-		{
-			key: "review",
-			icon: "sap-icon://inspection",
-			text: "areaReview",
-			hint: "areaReviewHint",
-			comp: "quickreview",
-			sections: [{ key: "reviews", text: "secReviews", icon: "sap-icon://inspection", link: (id) => `p/${id}/review` }]
 		},
 		{
 			key: "golive",

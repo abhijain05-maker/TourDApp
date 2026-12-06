@@ -4,7 +4,7 @@ import cds from '@sap/cds'
 import { registerAuthz } from './lib/service/authz.js'
 import { listProviders, defaultProviderId } from './lib/llm/provider.js'
 import { summarize } from './lib/service/readiness.js'
-import { countsBy, readinessOf, homeProject, activityOf } from './lib/quickdev/summary.js'
+import { countsBy, readinessOf, homeProject, activityOf, skippedOf, SKIPPABLE } from './lib/quickdev/summary.js'
 import { registerAgent } from './lib/agent/service.js'
 
 const json = (v) => JSON.stringify(v)
@@ -62,7 +62,7 @@ export default class QuickDevService extends cds.ApplicationService {
 
     this.on('home', async () => {
       const [projects, recordings, tours, help, plans, files, items, cutover, testing, review] = await Promise.all([
-        SELECT.from(T.Projects).columns('ID', 'name', 'description', 'appId', 'createdAt', 'modifiedAt').orderBy('modifiedAt desc'),
+        SELECT.from(T.Projects).columns('ID', 'name', 'description', 'appId', 'skipSteps', 'createdAt', 'modifiedAt').orderBy('modifiedAt desc'),
         grouped(T.Recordings),
         grouped(T.Tours),
         grouped(T.HelpSets),
@@ -98,10 +98,25 @@ export default class QuickDevService extends cds.ApplicationService {
       })
     })
 
+    // a step the project does without (no tests, no go-live plan, …): the dashboard and home move past it
+    this.on('skipStep', async (req) => {
+      const { projectID, step, skip } = req.data
+      if (!SKIPPABLE.includes(step)) return req.reject(400, `Only these steps can be skipped: ${SKIPPABLE.join(', ')}`)
+      const p = await SELECT.one.from(T.Projects).columns('ID', 'skipSteps').where({ ID: projectID })
+      if (!p) return req.reject(404, `Project ${projectID} not found`)
+      const set = new Set(skippedOf(p.skipSteps))
+      if (skip) set.add(step)
+      else set.delete(step)
+      const next = SKIPPABLE.filter((k) => set.has(k))
+      await UPDATE(T.Projects, projectID).with({ skipSteps: next.join(',') || null })
+      return json(next)
+    })
+
     this.on('dashboard', async (req) => {
       const id = req.data.projectID
-      const p = await SELECT.one.from(T.Projects).columns('ID', 'name', 'description', 'appId', 'ui5Version', 'createdAt', 'modifiedAt', 'createdBy').where({ ID: id })
+      const p = await SELECT.one.from(T.Projects).columns('ID', 'name', 'description', 'appId', 'ui5Version', 'skipSteps', 'createdAt', 'modifiedAt', 'createdBy').where({ ID: id })
       if (!p) return req.reject(404, `Project ${id} not found`)
+      p.skipSteps = skippedOf(p.skipSteps)
       const recent = (entity, cols, order = 'modifiedAt desc', n = 8) => SELECT.from(entity).columns(cols).where({ project_ID: id }).orderBy(order).limit(n)
       const count = async (entity, where = {}) => (await SELECT.one.from(entity).columns('count(*) as n').where({ project_ID: id, ...where }))?.n ?? 0
       const [files, recCount, tourCount, helpCount, planCount, recordings, tours, help, plans, reviews, runs, cutoverRows, scans, testing, reviewInfo, readinessRows, lastScan, cutover] =

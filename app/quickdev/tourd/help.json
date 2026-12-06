@@ -12,7 +12,7 @@
       "id": "app-navtoggle",
       "title": "Menu",
       "summary": "Show or hide the side menu.",
-      "text": "The menu shows **Home** and the areas of the open project: Design, Testing, Review, Go-live, Files and Settings. The area that is open unfolds its sections. QuickDev remembers whether you keep it open.",
+      "text": "The menu shows **Home** and the areas of the open project: Design, Review, Testing, Go-live, Files and Settings. The area that is open unfolds its sections. QuickDev remembers whether you keep it open.",
       "note": "",
       "links": [],
       "target": {
@@ -172,7 +172,7 @@
       "id": "app-sidenav",
       "title": "Areas of the project",
       "summary": "In the order of the project's life.",
-      "text": "**Design** (recordings, tours, help), **Testing** (requirements, test cases, runs, automation), **Review** (code reviews), **Go-live** (readiness, cutover), **Files** and **Settings** (repository, guidelines, review settings).",
+      "text": "**Design** (recordings, tours, help), **Review** (code reviews), **Testing** (requirements, test cases, runs, automation), **Go-live** (readiness, cutover), **Files** and **Settings** (repository, guidelines, review settings).",
       "note": "",
       "links": [],
       "target": {
@@ -188,7 +188,7 @@
       "id": "home-hero",
       "title": "Start here",
       "summary": "Ask the agent, and the four steps of a project.",
-      "text": "Type a question in the box (or press a suggestion) and the QuickDev Agent answers. The four steps show the order of a project's life: Design, Testing, Review, Go-live. The numbers count your projects, failing tests, reviews, blocked projects and coming go-lives.",
+      "text": "Type a question in the box (or press a suggestion) and the QuickDev Agent answers. The four steps show the order of a project's life: Design, Review, Testing, Go-live. The numbers count your projects, failing tests, reviews, blocked projects and coming go-lives.",
       "note": "",
       "links": [],
       "target": {
@@ -268,7 +268,7 @@
       "id": "dashboard-dashhtml",
       "title": "Where the project is",
       "summary": "One card per area, and the next step.",
-      "text": "Each card shows the numbers of an area (Design, Testing, Review, Go-live) and opens it. Below are what needs attention (failing tests, blocking findings, broken readiness checks), the next useful step and the recent activity.",
+      "text": "The steps at the top (Files, Design, Review, Testing, Go-live) show where the project is. A project that does without a step skips it: **Skip** next to the current step, or the skip button that shows when you point at a later step; **Use again** takes it back in. Each card shows the numbers of an area and opens it; a skipped area stays usable but is greyed out. Below are what needs attention (failing tests, blocking findings, broken readiness checks), the next useful step and the recent activity.",
       "note": "",
       "links": [],
       "target": {

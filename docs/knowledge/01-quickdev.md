@@ -2,7 +2,7 @@
 
 ## What QuickDev is
 Page: home
-QuickDev is one product for SAPUI5 and SAP CAP apps, from design to go-live. Every app is a project. A project has areas in the order of its life: Design (recordings, guided tours, in-app help), Testing (requirements, test cases, runs, automation), Review (code review of pull requests and commits), Go-live (readiness checklist and cutover plans). Files and Settings belong to every project. The usual flow is: create the project from its Git repository → record flows in the app → generate tours, help and tests → review the code → scan for go-live readiness → plan and run the cutover → live.
+QuickDev is one product for SAPUI5 and SAP CAP apps, from design to go-live. Every app is a project. A project has areas in the order of its life: Design (recordings, guided tours, in-app help), Review (code review of pull requests and commits), Testing (requirements, test cases, runs, automation), Go-live (readiness checklist and cutover plans). Files and Settings belong to every project. The usual flow is: create the project from its Git repository → record flows in the app → generate tours and help → review the code → write and run the tests → scan for go-live readiness → plan and run the cutover → live.
 
 ## Home: all projects
 Page: home
@@ -10,7 +10,7 @@ Home lists every project as a card with the state of each area (design, testing 
 
 ## The project dashboard
 Page: overview
-Opening a project shows its dashboard: one card per area with its numbers, what needs attention (failing tests, blocking findings, broken readiness items), the next step, and recent activity. The cards open the area.
+Opening a project shows its dashboard. "Where are we" at the top shows the steps Files → Design → Review → Testing → Go-live: done steps have a tick, the current step is highlighted. Not every project needs every step: "Skip" next to the current step (or the skip button that shows when you point at a later step) leaves a step out for this project, and the dashboard and Home move on to the next step; "Use again" (on the step or on its card) takes it back in. Files cannot be skipped, because every other step needs them. A skipped area stays usable; its card is greyed out and pushes no next step. Below are one card per area with its numbers, what needs attention (failing tests, blocking findings, broken readiness items), the next step, and recent activity. The cards open the area.
 
 ## Finding your way: menu, search and keys
 Page: home

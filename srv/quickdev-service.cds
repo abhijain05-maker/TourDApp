@@ -12,6 +12,8 @@ service QuickDevService {
   function home() returns LargeString;
   /** One project: every area's numbers, recent activity. */
   function dashboard(projectID : UUID) returns LargeString;
+  /** Leaves a step of the dashboard out for this project (skip = true) or takes it back in. Returns the skipped steps. */
+  action skipStep(projectID : UUID, step : String, skip : Boolean) returns LargeString;
   /** The AI provider of .env (TOURD_LLM_PROVIDER), as the header shows it. */
   function ai() returns LargeString;
 

@@ -2,7 +2,8 @@ sap.ui.define(["quickdev/controller/BaseController", "quickdev/util/Areas", "qd/
 	"use strict";
 
 	const esc = Format.escape;
-	const STAGES = ["files", "design", "testing", "review", "golive", "live"];
+	// the steps of a project's life (srv/lib/quickdev/summary.js STEPS); every step but Files can be skipped
+	const STAGES = ["files", "design", "review", "testing", "golive", "live"];
 
 	// The project dashboard: "where are we". One card per area with its numbers and the next step, then what needs
 	// attention across the areas, and what happened lately. Everything links into the areas.
@@ -37,10 +38,18 @@ sap.ui.define(["quickdev/controller/BaseController", "quickdev/util/Areas", "qd/
 			if (r) this.show({ pid: this._pid });
 		},
 
+		/** Leaves a step out for this project, or takes it back in; the dashboard then moves past it. */
+		async _skip(step, skip) {
+			const r = await this.attempt(() => this.shell().api.skipStep(this._pid, step, skip));
+			if (r) this.show({ pid: this._pid });
+		},
+
 		_click(e) {
-			const el = e.target.closest("[data-go],[data-ask],[data-pull]");
+			const el = e.target.closest("[data-go],[data-ask],[data-pull],[data-skip],[data-unskip]");
 			if (!el) return;
 			e.preventDefault();
+			if (el.dataset.skip) return this._skip(el.dataset.skip, true);
+			if (el.dataset.unskip) return this._skip(el.dataset.unskip, false);
 			if (el.dataset.pull !== undefined) return this._pull();
 			if (el.dataset.ask) return this.getOwnerComponent().getRootControl().getController().ask(el.dataset.ask);
 			this.go(el.dataset.go);
@@ -58,7 +67,8 @@ sap.ui.define(["quickdev/controller/BaseController", "quickdev/util/Areas", "qd/
 
 		_render(d) {
 			const p = d.project;
-			const areas = [this._design(d), this._testing(d), this._review(d), this._golive(d)];
+			const skipped = (this._skipped = p.skipSteps || []);
+			const areas = [this._design(d), this._review(d), this._testing(d), this._golive(d)];
 			const stage = this._stage(d);
 			const attention = this._attention(d);
 			return `<div class="qdDashBody">
@@ -77,7 +87,7 @@ sap.ui.define(["quickdev/controller/BaseController", "quickdev/util/Areas", "qd/
 					</div>
 				</div>
 				${this._codeBar(d)}
-				${this._stepper(stage)}
+				${this._stepper(stage, skipped)}
 				<div class="qdAreaGrid">${areas.join("")}</div>
 				<div class="qdDashLower">
 					<section class="qdPanel"><h2 class="qdPanelTitle">${Icons.html("alert")} ${esc(this.text("needsAttention"))}</h2>${
@@ -116,25 +126,42 @@ sap.ui.define(["quickdev/controller/BaseController", "quickdev/util/Areas", "qd/
 			}</div>`;
 		},
 
-		_stage(d) {
+		/** Which steps have their first thing (the same rules as stageOf in srv/lib/quickdev/summary.js). */
+		_done(d) {
 			const t = d.testing || {};
-			const tc = (t.cases && t.cases.total) || 0;
-			if (!d.design.files) return "files";
-			if (!d.design.tours && !d.design.recordings && !d.design.help) return "design";
-			if (!tc) return "testing";
-			if (!d.review.connection || !d.review.reviews) return "review";
-			if (!(d.golive.cutover.plans || []).length && !(d.golive.readiness && d.golive.readiness.total)) return "golive";
-			return "live";
+			return {
+				files: !!d.design.files,
+				design: !!(d.design.tours || d.design.recordings || d.design.help),
+				review: !!(d.review.connection && d.review.reviews),
+				testing: !!(t.cases && t.cases.total),
+				golive: !!(((d.golive.cutover && d.golive.cutover.plans) || []).length || (d.golive.readiness && d.golive.readiness.total))
+			};
 		},
 
-		_stepper(stage) {
-			const at = STAGES.indexOf(stage);
+		/** The first step that still needs its first thing and is not skipped for this project. */
+		_stage(d) {
+			const done = this._done(d);
+			const skipped = d.project.skipSteps || [];
+			return STAGES.slice(0, 5).find((s) => !done[s] && !skipped.includes(s)) || "live";
+		},
+
+		_stepper(stage, skipped) {
+			const done = this._done(this._data);
 			const steps = STAGES.slice(0, 5).map((s, i) => {
-				const state = i < at ? "done" : i === at ? "now" : "todo";
-				const area = s === "files" ? "files" : s;
-				return `<a class="qdStep qdStep-${state}" data-go="${esc(this._link(area))}" href="#/${esc(this._link(area))}"><span class="qdStepDot">${state === "done" ? Icons.html("accept") : i + 1}</span><span class="qdStepText">${esc(
-					this.text("stage_" + s)
-				)}</span></a>`;
+				const state = skipped.includes(s) ? "skipped" : done[s] ? "done" : s === stage ? "now" : "todo";
+				const name = this.text("stage_" + s);
+				const dot = state === "done" ? Icons.html("accept") : state === "skipped" ? Icons.html("media-forward") : i + 1;
+				const title = state === "skipped" ? ` title="${esc(this.text("stepSkippedTitle", [name]))}"` : "";
+				// every step but Files: a skipped step can be taken back in; the step the project is at can be skipped
+				const toggle =
+					s === "files" || state === "done"
+						? ""
+						: state === "skipped"
+							? `<button type="button" class="qdStepToggle" data-unskip="${s}" title="${esc(this.text("stepUnskipTitle", [name]))}" aria-label="${esc(this.text("stepUnskipTitle", [name]))}">${Icons.html("undo")}</button>`
+							: `<button type="button" class="qdStepToggle${state === "now" ? " qdStepToggleNow" : ""}" data-skip="${s}" title="${esc(this.text("stepSkipTitle", [name]))}" aria-label="${esc(this.text("stepSkipTitle", [name]))}">${state === "now" ? esc(this.text("stepSkip")) : Icons.html("media-forward")}</button>`;
+				return `<span class="qdStepWrap qdStepWrap-${state}"><a class="qdStep qdStep-${state}" data-go="${esc(this._link(s))}" href="#/${esc(this._link(s))}"${title}><span class="qdStepDot">${dot}</span><span class="qdStepText">${esc(
+					name
+				)}</span></a>${toggle}</span>`;
 			});
 			return `<div class="qdStepper"><span class="qdStepperLabel">${esc(this.text("whereAreWe"))}</span>${steps.join('<span class="qdStepLine"></span>')}${
 				stage === "live" ? `<span class="qdChip qdChip-pass qdChipDot">${esc(this.text("stage_live"))}</span>` : ""
@@ -144,14 +171,25 @@ sap.ui.define(["quickdev/controller/BaseController", "quickdev/util/Areas", "qd/
 		/** One area card: icon, title, the main number, a few facts, the next step and the section links. */
 		_card({ key, icon, value, unit, label, facts, next, sections, tone }) {
 			const a = Areas.byKey[key];
-			return `<section class="qdAreaCard qdArea-${key} ${tone ? "qdTone-" + tone : ""}">
+			// an area the project does without: still there and usable, but quiet, and no next step is pushed
+			const skipped = (this._skipped || []).includes(key);
+			if (skipped) {
+				tone = "";
+				next = null;
+			}
+			const nextHtml = skipped
+				? `<div class="qdNext qdNextSkipped">${Icons.html("media-forward")}<span>${esc(this.text("areaSkipped"))}</span><button type="button" class="qdLinkBtn" data-unskip="${key}">${esc(this.text("stepUnskip"))}</button></div>`
+				: next
+					? `<a class="qdNext" data-go="${esc(next.go)}" href="#/${esc(next.go)}">${Icons.html("arrow-right")}<span>${esc(next.text)}</span></a>`
+					: `<div class="qdNext qdNextDone">${Icons.html("accept")}<span>${esc(this.text("upToDate"))}</span></div>`;
+			return `<section class="qdAreaCard qdArea-${key} ${tone ? "qdTone-" + tone : ""}${skipped ? " qdAreaSkipped" : ""}">
 				<header class="qdAreaHead">
 					<a class="qdAreaTitle" data-go="${esc(this._link(key))}" href="#/${esc(this._link(key))}"><span class="qdAreaIcon">${Icons.html(icon)}</span><span>${esc(this.text(a.text))}</span></a>
-					<span class="qdAreaHint">${esc(this.text(a.hint))}</span>
+					<span class="qdAreaHint">${esc(this.text(skipped ? "areaSkippedHint" : a.hint))}</span>
 				</header>
 				<div class="qdAreaMain"><span class="qdAreaValue">${esc(String(value))}</span>${unit ? `<span class="qdAreaUnit">${esc(unit)}</span>` : ""}<span class="qdAreaLabel">${esc(label)}</span></div>
 				<ul class="qdFacts">${facts.map(([n, l, cls]) => `<li class="${cls || ""}"><b>${esc(String(n))}</b> ${esc(l)}</li>`).join("")}</ul>
-				${next ? `<a class="qdNext" data-go="${esc(next.go)}" href="#/${esc(next.go)}">${Icons.html("arrow-right")}<span>${esc(next.text)}</span></a>` : `<div class="qdNext qdNextDone">${Icons.html("accept")}<span>${esc(this.text("upToDate"))}</span></div>`}
+				${nextHtml}
 				<footer class="qdAreaLinks">${(a.sections || []).map((s) => this._a(this.text(s.text), s.link(this._pid), "qdSecLink")).join("")}</footer>
 			</section>`;
 		},

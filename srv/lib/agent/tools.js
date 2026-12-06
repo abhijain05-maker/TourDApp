@@ -115,11 +115,11 @@ export function createTools({ ask, providerId = 'rules', inTx = (fn) => fn(), pa
     {
       name: 'list_projects',
       kind: 'read',
-      description: 'All projects with their stage (files, design, testing, review, golive, live) and health.',
+      description: 'All projects with their stage (files, design, review, testing, golive, live; steps in skipSteps are left out for that project) and health.',
       params: {},
       run: async () => {
         const home = await askJson('QuickDevService', 'home', {})
-        return (home?.projects ?? []).map((p) => ({ ID: p.ID, name: p.name, appId: p.appId, stage: p.stage, health: p.health, design: p.design, testing: p.testing, review: p.review, golive: p.golive }))
+        return (home?.projects ?? []).map((p) => ({ ID: p.ID, name: p.name, appId: p.appId, stage: p.stage, skipSteps: p.skipSteps, health: p.health, design: p.design, testing: p.testing, review: p.review, golive: p.golive }))
       },
     },
     {

@@ -68,7 +68,7 @@ sap.ui.define(["quickdev/controller/BaseController", "qd/util/Format", "qd/util/
 						<div class="qdAskChips">${asks.map((a) => `<button type="button" class="qdAskChip" data-ask="${esc(a)}">${esc(a)}</button>`).join("")}</div>
 					</div>
 					<div class="qdHeroFlow">
-						${["design", "testing", "review", "golive"]
+						${["design", "review", "testing", "golive"]
 							.map(
 								(k, i) =>
 									`<div class="qdFlowStep qdFlow-${k}"><span class="qdFlowNo">${i + 1}</span>${Icons.html(

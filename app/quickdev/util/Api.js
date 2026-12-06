@@ -55,6 +55,7 @@ sap.ui.define([], function () {
 		copyRules: (projectID, fromProjectID) => ract("copyRules", { projectID, fromProjectID }),
 		home: () => fn("home"),
 		dashboard: (projectID) => fn("dashboard", { projectID }),
+		skipStep: (projectID, step, skip) => act("skipStep", { projectID, step, skip: !!skip }),
 		ai: () => fn("ai"),
 		agent: (input) => act("agent", { input: JSON.stringify(input) }),
 		agentConfirm: (input) => act("agentConfirm", { input: JSON.stringify(input) }),

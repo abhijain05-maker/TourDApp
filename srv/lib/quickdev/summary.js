@@ -28,17 +28,29 @@ export function nextPlanOf(plans) {
   return dated[0] ?? live[0] ?? null
 }
 
+/** The steps of a project's life in their order. Files cannot be skipped: every other step needs them. */
+export const STEPS = ['files', 'design', 'review', 'testing', 'golive']
+export const SKIPPABLE = STEPS.slice(1)
+
+/** Projects.skipSteps ("review,golive") -> ['review', 'golive'] (known steps only, in their order). */
+export function skippedOf(s) {
+  const set = new Set(String(s ?? '').split(',').map((x) => x.trim()))
+  return SKIPPABLE.filter((k) => set.has(k))
+}
+
 /**
- * The stage a project is in, from what exists: the first area that still needs its first step.
- * Returns one of: files | design | testing | review | golive | live
+ * The stage a project is in, from what exists: the first step that still needs its first thing and is not skipped
+ * for this project. Returns one of: files | design | review | testing | golive | live
  */
-export function stageOf(p) {
-  if (!p.design.files) return 'files'
-  if (!p.design.tours && !p.design.recordings && !p.design.help) return 'design'
-  if (!p.testing.cases) return 'testing'
-  if (!p.review.connected || !p.review.reviews) return 'review'
-  if (!p.golive.plans && p.golive.readiness.total === 0) return 'golive'
-  return 'live'
+export function stageOf(p, skipped = []) {
+  const done = {
+    files: !!p.design.files,
+    design: !!(p.design.tours || p.design.recordings || p.design.help),
+    review: !!(p.review.connected && p.review.reviews),
+    testing: !!p.testing.cases,
+    golive: !!(p.golive.plans || p.golive.readiness.total),
+  }
+  return STEPS.find((k) => !done[k] && !(SKIPPABLE.includes(k) && skipped.includes(k))) ?? 'live'
 }
 
 /** Health of a project for the home card: bad (something is failing or blocking), warn, good, new. */
@@ -86,7 +98,8 @@ export function homeProject(p, { design, testing, review, readiness, plans }) {
       next: next ? { ID: next.ID, name: next.name, status: next.status, plannedStart: next.plannedStart ?? null, type: next.type ?? '' } : null,
     },
   }
-  row.stage = stageOf(row)
+  row.skipSteps = skippedOf(p.skipSteps)
+  row.stage = stageOf(row, row.skipSteps)
   row.health = healthOf(row)
   return row
 }
