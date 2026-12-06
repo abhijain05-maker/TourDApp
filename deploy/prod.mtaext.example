@@ -13,3 +13,7 @@ modules:
       AICORE_RESOURCE_GROUP: default
       # source code goes to the model: comments and secret-looking values are removed first (1 = on)
       TOURD_REDACT: '1'
+      # REQUIRED: encrypts the Git tokens QuickReview stores. A long random value, made once with
+      #   node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+      # Keep it: if it changes, every stored Git token must be entered again. Never commit it.
+      REVIEW_SECRET_KEY: <paste the random value here>

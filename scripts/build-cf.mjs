@@ -33,6 +33,8 @@ for (const f of ['playwright.config.js', 'vitest.config.js', 'vitest.live.config
 
 const pkg = JSON.parse(readFileSync(at('gen/srv/package.json'), 'utf8'))
 pkg.scripts = { start: 'cds-serve' } // no local database deployment, no test runners
+// the buildpack takes the newest Node.js a range allows: keep it on the LTS lines (as approuter and gen/db do)
+pkg.engines = { node: '^22.12.0 || ^24.0.0' }
 delete pkg.devDependencies
 writeFileSync(at('gen/srv/package.json'), JSON.stringify(pkg, null, 2) + '\n')
 

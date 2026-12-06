@@ -226,14 +226,17 @@ cf target -o <org> -s <space>
 cp deploy/prod.mtaext.example deploy/prod.mtaext
 ```
 
-Edit `deploy/prod.mtaext`: `AICORE_MODEL` and `AICORE_RESOURCE_GROUP` (as in B.1). If you already have an AI Core instance in
+Edit `deploy/prod.mtaext`: `AICORE_MODEL` and `AICORE_RESOURCE_GROUP` (as in B.1), and **`REVIEW_SECRET_KEY`** (required:
+without it QuickReview cannot store Git tokens on BTP). Make it once with
+`node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` and keep it: a new value means every stored
+Git token must be entered again. `deploy/prod.mtaext` is git-ignored; never commit it. If you already have an AI Core instance in
 this space, change the resource `quickdev-aicore` in `mta.yaml` to `type: org.cloudfoundry.existing-service` with
 `parameters: { service-name: <your instance> }` (a comment in the file shows it). If the AI Core instance is in **another**
 subaccount, use a user-provided service holding its service key instead and name it `quickdev-aicore`.
 
 Host names are `<org>-<space>-quickdev` and `<org>-<space>-quickdev-srv`. If your org or space name contains spaces or
-capital letters, or the name is too long, change the two `host:` lines and the two names in `TOURD_ALLOWED_HOSTS` in `mta.yaml`
-to something valid.
+capital letters, or the name is too long, change the two `host:` lines and the router name (the second entry) in `TOURD_ALLOWED_HOSTS` in
+`mta.yaml` to something valid (the server's own name there follows its `host:` by itself).
 
 ### C.6 Build
 
@@ -290,6 +293,8 @@ Generative AI Hub** (the binding is used automatically; `TOURD_LLM_PROVIDER` is 
 | uploading or saving gives 403 "only accepted from the designer itself" | the page's host is not in `TOURD_ALLOWED_HOSTS` |
 | 401 / 403 after login | no role collection assigned (C.8), or log in again |
 | the extension says "not paired" | the token was made on another URL or revoked; create a new one and use the **server** URL |
+| QuickReview: "REVIEW_SECRET_KEY is not set" | add `REVIEW_SECRET_KEY` to `deploy/prod.mtaext` (C.5) and deploy again |
+| AI action ends after 30 seconds with a gateway error | the router destination needs `timeout: 600000` (set in `mta.yaml`, module `quickdev`) |
 | generation: "no deployment" / "credentials" | see B.4; on BTP check `cf env quickdev-srv` shows an `aicore` binding and that `AICORE_MODEL` / `AICORE_RESOURCE_GROUP` are set |
 | the SAPUI5 designer is blank | the browser cannot reach `ui5.sap.com` (company network) |
 

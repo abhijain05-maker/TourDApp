@@ -33,18 +33,18 @@ modules:
     provides:
       - name: srv-api
         properties:
-          srv-url: https://${org}-${space}-quickdev-srv.${default-domain}
+          srv-url: ${default-url}
     requires:
       - name: quickdev-db
       - name: quickdev-auth
       - name: quickdev-aicore
     properties:
       # the server only answers for its own host names: its own route (browser extension) and the router's (people)
-      TOURD_ALLOWED_HOSTS: ${org}-${space}-quickdev-srv.${default-domain},${org}-${space}-quickdev.${default-domain}
+      TOURD_ALLOWED_HOSTS: ${default-uri},${org}-${space}-quickdev.${default-domain}
       TOURD_LLM_PROVIDER: sap-ai-core
-      # a model deployed in your AI Core / Generative AI Hub and its resource group: set them in the extension
-      # descriptor (deploy/prod.mtaext.example), not here
-      # AICORE_MODEL / AICORE_RESOURCE_GROUP
+      # set in the extension descriptor (deploy/prod.mtaext.example), not here:
+      #   AICORE_MODEL / AICORE_RESOURCE_GROUP   a model deployed in your AI Core / Generative AI Hub and its resource group
+      #   REVIEW_SECRET_KEY                      required: encrypts the Git tokens QuickReview stores (a secret)
 
   # ---- the login: application router (XSUAA) in front of the server ----
   - name: quickdev
@@ -62,6 +62,8 @@ modules:
           name: srv-api
           url: ~{srv-url}
           forwardAuthToken: true
+          # AI actions answer within the request and can take minutes; the router's default is 30 seconds
+          timeout: 600000
 
   # ---- the database: deploys the tables into the HDI container ----
   - name: quickdev-db-deployer
