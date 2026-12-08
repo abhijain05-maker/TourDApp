@@ -11,15 +11,22 @@ sap.ui.define(
 		"sap/m/MenuItem",
 		"sap/m/MessageBox",
 		"sap/m/MessageToast",
-		"sap/ui/model/json/JSONModel"
+		"sap/ui/model/json/JSONModel",
+		"sap/ui/core/CustomData"
 	],
-	function (BaseController, Areas, AskAi, PageReader, Theme, NavigationListItem, NavigationListGroup, Menu, MenuItem, MessageBox, MessageToast, JSONModel) {
+	function (BaseController, Areas, AskAi, PageReader, Theme, NavigationListItem, NavigationListGroup, Menu, MenuItem, MessageBox, MessageToast, JSONModel, CustomData) {
 		"use strict";
 
 		return BaseController.extend("quickdev.controller.App", {
 			onInit() {
 				this.getView().addStyleClass(this.shell().getContentDensityClass());
 				this._buildNav();
+				if (this.shell().only) {
+					const name = "QuickDev " + this.text(Areas.byKey[this.shell().only].text);
+					const brand = this.byId("brand");
+					brand.setContent(brand.getContent().replace(/(qdBrandName">)[^<]*/, "$1" + name));
+					document.title = name;
+				}
 				const m = this.appModel();
 				// the project part of the menu follows the open project; the open area unfolds
 				m.bindProperty("/project").attachChange(() => this._buildNav());
@@ -71,8 +78,14 @@ sap.ui.define(
 				list.addItem(new NavigationListItem({ key: "home", text: this.text("navHome"), icon: "sap-icon://home" }));
 				if (!project) return;
 				const group = new NavigationListGroup({ text: project.name, expanded: true });
-				for (const a of Areas.AREAS) {
+				for (const a of this.shell().areas()) {
 					const item = new NavigationListItem({ key: a.key, text: this.text(a.text), icon: a.icon, expanded: false });
+					// a step this project does without stays usable, but quiet
+					if ((project.skipSteps || []).includes(a.key)) {
+						// an item of the list is no control: it takes no style class, but it writes its custom data
+						item.addCustomData(new CustomData({ key: "qd-skipped", value: "true", writeToDom: true }));
+						item.setTooltip(this.text("stepSkippedTitle", [this.text(a.text)]));
+					}
 					for (const s of a.sections || []) item.addItem(new NavigationListItem({ key: `${a.key}.${s.key}`, text: this.text(s.text) }));
 					group.addItem(item);
 				}
@@ -150,8 +163,44 @@ sap.ui.define(
 				menu.openBy(e.getSource());
 			},
 
+			/** Every area as an app of its own, in a new tab and with the same project; from a separate app also the whole QuickDev. */
+			onApps(e) {
+				const project = this.appModel().getProperty("/project");
+				const at = (area) => (project ? "#/" + (area ? Areas.link(project.ID, area) : "p/" + project.ID) : "");
+				const open = (url) => () => window.open(sap.ui.require.toUrl("quickdev/" + url), "_blank", "noopener");
+				const items = [new MenuItem({ text: this.text("areaSpec") + " (TechGen)", icon: Areas.byKey.spec.icon, press: open("../techgen/index.html") })];
+				for (const key of Object.keys(Areas.APPS))
+					if (key !== this.shell().only) items.push(new MenuItem({ text: this.text(Areas.byKey[key].text), icon: Areas.byKey[key].icon, press: open("index.html?app=" + key + at(key)) }));
+				if (this.shell().only) items.unshift(new MenuItem({ text: this.text("appsAll"), icon: "sap-icon://home", press: open("index.html" + at()) }));
+				const menu = new Menu({ title: this.text("apps"), items });
+				this.getView().addDependent(menu);
+				menu.attachClosed(() => setTimeout(() => menu.destroy(), 0));
+				menu.openBy(e.getSource());
+			},
+
 			onTheme() {
 				Theme.set(Theme.isDark() ? "light" : "dark");
+			},
+
+			/**
+			 * Reads the open page again from the server. Every page with data has refreshPage(); it resolves with "unsaved" when it
+			 * holds changes that are not saved (they stay, nothing is read), and with false when it showed an error of its own.
+			 */
+			async onRefresh() {
+				const m = this.appModel();
+				if (m.getProperty("/refreshing")) return;
+				m.setProperty("/refreshing", true);
+				try {
+					const page = this.shell().openController();
+					const [home, done] = await Promise.all([this.shell().refresh(), page && page.refreshPage ? page.refreshPage() : true]);
+					if (!home) MessageToast.show(this.text("refreshFailed"));
+					else if (done === "unsaved") MessageToast.show(this.text("refreshUnsaved"), { duration: 5000 });
+					else if (done !== false) MessageToast.show(this.text("refreshed"));
+				} catch (e) {
+					this.fail(e);
+				} finally {
+					m.setProperty("/refreshing", false);
+				}
 			},
 
 			/** Help and the recorder belong to the area that is open (each area component may offer them). */
@@ -250,7 +299,7 @@ sap.ui.define(
 					{ group: this.text("palActions"), title: this.text("themeTooltip"), icon: "sap-icon://dark-mode", run: () => this.onTheme() }
 				];
 				if (project)
-					for (const a of Areas.AREAS) {
+					for (const a of this.shell().areas()) {
 						list.push({ group: project.name, title: this.text(a.text), icon: a.icon, run: go(Areas.link(project.ID, a.key)) });
 						for (const s of a.sections || []) list.push({ group: project.name, title: `${this.text(a.text)} › ${this.text(s.text)}`, icon: s.icon || a.icon, run: go(s.link(project.ID)) });
 					}

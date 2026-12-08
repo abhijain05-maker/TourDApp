@@ -111,6 +111,17 @@ sap.ui.define(
 				this.cutover.refreshOverview();
 			},
 
+			autoRefresh: true,
+
+			/** The Refresh button of QuickDev: the numbers and the open tab. Files that are being edited keep their changes. */
+			async refreshPage() {
+				await this._reloadProject();
+				const tab = this.viewModel().getProperty("/tab");
+				if (FEATURES.readiness.tabs.includes(tab)) await this.store.refresh();
+				else if (FEATURES.cutover.tabs.includes(tab)) await this.cutover.refreshOverview().then(() => this.cutover.loadPlan());
+				else this.getBus().publish("tourd", "tabShown", { key: tab });
+			},
+
 			async _loadCounts() {
 				const id = this._id;
 				const api = this.getApi();

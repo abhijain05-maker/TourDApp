@@ -17,6 +17,7 @@ sap.ui.define(
 			onInit() {
 				this.initViewModel({ plans: [], recordings: [], loading: false, noRecording: false, error: "" });
 				this._load();
+				this.loadWhenShown("tests");
 			},
 
 			_project() {

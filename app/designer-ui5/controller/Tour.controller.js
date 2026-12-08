@@ -97,7 +97,23 @@ sap.ui.define(
 
 			async _onMatched(e) {
 				const id = e.getParameter("arguments").id;
+				this._id = id;
 				if (this._tour && this._tour.ID === id && this.viewModel().getProperty("/ready")) return;
+				await this._open(id);
+			},
+
+			/** The Refresh button of QuickDev. A tour with changes that are not saved stays as it is. */
+			async refreshPage() {
+				if (this._tour && this._stateName !== "saved") return "unsaved";
+				const step = this._selectedId;
+				await this._open(this._id);
+				if (this.viewModel().getProperty("/ready") && this._doc().steps.some((s) => s.id === step)) {
+					this._selectedId = step;
+					this._recompute();
+				}
+			},
+
+			async _open(id) {
 				this._reset();
 				const model = this.viewModel();
 				model.setProperty("/loading", true);
@@ -111,7 +127,7 @@ sap.ui.define(
 					} catch (err) {
 						inventory = undefined;
 					}
-					if (id !== e.getParameter("arguments").id) return;
+					if (id !== this._id) return;
 					this._tour = tour;
 					this._inventory = inventory;
 					const doc = JSON.parse(tour.definition);

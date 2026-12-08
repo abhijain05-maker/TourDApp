@@ -123,3 +123,13 @@ requests → asks which → starts the review after a confirm → opens it.
   open page (`PageReader.js`, can be switched off), tools for Git, cutover tasks and readiness items (`work-tools.js`).
   Verified: unit tests with a GitHub in memory (`test/fixtures/fake-github.js`), all dialogs in a browser (desktop + phone),
   the 37 UI5 e2e tests, Gemini answers on a cutover task and a page question. Open: no push to a real GitHub / Azure DevOps yet.
+- 2026-12-08 Specification is the first step and area: TechGen (`app/techgen`) runs inside the shell too (`view/Suite`, `view/Specs`),
+  the separate app stays, same data. `STEPS` starts with `spec` (skippable; passed when the project has a document or files).
+  Dashboard bar, Home tile and pill, dimmed menu item for skipped areas, agent pages, own help. Verified: 1099 unit tests, a
+  browser run with Gemini (new project, skip, use again, generate, regenerate), dark and phone. Open: SAP AI Core, BTP.
+- 2026-12-08 Refresh: one button in the header of QuickDev (`App.onRefresh` calls `refreshPage()` of the open page's controller; every
+  new page needs one, "unsaved" = it keeps its changes) and one in the separate TechGen app. TechGen pages also follow changes
+  of other tabs and users by themselves (`techgen/Component._keepFresh`). "Add existing" is always visible.
+- 2026-12-08 Separate apps: `quickdev/index.html?app=design|review|testing|golive` (`Areas.APPS`; addresses /design/, /quickreview/,
+  /quicktest/, /golive/; menu Apps in the header). Same shell, pages and data. Pages with `autoRefresh` read again after a change in
+  another tab. TechGen (separate) has a project choice. Long specifications: `srv/lib/techgen/long.js`, same for both AI providers.

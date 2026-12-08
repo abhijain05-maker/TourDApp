@@ -26,6 +26,8 @@ sap.ui.define([
                 guidelines: [],
                 wordTemplates: [],
                 ais: [],
+                projects: [],
+                selectedProject: "",
                 loaded: false,
                 selectedGuidelineKeys: [],
                 selectedWordTemplateKey: "",
@@ -38,16 +40,51 @@ sap.ui.define([
                 applicationType: "",
                 specialInstructions: ""
             }), "view");
-            this.getRouter().getRoute("main").attachPatternMatched(this._load, this);
+            this.matched("main", function () {
+                this._newProject();
+                this._load();
+            });
         },
 
-        _load: function () {
+        /** Inside QuickDev: another project starts with an empty wizard and its own name. */
+        _newProject: function () {
+            const oComponent = this.getOwnerComponent();
+            if (!oComponent.shell || this._sPid === oComponent.pid) {
+                return;
+            }
+            const bFirst = !this._sPid;
+            const oProject = oComponent.shell.getModel("app").getProperty("/project") || {};
+            const oModel = this.getView().getModel("view");
+            this._sPid = oComponent.pid;
+            this._aFiles = [];
+            ["title", "projectName", "moduleName", "applicationType", "specialInstructions"].forEach(function (sField) {
+                oModel.setProperty("/" + sField, "");
+            });
+            if (oProject.ID === this._sPid && oProject.name !== "…") {
+                oModel.setProperty("/projectName", oProject.name);
+            }
+            this._showFiles();
+            if (!bFirst) {
+                this.byId("mainWizard").discardProgress(this.byId("stepGuidelines"));
+            }
+        },
+
+        refreshPage: function (bQuiet) {
+            // a generation is running: it uses what was chosen
+            return this._oDialog && this._oDialog.isOpen() ? undefined : this._load(bQuiet);
+        },
+
+        _load: function (bQuiet) {
             const oModel = this.getView().getModel("view");
             return this.busy("The guidelines and templates could not be loaded.", async () => {
-                const [oGuidelines, oTemplates, aAis] = await Promise.all([
+                const [oGuidelines, oTemplates, aAis, oProjects] = await Promise.all([
                     this.get(this.SPEC, "Guidelines?$filter=isActive eq true&$orderby=name"),
                     this.get(this.SPEC, "WordTemplates?$filter=isActive eq true&$orderby=name"),
-                    this.loadAis()
+                    this.loadAis(),
+                    // the separate app offers the projects of QuickDev; it works without them
+                    this.getOwnerComponent().shell ? { value: [] } : this.get("/odata/v4/tour", "Projects?$select=ID,name&$orderby=name").catch(function () {
+                        return { value: [] };
+                    })
                 ]);
                 const has = function (aRows, sId) {
                     return aRows.some(function (o) {
@@ -57,6 +94,10 @@ sap.ui.define([
                 oModel.setProperty("/guidelines", oGuidelines.value);
                 oModel.setProperty("/wordTemplates", oTemplates.value);
                 oModel.setProperty("/ais", aAis);
+                oModel.setProperty("/projects", [{ ID: "", name: "No project" }].concat(oProjects.value));
+                if (!has(oProjects.value, oModel.getProperty("/selectedProject"))) {
+                    oModel.setProperty("/selectedProject", "");
+                }
                 oModel.setProperty("/loaded", true);
 
                 // what was chosen before stays, unless it is gone
@@ -72,11 +113,23 @@ sap.ui.define([
                     }) || {}).id || "");
                 }
                 this.validate();
+            }, bQuiet);
+        },
+
+        /** The project name follows the chosen project, unless the user typed another one. */
+        onProjectChange: function () {
+            const oModel = this.getView().getModel("view");
+            const oProject = oModel.getProperty("/projects").find(function (o) {
+                return o.ID && o.ID === oModel.getProperty("/selectedProject");
             });
+            if (!oModel.getProperty("/projectName") || oModel.getProperty("/projectName") === this._sFilledName) {
+                this._sFilledName = oProject ? oProject.name.slice(0, 150) : "";
+                oModel.setProperty("/projectName", this._sFilledName);
+            }
         },
 
         onGoToSettings: function () {
-            this.getRouter().navTo("settings");
+            this.nav("settings");
         },
 
         validate: function () {
@@ -145,6 +198,8 @@ sap.ui.define([
 
             let sRequestId = "";
             let bStarted = false;
+            // the project of this run, also when the user moves on meanwhile
+            const sPid = this.getOwnerComponent().pid;
             const oAi = oData.ais.find(function (o) {
                 return o.id === oData.selectedAi;
             });
@@ -157,6 +212,7 @@ sap.ui.define([
                     moduleName: oData.moduleName,
                     applicationType: oData.applicationType,
                     specialInstructions: oData.specialInstructions,
+                    project_ID: sPid || oData.selectedProject || null,
                     wordTemplate_ID: oData.selectedWordTemplateKey,
                     aiProvider: oData.selectedAi
                 })).ID;
@@ -186,7 +242,7 @@ sap.ui.define([
                 const sSpecId = await this.waitForSpec(sRequestId);
                 await this.closeProgress(true);
                 this.showToast("The technical specification is ready.");
-                this.getRouter().navTo("result", { generatedSpecId: sSpecId });
+                this.nav("result", { pid: sPid, generatedSpecId: sSpecId });
             } catch (oError) {
                 this.closeProgress();
                 // nothing came out of it: no empty entry in the history

@@ -1,6 +1,7 @@
 sap.ui.define([
-    "sap/ui/core/mvc/Controller"
-], function (Controller) {
+    "sap/ui/core/mvc/Controller",
+    "sap/m/MessageToast"
+], function (Controller, MessageToast) {
     "use strict";
 
     return Controller.extend("techgen.controller.App", {
@@ -17,6 +18,12 @@ sap.ui.define([
         onItemSelect: function (oEvent) {
             var sKey = oEvent.getParameter("item").getKey();
             this._navByKey(sKey);
+        },
+
+        onRefresh: async function () {
+            if ((await this.byId("app").getCurrentPage().getController().refreshPage()) !== false) {
+                MessageToast.show("Refreshed.");
+            }
         },
 
         onGoHome: function () {

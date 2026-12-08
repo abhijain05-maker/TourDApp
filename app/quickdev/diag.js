@@ -62,6 +62,8 @@
 			var method = (init && init.method) || (input && input.method) || "GET";
 			return origFetch.apply(this, arguments).then(
 				function (res) {
+					// something was changed: other tabs read again (Component._keepFresh)
+					if (res.ok && !/^(GET|HEAD)$/i.test(method) && String(url).indexOf("/odata/") >= 0) window.dispatchEvent(new Event("qd:changed"));
 					if (res.status >= 400 && !quiet.test(url)) {
 						res.clone()
 							.text()

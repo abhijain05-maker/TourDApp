@@ -37,6 +37,17 @@ sap.ui.define(["quickreview/controller/BaseController", "quickreview/util/Format
 			this._poll = null;
 		},
 
+		/** The Refresh button of QuickDev. Changes that are not saved stay. */
+		async refreshPage() {
+			const { edit, project, connection: c, form, editing, s, skipText } = this.viewModel().getData();
+			const typed =
+				editing ||
+				(project && (edit.name.trim() !== project.name || edit.description.trim() !== (project.description || ""))) ||
+				(c ? JSON.stringify(s) !== JSON.stringify(c.settings) || skipText !== (c.settings.skip || []).join("\n") : !!(form.url || form.token));
+			if (typed) return "unsaved";
+			await this._load();
+		},
+
 		async _load() {
 			const vm = this.viewModel();
 			await this.attempt(async () => {

@@ -3,7 +3,7 @@ sap.ui.define(["quickdev/controller/BaseController", "quickdev/util/Areas", "qd/
 
 	const esc = Format.escape;
 	// the steps of a project's life (srv/lib/quickdev/summary.js STEPS); every step but Files can be skipped
-	const STAGES = ["files", "design", "review", "testing", "golive", "live"];
+	const STAGES = ["spec", "files", "design", "review", "testing", "golive", "live"];
 
 	// The project dashboard: "where are we". One card per area with its numbers and the next step, then what needs
 	// attention across the areas, and what happened lately. Everything links into the areas.
@@ -33,6 +33,12 @@ sap.ui.define(["quickdev/controller/BaseController", "quickdev/util/Areas", "qd/
 				}, 2000);
 		},
 
+		autoRefresh: true,
+
+		refreshPage() {
+			return this.show({ pid: this._pid });
+		},
+
 		async _pull() {
 			const r = await this.attempt(() => this.shell().api.syncFiles(this._pid));
 			if (r) this.show({ pid: this._pid });
@@ -41,7 +47,10 @@ sap.ui.define(["quickdev/controller/BaseController", "quickdev/util/Areas", "qd/
 		/** Leaves a step out for this project, or takes it back in; the dashboard then moves past it. */
 		async _skip(step, skip) {
 			const r = await this.attempt(() => this.shell().api.skipStep(this._pid, step, skip));
-			if (r) this.show({ pid: this._pid });
+			if (!r) return;
+			this.show({ pid: this._pid });
+			// the menu shows skipped steps quieter
+			this.shell().refresh();
 		},
 
 		_click(e) {
@@ -88,6 +97,7 @@ sap.ui.define(["quickdev/controller/BaseController", "quickdev/util/Areas", "qd/
 				</div>
 				${this._codeBar(d)}
 				${this._stepper(stage, skipped)}
+				${this._spec(d, stage)}
 				<div class="qdAreaGrid">${areas.join("")}</div>
 				<div class="qdDashLower">
 					<section class="qdPanel"><h2 class="qdPanelTitle">${Icons.html("alert")} ${esc(this.text("needsAttention"))}</h2>${
@@ -130,6 +140,7 @@ sap.ui.define(["quickdev/controller/BaseController", "quickdev/util/Areas", "qd/
 		_done(d) {
 			const t = d.testing || {};
 			return {
+				spec: !!(d.spec && d.spec.documents),
 				files: !!d.design.files,
 				design: !!(d.design.tours || d.design.recordings || d.design.help),
 				review: !!(d.review.connection && d.review.reviews),
@@ -142,23 +153,27 @@ sap.ui.define(["quickdev/controller/BaseController", "quickdev/util/Areas", "qd/
 		_stage(d) {
 			const done = this._done(d);
 			const skipped = d.project.skipSteps || [];
-			return STAGES.slice(0, 5).find((s) => !done[s] && !skipped.includes(s)) || "live";
+			// a project that has code already is past the specification
+			done.spec = done.spec || done.files;
+			return STAGES.slice(0, -1).find((s) => !done[s] && !skipped.includes(s)) || "live";
 		},
 
 		_stepper(stage, skipped) {
 			const done = this._done(this._data);
-			const steps = STAGES.slice(0, 5).map((s, i) => {
+			const steps = STAGES.slice(0, -1).map((s, i) => {
 				const state = skipped.includes(s) ? "skipped" : done[s] ? "done" : s === stage ? "now" : "todo";
 				const name = this.text("stage_" + s);
 				const dot = state === "done" ? Icons.html("accept") : state === "skipped" ? Icons.html("media-forward") : i + 1;
 				const title = state === "skipped" ? ` title="${esc(this.text("stepSkippedTitle", [name]))}"` : "";
 				// every step but Files: a skipped step can be taken back in; the step the project is at can be skipped
+				// (the specification always says "Skip": many projects start without one)
+				const words = state === "now" || s === "spec";
 				const toggle =
 					s === "files" || state === "done"
 						? ""
 						: state === "skipped"
 							? `<button type="button" class="qdStepToggle" data-unskip="${s}" title="${esc(this.text("stepUnskipTitle", [name]))}" aria-label="${esc(this.text("stepUnskipTitle", [name]))}">${Icons.html("undo")}</button>`
-							: `<button type="button" class="qdStepToggle${state === "now" ? " qdStepToggleNow" : ""}" data-skip="${s}" title="${esc(this.text("stepSkipTitle", [name]))}" aria-label="${esc(this.text("stepSkipTitle", [name]))}">${state === "now" ? esc(this.text("stepSkip")) : Icons.html("media-forward")}</button>`;
+							: `<button type="button" class="qdStepToggle${words ? " qdStepToggleNow" : ""}" data-skip="${s}" title="${esc(this.text("stepSkipTitle", [name]))}" aria-label="${esc(this.text("stepSkipTitle", [name]))}">${words ? esc(this.text("stepSkip")) : Icons.html("media-forward")}</button>`;
 				return `<span class="qdStepWrap qdStepWrap-${state}"><a class="qdStep qdStep-${state}" data-go="${esc(this._link(s))}" href="#/${esc(this._link(s))}"${title}><span class="qdStepDot">${dot}</span><span class="qdStepText">${esc(
 					name
 				)}</span></a>${toggle}</span>`;
@@ -192,6 +207,28 @@ sap.ui.define(["quickdev/controller/BaseController", "quickdev/util/Areas", "qd/
 				${nextHtml}
 				<footer class="qdAreaLinks">${(a.sections || []).map((s) => this._a(this.text(s.text), s.link(this._pid), "qdSecLink")).join("")}</footer>
 			</section>`;
+		},
+
+		/** The first step, above the area cards: the latest technical specification, or the way to write one. */
+		_spec(d, stage) {
+			const x = d.spec || { documents: 0 };
+			const go = this._link("spec");
+			const skipped = (this._skipped || []).includes("spec");
+			const last = x.last;
+			const btn = (text, icon, link, cls) => `<a class="${cls}" data-go="${esc(link)}" href="#/${esc(link)}">${Icons.html(icon)} ${esc(text)}</a>`;
+			const state = last ? "has" : skipped ? "skipped" : stage === "spec" ? "now" : "open";
+			const title = last ? last.title : this.text(skipped ? "areaSpec" : stage === "spec" ? "specStart" : "specNone");
+			const text = last
+				? [this.text("specVersion", [last.version]), x.documents > 1 ? this.text("specMore", [x.documents]) : "", Format.ago(last.at)].filter(Boolean).join(" · ")
+				: this.text(skipped ? "areaSkipped" : "specStartText");
+			const actions = last
+				? btn(this.text("secSpecs"), "list", go, "qdBtnGhost") + btn(this.text("open"), "arrow-right", `p/${this._pid}/spec/doc/${last.ID}`, "qdBtnAsk")
+				: skipped
+					? `<button type="button" class="qdLinkBtn" data-unskip="spec">${esc(this.text("stepUnskip"))}</button>`
+					: `<button type="button" class="qdBtnGhost" data-skip="spec">${Icons.html("media-forward")} ${esc(this.text("stepSkip"))}</button>` + btn(this.text("specWrite"), "ai", go, "qdBtnAsk");
+			return `<section class="qdSpecBar qdSpecBar-${state} qdArea-spec"><span class="qdAreaIcon">${Icons.html("document-text")}</span><div class="qdSpecMain"><span class="qdSpecEyebrow">${esc(
+				this.text("areaSpec")
+			)}${last ? ` <span class="qdChip ${last.status === "Final" ? "qdChip-pass" : "qdChip-info"} qdChipDot">${esc(this.text(last.status === "Final" ? "state_final" : "state_draft"))}</span>` : ""}</span>${skipped && !last ? "" : `<b>${esc(title)}</b>`}<span>${esc(text)}</span></div><div class="qdSpecActions">${actions}</div></section>`;
 		},
 
 		_design(d) {
@@ -320,9 +357,11 @@ sap.ui.define(["quickdev/controller/BaseController", "quickdev/util/Areas", "qd/
 
 		_activity(items) {
 			if (!items.length) return `<div class="qdEmptyLine">${esc(this.text("noActivity"))}</div>`;
-			const ICON = { recording: "record", tour: "journey-arrive", help: "sys-help", script: "syntax", review: "inspection", run: "play", cutover: "calendar", scan: "search" };
+			const ICON = { spec: "document-text", recording: "record", tour: "journey-arrive", help: "sys-help", script: "syntax", review: "inspection", run: "play", cutover: "calendar", scan: "search" };
 			const linkOf = (e) => {
 				switch (e.type) {
+					case "spec":
+						return `p/${this._pid}/spec/doc/${e.ref}`;
 					case "recording":
 						return this._link("design", "recordings");
 					case "tour":

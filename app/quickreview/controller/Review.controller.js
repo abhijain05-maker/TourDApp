@@ -76,6 +76,15 @@ sap.ui.define(["quickreview/controller/BaseController", "quickreview/util/Format
 			this._leave();
 		},
 
+		/** The Refresh button of QuickDev: decisions of others. The open finding stays open; a note that is not saved stays. */
+		async refreshPage() {
+			const vm = this.viewModel();
+			const cur = vm.getProperty("/current");
+			if (cur && (vm.getProperty("/note") || "") !== (cur.note || "")) return "unsaved";
+			await this._load();
+			if (cur) this._select(cur.ID, { scroll: true });
+		},
+
 		async _load() {
 			const vm = this.viewModel();
 			const r = await this.attempt(() => this.getApi().review(this._rid));

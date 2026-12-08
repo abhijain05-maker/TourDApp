@@ -80,7 +80,18 @@ sap.ui.define(
 
 			async _onMatched(e) {
 				const id = e.getParameter("arguments").id;
+				this._id = id;
 				if (this._row && this._row.ID === id) return;
+				await this._open(id);
+			},
+
+			/** The Refresh button of QuickDev. A test with changes that are not saved stays as it is. */
+			async refreshPage() {
+				if (this._row && this.viewModel().getProperty("/dirty")) return "unsaved";
+				await this._open(this._id);
+			},
+
+			async _open(id) {
 				const model = this.viewModel();
 				model.setProperty("/ready", false);
 				model.setProperty("/loading", true);

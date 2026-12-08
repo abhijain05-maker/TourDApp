@@ -12,7 +12,7 @@
       "id": "app-navtoggle",
       "title": "Menu",
       "summary": "Show or hide the side menu.",
-      "text": "The menu shows **Home** and the areas of the open project: Design, Review, Testing, Go-live, Files and Settings. The area that is open unfolds its sections. QuickDev remembers whether you keep it open.",
+      "text": "The menu shows **Home** and the areas of the open project: Specification, Design, Review, Testing, Go-live, Files and Settings. The area that is open unfolds its sections. QuickDev remembers whether you keep it open.",
       "note": "",
       "links": [],
       "target": {
@@ -105,6 +105,22 @@
       }
     },
     {
+      "id": "app-refreshbutton",
+      "title": "Refresh",
+      "summary": "Read this page again.",
+      "text": "Shows what changed on the server since you opened the page, for example by a colleague, the recorder or another tab. Works on every page. A page with changes that are not saved keeps them and tells you.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickdev.view.App",
+        "controlId": "refreshButton",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
       "id": "app-aibutton",
       "title": "The AI in use",
       "summary": "Which AI provider is on.",
@@ -114,6 +130,22 @@
       "target": {
         "viewName": "quickdev.view.App",
         "controlId": "aiButton",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "app-appsbutton",
+      "title": "Apps",
+      "summary": "Open one area as an app of its own.",
+      "text": "Specification (TechGen), Design, Review, Testing and Go-live also work as separate apps, for people who need only one of them. They open in a new tab with the same project and the same data. The address can be kept as a bookmark.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "quickdev.view.App",
+        "controlId": "appsButton",
         "fallbacks": []
       },
       "meta": {
@@ -172,7 +204,7 @@
       "id": "app-sidenav",
       "title": "Areas of the project",
       "summary": "In the order of the project's life.",
-      "text": "**Design** (recordings, tours, help), **Review** (code reviews), **Testing** (requirements, test cases, runs, automation), **Go-live** (readiness, cutover), **Files** and **Settings** (repository, guidelines, review settings).",
+      "text": "**Specification** (the technical specification, written from the functional one), **Design** (recordings, tours, help), **Review** (code reviews), **Testing** (requirements, test cases, runs, automation), **Go-live** (readiness, cutover), **Files** and **Settings** (repository, guidelines, review settings). An area whose step the project skips is greyed out and still works.",
       "note": "",
       "links": [],
       "target": {
@@ -187,8 +219,8 @@
     {
       "id": "home-hero",
       "title": "Start here",
-      "summary": "Ask the agent, and the four steps of a project.",
-      "text": "Type a question in the box (or press a suggestion) and the QuickDev Agent answers. The four steps show the order of a project's life: Design, Review, Testing, Go-live. The numbers count your projects, failing tests, reviews, blocked projects and coming go-lives.",
+      "summary": "Ask the agent, and the five steps of a project.",
+      "text": "Type a question in the box (or press a suggestion) and the QuickDev Agent answers. The five steps show the order of a project's life: Specification, Design, Review, Testing, Go-live. The numbers count your projects, failing tests, reviews, blocked projects and coming go-lives.",
       "note": "",
       "links": [],
       "target": {
@@ -252,7 +284,7 @@
       "id": "home-grid",
       "title": "Your projects",
       "summary": "One card per project.",
-      "text": "Each card shows the state of every area: design, the pass rate of the tests, the reviews and the readiness, with what needs attention. Press a card to open the project's dashboard.",
+      "text": "Each card shows the state of every area: specifications, design, the pass rate of the tests, the reviews and the readiness, with what needs attention. Press a card to open the project's dashboard.",
       "note": "",
       "links": [],
       "target": {
@@ -268,7 +300,7 @@
       "id": "dashboard-dashhtml",
       "title": "Where the project is",
       "summary": "One card per area, and the next step.",
-      "text": "The steps at the top (Files, Design, Review, Testing, Go-live) show where the project is. A project that does without a step skips it: **Skip** next to the current step, or the skip button that shows when you point at a later step; **Use again** takes it back in. Each card shows the numbers of an area and opens it; a skipped area stays usable but is greyed out. Below are what needs attention (failing tests, blocking findings, broken readiness checks), the next useful step and the recent activity.",
+      "text": "The steps at the top (Specification, Files, Design, Review, Testing, Go-live) show where the project is. A project that does without a step skips it: **Skip** next to the specification and the current step, or the skip button that shows when you point at a later step; **Use again** takes it back in. The bar below the steps starts the technical specification, or opens the latest one. Each card shows the numbers of an area and opens it; a skipped area stays usable but is greyed out. Below are what needs attention (failing tests, blocking findings, broken readiness checks), the next useful step and the recent activity.",
       "note": "",
       "links": [],
       "target": {

@@ -32,12 +32,19 @@
 					<layoutData><OverflowToolbarLayoutData priority="NeverOverflow" /></layoutData>
 				</Button>
 				<ToolbarSpacer />
+				<!-- on a phone it is in the overflow menu, with its text -->
+				<OverflowToolbarButton id="refreshButton" icon="sap-icon://refresh" text="{i18n>refresh}" type="Transparent" tooltip="{i18n>refreshTooltip}" enabled="{= !${app>/refreshing} }" press=".onRefresh">
+					<layoutData><OverflowToolbarLayoutData priority="High" /></layoutData>
+				</OverflowToolbarButton>
 				<Button id="agentButton" class="qdAgentButton" icon="sap-icon://ai" text="{i18n>agentButton}" type="Transparent" press=".onAgent" tooltip="{i18n>agentTooltip}">
 					<layoutData><OverflowToolbarLayoutData priority="NeverOverflow" /></layoutData>
 				</Button>
 				<Button id="aiButton" class="qdAiChip" text="{path: 'app>/ai', formatter: '.aiText'}" icon="{= ${app>/ai/ai} ? 'sap-icon://sys-enter-2' : 'sap-icon://hint'}" type="Transparent" tooltip="{path: 'app>/ai', formatter: '.aiTooltip'}" press=".onAiInfo">
 					<layoutData><OverflowToolbarLayoutData priority="Low" /></layoutData>
 				</Button>
+				<OverflowToolbarButton id="appsButton" icon="sap-icon://grid" type="Transparent" tooltip="{i18n>appsTooltip}" text="{i18n>apps}" press=".onApps">
+					<layoutData><OverflowToolbarLayoutData priority="Low" closeOverflowOnInteraction="false" /></layoutData>
+				</OverflowToolbarButton>
 				<Button id="recorderButton" icon="sap-icon://record" type="Transparent" tooltip="{i18n>recorderTooltip}" press=".onRecorder" text="{i18n>recorder}">
 					<layoutData><OverflowToolbarLayoutData priority="Low" /></layoutData>
 				</Button>

@@ -9,8 +9,10 @@ sap.ui.define([], function () {
 	//   designer     p/{id}/design…  p/{id}/golive…  p/{id}/files  p/{id}/test/scripts…
 	//   quicktest    p/{id}/test…
 	//   quickreview  p/{id}/review…  p/{id}/settings…
+	//   techgen      p/{id}/spec…
 
 	const COMPONENTS = {
+		techgen: { name: "techgen" },
 		designer: { name: "tourd.designer" },
 		quicktest: { name: "quicktest" },
 		quickreview: { name: "quickreview" }
@@ -21,6 +23,18 @@ sap.ui.define([], function () {
 	// key, icon, text (i18n key), the component, and each section: key, text, link
 	const AREAS = [
 		{ key: "overview", icon: "sap-icon://business-objects-experience", text: "areaOverview", link: (id) => `p/${id}` },
+		{
+			key: "spec",
+			icon: "sap-icon://document-text",
+			text: "areaSpec",
+			hint: "areaSpecHint",
+			comp: "techgen",
+			sections: [
+				{ key: "documents", text: "secSpecs", icon: "sap-icon://document-text", link: (id) => `p/${id}/spec` },
+				{ key: "new", text: "secSpecNew", icon: "sap-icon://add-document", link: (id) => `p/${id}/spec/new` },
+				{ key: "library", text: "secSpecLibrary", icon: "sap-icon://course-book", link: (id) => `p/${id}/spec/library` }
+			]
+		},
 		{
 			key: "design",
 			icon: "sap-icon://learning-assistant",
@@ -84,6 +98,16 @@ sap.ui.define([], function () {
 		}
 	];
 
+	// The areas that can be opened as an app of their own (index.html?app=testing, or /quicktest/, /quickreview/, /design/,
+	// /golive/): the same shell with this area and what it needs. Any other page opens in the whole QuickDev.
+	// Specification has TechGen (/techgen/) as its separate app.
+	const APPS = {
+		design: ["design", "files", "settings"],
+		review: ["review", "settings"],
+		testing: ["testing", "files", "settings"],
+		golive: ["golive", "files", "settings"]
+	};
+
 	const byKey = Object.fromEntries(AREAS.map((a) => [a.key, a]));
 
 	const queryOf = (qs) => {
@@ -114,6 +138,8 @@ sap.ui.define([], function () {
 		switch (a) {
 			case undefined:
 				return loc("overview", "");
+			case "spec":
+				return loc("spec", seg[3] === "new" || seg[3] === "library" ? seg[3] : "documents", "techgen");
 			case "design":
 				return loc("design", seg[3] === "tour" ? "tours" : query.tab || "recordings", "designer");
 			case "golive":
@@ -152,5 +178,5 @@ sap.ui.define([], function () {
 		return a && a.sections && loc.section ? `${loc.area}.${loc.section}` : loc.area;
 	}
 
-	return { AREAS, COMPONENTS, byKey, parse, link, navKey, queryOf };
+	return { AREAS, APPS, COMPONENTS, byKey, parse, link, navKey, queryOf };
 });

@@ -45,6 +45,12 @@ sap.ui.define(
 				await this._load();
 			},
 
+			/** The Refresh button of QuickDev. Changes that are not saved stay. */
+			async refreshPage() {
+				if (this.viewModel().getProperty("/dirty")) return "unsaved";
+				await this._load();
+			},
+
 			_snapshot() {
 				const i = this.viewModel().getProperty("/item");
 				return JSON.stringify(FIELDS.map((f) => i[f] || ""));

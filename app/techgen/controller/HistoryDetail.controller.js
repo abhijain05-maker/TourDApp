@@ -14,14 +14,22 @@ sap.ui.define([
     return BaseController.extend("techgen.controller.HistoryDetail", {
         onInit: function () {
             this.getView().setModel(new JSONModel({ requestId: "", versionCount: 0, versions: [] }), "detail");
-            this.getRouter().getRoute("historyDetail").attachPatternMatched(function (oEvent) {
-                this._load(oEvent.getParameter("arguments").requestId);
-            }, this);
+            this.matched("historyDetail", function (oArguments) {
+                this._load(oArguments.requestId);
+            });
         },
 
-        _load: function (sRequestId) {
+        refreshPage: function (bQuiet) {
+            return this._load(this._sRequestId, bQuiet);
+        },
+
+        _load: function (sRequestId, bQuiet) {
+            this._sRequestId = sRequestId;
             return this.busy("The versions could not be loaded.", async () => {
                 const oRequest = await this.get(this.SPEC, "GenerationRequests(" + sRequestId + ")?$expand=generatedSpecs($orderby=version desc)");
+                if (this._sRequestId !== sRequestId) {
+                    return;
+                }
                 const aVersions = oRequest.generatedSpecs.map((oSpec) => {
                     const sText = toPlainText(oSpec.html);
                     return {
@@ -32,12 +40,12 @@ sap.ui.define([
                         isLatest: oSpec.isLatest,
                         updatedAtText: this.formatDateTime(oSpec.modifiedAt),
                         preview: sText.slice(0, 220) + (sText.length > 220 ? "..." : ""),
-                        summary: (oSpec.changes ? oSpec.changes + " | " : "") + "Model: " + (oSpec.modelName || "-")
+                        summary: [oSpec.changes, (this.getOwnerComponent().shell ? "" : "Model: " + (oSpec.modelName || "-"))].filter(Boolean).join(" | ")
                     };
                 });
                 this.getView().getModel("detail").setData({
                     requestId: sRequestId,
-                    headerTitle: oRequest.projectName || oRequest.title || "History",
+                    headerTitle: (!this.getOwnerComponent().shell && oRequest.projectName) || oRequest.title || "History",
                     headerSubtitle: oRequest.title || "",
                     moduleName: oRequest.moduleName || "-",
                     applicationType: oRequest.applicationType || "-",
@@ -45,11 +53,11 @@ sap.ui.define([
                     versionCount: aVersions.length,
                     versions: aVersions
                 });
-            });
+            }, bQuiet);
         },
 
         onOpenVersion: function (oEvent) {
-            this.getRouter().navTo("result", { generatedSpecId: oEvent.getSource().getBindingContext("detail").getProperty("ID") });
+            this.nav("result", { generatedSpecId: oEvent.getSource().getBindingContext("detail").getProperty("ID") });
         },
 
         onDeleteVersionPress: async function (oEvent) {
@@ -71,15 +79,17 @@ sap.ui.define([
             await this.busy("The specification was not deleted.", async () => {
                 await this.remove(this.SPEC, "GenerationRequests(" + this.getView().getModel("detail").getProperty("/requestId") + ")");
                 this.showToast("Deleted.");
-                this.getRouter().navTo("history", {}, true);
+                this.nav("history", {}, true);
             });
         },
 
         onNavBack: function () {
-            if (UI5History.getInstance().getPreviousHash() !== undefined) {
+            if (this.getOwnerComponent().shell) {
+                this.nav("specs");
+            } else if (UI5History.getInstance().getPreviousHash() !== undefined) {
                 window.history.go(-1);
             } else {
-                this.getRouter().navTo("history", {}, true);
+                this.nav("history", {}, true);
             }
         }
     });

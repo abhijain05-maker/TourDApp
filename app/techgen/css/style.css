@@ -144,7 +144,7 @@
     margin: 1.25rem 0 1.5rem;
     border-radius: 3px;
     overflow: hidden;
-    background: #e5e9ee;
+    background: var(--qd-surface-3, #e5e9ee);
 }
 
 .tgLine::after {
@@ -176,7 +176,7 @@
     top: 1.75rem;
     bottom: 0.25rem;
     width: 2px;
-    background: #e5e9ee;
+    background: var(--qd-surface-3, #e5e9ee);
     transition: background 0.3s;
 }
 
@@ -266,4 +266,118 @@
 }
 .historyHero .sapMHBox {
     max-width: 100%;
+}
+
+/* ------------------------------------------------------------------ the Specification area of QuickDev (view/Specs) */
+.tgHeadActions {
+    gap: 0.5rem;
+}
+
+.tgStart {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 3rem 1.5rem;
+}
+
+.tgStartIcon,
+.tgDocIcon {
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #10b981, #0d9488);
+}
+
+.tgStartIcon {
+    width: 3.75rem;
+    height: 3.75rem;
+    border-radius: 18px;
+    margin-bottom: 0.5rem;
+}
+
+.tgStartIcon .sapUiIcon,
+.tgDocIcon .sapUiIcon {
+    color: #ffffff;
+    font-size: 1.15rem;
+}
+
+.tgStartIcon .sapUiIcon {
+    font-size: 1.75rem;
+}
+
+.tgStartSteps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    width: 100%;
+    max-width: 50rem;
+    margin: 1.25rem 0;
+}
+
+.tgStartStep {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    padding: 1rem;
+    border: 1px solid var(--qd-border);
+    border-radius: 12px;
+    background: var(--qd-surface-2);
+}
+
+.tgStartStep .sapUiIcon {
+    font-size: 1.25rem;
+}
+
+.tgStartTitle.sapMText {
+    font-weight: 700;
+}
+
+.tgDocs {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.tgDoc {
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+}
+
+.tgDocMain {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    flex: 1;
+    min-width: 0;
+}
+
+.tgDocHead {
+    gap: 0.6rem;
+}
+
+.tgDocTitle.sapMLnk {
+    font-size: 1rem;
+}
+
+.tgDocActions {
+    gap: 0.25rem;
+}
+
+@media (max-width: 760px) {
+    .tgStartSteps {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tgDoc {
+        flex-wrap: wrap;
+    }
+}
+
+/* inside QuickDev the pages have the background of its shell */
+.tgSuite .sapMPageBgStandard,
+.tgSuite .sapMPageBgStandard > section {
+    background: var(--qd-bg) !important;
 }

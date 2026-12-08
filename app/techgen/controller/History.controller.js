@@ -36,9 +36,13 @@ sap.ui.define([
             this._loadProjects(true);
         },
 
-        _loadProjects: async function (bShowToast) {
+        refreshPage: function (bQuiet) {
+            return this._loadProjects(false, bQuiet);
+        },
+
+        _loadProjects: async function (bShowToast, bQuiet) {
             var oHistoryModel = this.getView().getModel("history");
-            oHistoryModel.setProperty("/busy", true);
+            oHistoryModel.setProperty("/busy", !bQuiet);
 
             try {
                 var oData = await this.get(
@@ -54,8 +58,12 @@ sap.ui.define([
                 if (bShowToast) {
                     MessageToast.show("History refreshed");
                 }
+                return true;
             } catch (oError) {
-                MessageBox.error("The history could not be loaded.\n\n" + oError.message);
+                if (!bQuiet) {
+                    MessageBox.error("The history could not be loaded.\n\n" + oError.message);
+                }
+                return false;
             } finally {
                 oHistoryModel.setProperty("/busy", false);
             }

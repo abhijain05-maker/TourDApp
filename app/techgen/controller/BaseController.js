@@ -18,6 +18,28 @@ sap.ui.define([
             return UIComponent.getRouterFor(this);
         },
 
+        /** Inside QuickDev every page has a link of its own below the project (the routes "qd_..."). */
+        _route: function (sName) {
+            if (!this.getOwnerComponent().shell) {
+                return sName;
+            }
+            return "qd_" + (sName === "history" ? "specs" : sName);
+        },
+
+        /** Calls fnMatched with the parameters of the link whenever the page is opened. */
+        matched: function (sName, fnMatched) {
+            const oRoute = this.getRouter().getRoute(this._route(sName));
+            if (oRoute) {
+                oRoute.attachPatternMatched(function (oEvent) {
+                    fnMatched.call(this, oEvent.getParameter("arguments"));
+                }, this);
+            }
+        },
+
+        nav: function (sName, mParameters, bReplace) {
+            this.getRouter().navTo(this._route(sName), Object.assign({ pid: this.getOwnerComponent().pid }, mParameters), undefined, !!bReplace);
+        },
+
         showToast: function (sMessage) {
             MessageToast.show(sMessage);
         },
@@ -83,6 +105,9 @@ sap.ui.define([
                     (oResponse.status === 413 ? "The file is too large." : "The server answered with status " + oResponse.status + ".")
                 );
             }
+            if (sMethod !== "GET") {
+                this.getOwnerComponent().tellOthers();
+            }
             return oData;
         },
 
@@ -98,15 +123,26 @@ sap.ui.define([
             return this.request("DELETE", sRoot, sPath);
         },
 
-        /** Runs an action with the page busy and shows an error in plain words. */
-        busy: async function (sFailed, fnAction) {
+        /**
+         * Reads the open page again from the server; what the user typed or chose stays.
+         * bQuiet: not asked for by the user, so no busy page and no error message. Resolves with false when it failed.
+         */
+        refreshPage: function (bQuiet) {
+            return this._load(bQuiet);
+        },
+
+        /** Runs an action with the page busy and shows an error in plain words. bQuiet: neither of them. */
+        busy: async function (sFailed, fnAction, bQuiet) {
+            if (bQuiet) {
+                return fnAction().catch(function () {});
+            }
             const oView = this.getView();
             oView.setBusy(true);
             try {
                 return await fnAction();
             } catch (oError) {
                 this.showError(sFailed + "\n\n" + oError.message);
-                return undefined;
+                return false;
             } finally {
                 oView.setBusy(false);
             }
@@ -174,7 +210,8 @@ sap.ui.define([
 
         /** Waits until the generation of a request has ended; throws when it failed. Resolves with the newest version. */
         waitForSpec: async function (sRequestId) {
-            const iEnd = Date.now() + 10 * 60 * 1000;
+            // a long specification takes many calls of the AI
+            const iEnd = Date.now() + 30 * 60 * 1000;
             let iLost = 0;
 
             while (Date.now() < iEnd) {
@@ -191,11 +228,19 @@ sap.ui.define([
                     }
                     continue;
                 }
+                // "writing", or "writing 5/14" for a long specification
+                const [sStep, sCount] = String(oRequest.step || "").split(" ");
                 const iStep = this._oProgress.getProperty("/steps").findIndex(function (oStep) {
-                    return oStep.server === oRequest.step;
+                    return oStep.server === sStep;
                 });
                 if (iStep >= 0) {
                     this.setProgress(iStep);
+                    if (sCount) {
+                        const [sDone, sAll] = sCount.split("/");
+                        this._oProgress.setProperty("/steps/" + iStep + "/description", sStep === "reading"
+                            ? "A long specification: " + sDone + " of " + sAll + " parts read"
+                            : sDone + " of " + sAll + " sections written");
+                    }
                 }
                 if (oRequest.status === "Failed") {
                     const oFailed = new Error(oRequest.errorMessage || "The generation failed.");
@@ -212,8 +257,9 @@ sap.ui.define([
 
         loadAis: async function () {
             const aAis = (await this.get(this.SPEC, "aiProviders()")).value;
+            const bModel = !this.getOwnerComponent().shell;
             return aAis.map(function (oAi) {
-                return Object.assign({ text: oAi.label + (oAi.model ? " (" + oAi.model + ")" : "") }, oAi);
+                return Object.assign({ text: oAi.label + (bModel && oAi.model ? " (" + oAi.model + ")" : "") }, oAi);
             });
         },
 

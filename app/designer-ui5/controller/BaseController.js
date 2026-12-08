@@ -43,6 +43,15 @@ sap.ui.define(
 				return error instanceof Error ? error.message : String(error);
 			},
 
+			/** A tab of the project page is kept between visits: shown again (or after Refresh) it calls _load. */
+			loadWhenShown(key) {
+				const onShown = (channel, event, data) => {
+					if (data && data.key === key) this._load();
+				};
+				this.getBus().subscribe("tourd", "tabShown", onShown);
+				this.getView().attachBeforeExit(() => this.getBus().unsubscribe("tourd", "tabShown", onShown));
+			},
+
 			/** Shows the message of a failed request in the strip bound to {view>/error}. */
 			fail(error) {
 				const model = this.viewModel();

@@ -13,6 +13,8 @@ const norm = (title) =>
     .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim()
 
+export const sameTitle = (a, b) => norm(a) === norm(b)
+
 /**
  * One entry for every heading (h1 to h4) with the text up to the next heading; text in front of the first heading has level 0.
  * @returns {{id: string, level: number, title: string, html: string}[]}
@@ -146,6 +148,8 @@ function matchTemplate(pieces, sections) {
   const found = sections.map((s) => take((t) => t === norm(s.title)))
   // slightly reworded ("Security" for "Security Concept" is not enough, "Error Handling Concept" for "Error Handling" is)
   const close = (a, b) => (a.includes(b) || b.includes(a)) && Math.min(a.length, b.length) / Math.max(a.length, b.length) >= 0.6
+  // the title of the document ("Web Orders") is not the section "Orders"
+  if (hasTitle(pieces)) free.delete(pieces[0])
   return found.map((p, i) => p ?? take((t) => close(t, norm(sections[i].title))))
 }
 
@@ -154,17 +158,17 @@ export const missingSections = (html, sections = []) => {
   return sections.filter((_, i) => !found[i])
 }
 
-/** Adds the missing sections of the template at their place. written: HTML by title; without it "To be confirmed". */
-export function addMissing(html, sections = [], written = new Map()) {
+/** Adds the missing sections of the template at their place. written: HTML by title or by section; without it "To be confirmed". onlyTitle: html is just the h1. */
+export function addMissing(html, sections = [], written = new Map(), { onlyTitle = false } = {}) {
   const pieces = splitSections(html)
-  const found = matchTemplate(pieces, sections)
-  const texts = new Map([...written].map(([title, text]) => [norm(title), text]))
+  const found = onlyTitle ? [] : matchTemplate(pieces, sections)
+  const texts = new Map([...written].filter(([key]) => typeof key === 'string').map(([title, text]) => [norm(title), text]))
   const shift = hasTitle(pieces) || pieces.length === 1 ? 1 : 0
   const open = []
   sections.forEach((s, i) => {
     if (found[i]) return
     const level = Math.min(4, s.level + shift)
-    let body = splitSections(cleanHtml(texts.get(norm(s.title))))
+    let body = splitSections(cleanHtml(written.get(s) ?? texts.get(norm(s.title))))
     // the heading comes from the template; what the AI wrote under it stays below it
     if (body[0]?.level) body = [{ ...body[0], html: body[0].html.slice(body[0].html.indexOf('</h') + 5) }, ...body.slice(1)]
     if (!textOf(joinSections(body))) {

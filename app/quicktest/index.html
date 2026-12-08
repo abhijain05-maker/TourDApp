@@ -2,15 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>QuickDev</title>
+  <title>QuickDev Testing</title>
   <script>
-    // QuickTest is now the Testing area of QuickDev (/quickdev/). Old links forward to the same page there.
+    // Testing as an app of its own: QuickDev with this area only (app/quickdev/util/Areas.js APPS). Same pages, same data.
+    // Links of today (p/<id>/test...) and of the old app both work.
     (function () {
       var h = location.hash.replace(/^#\/?/, "");
-      var m, to = "";
-      if ((m = h.match(/^p\/([^/?]+)\/(req|case|run)\/(.*)$/))) to = "p/" + m[1] + "/test/" + m[2] + "/" + m[3];
+      var m, to = /^p\/[^/]+\/(test|files|settings)/.test(h) ? h : "";
+      if (to) m = null;
+      else if ((m = h.match(/^p\/([^/?]+)\/(req|case|run)\/(.*)$/))) to = "p/" + m[1] + "/test/" + m[2] + "/" + m[3];
       else if ((m = h.match(/^p\/([^/?]+)(\?.*)?$/))) to = "p/" + m[1] + "/test" + (m[2] || "");
-      location.replace("../quickdev/index.html" + location.search + (to ? "#/" + to : ""));
+      location.replace("../quickdev/index.html?app=testing" + location.search.replace("?", "&") + (to ? "#/" + to : ""));
     })();
   </script>
 </head>

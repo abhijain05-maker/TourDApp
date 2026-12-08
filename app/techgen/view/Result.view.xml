@@ -11,9 +11,9 @@
                 <ObjectStatus text="{view>/spec/status}" state="{= ${view>/spec/status} === 'Final' ? 'Success' : 'Information' }"/>
                 <Text text="{= 'Version ' + (${view>/spec/version} || '') }"/>
                 <ToolbarSpacer/>
-                <Button text="Finalize" icon="sap-icon://accept" enabled="{= !!${view>/spec/ID} &amp;&amp; ${view>/spec/status} !== 'Final' &amp;&amp; !${view>/working} }" press=".onFinalizePress"/>
+                <Button id="finalizeButton" text="Finalize" icon="sap-icon://accept" enabled="{= !!${view>/spec/ID} &amp;&amp; ${view>/spec/status} !== 'Final' &amp;&amp; !${view>/working} }" press=".onFinalizePress"/>
                 <Button text="Download HTML" icon="sap-icon://download" enabled="{= !!${view>/spec/ID} }" press=".onDownloadHtmlPress"/>
-                <Button text="Download DOCX" type="Emphasized" icon="sap-icon://doc-attachment" enabled="{= !!${view>/spec/ID} }" press=".onDownloadDocxPress"/>
+                <Button id="docxButton" text="Download DOCX" type="Emphasized" icon="sap-icon://doc-attachment" enabled="{= !!${view>/spec/ID} }" press=".onDownloadDocxPress"/>
             </OverflowToolbar>
         </subHeader>
 
@@ -30,7 +30,7 @@
                         <Text text="Application Type: {view>/request/applicationType}"/>
                         <Text text="Word Template: {view>/templateText}"/>
                         <Text text="Guidelines: {view>/guidelinesText}"/>
-                        <Text text="AI model: {view>/spec/modelName}"/>
+                        <Text text="AI model: {view>/spec/modelName}" visible="{= !${mode>/suite} }"/>
                     </VBox>
                 </Panel>
 

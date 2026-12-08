@@ -31,16 +31,18 @@ sap.ui.define([
                 isFullView: false,
                 working: false
             }), "view");
-            this.getRouter().getRoute("result").attachPatternMatched(function (oEvent) {
-                this._load(oEvent.getParameter("arguments").generatedSpecId);
-            }, this);
+            this.matched("result", function (oArguments) {
+                this._load(oArguments.generatedSpecId);
+            });
         },
 
         onNavBack: function () {
-            if (History.getInstance().getPreviousHash() !== undefined) {
+            if (this.getOwnerComponent().shell) {
+                this.nav("specs");
+            } else if (History.getInstance().getPreviousHash() !== undefined) {
                 window.history.go(-1);
             } else {
-                this.getRouter().navTo("main");
+                this.nav("main");
             }
         },
 
@@ -49,7 +51,13 @@ sap.ui.define([
             oModel.setProperty("/isFullView", !oModel.getProperty("/isFullView"));
         },
 
+        refreshPage: function (bQuiet) {
+            // the text of a version never changes: only the button reads it again, so nobody loses the place while reading
+            return bQuiet || this.getView().getModel("view").getProperty("/working") ? undefined : this._load(this._sSpecId);
+        },
+
         _load: function (sSpecId) {
+            this._sSpecId = sSpecId;
             const oModel = this.getView().getModel("view");
             return this.busy("The specification could not be loaded.", async () => {
                 this._show("");
@@ -119,6 +127,7 @@ sap.ui.define([
         _regenerate: async function (sTitle, aSteps, sInstruction) {
             const oModel = this.getView().getModel("view");
             const oData = oModel.getData();
+            const sPid = this.getOwnerComponent().pid;
             const oAi = oData.ais.find(function (o) {
                 return o.id === oData.selectedAi;
             });
@@ -136,7 +145,7 @@ sap.ui.define([
                 await this.closeProgress(true);
                 oModel.setProperty("/refinementInstruction", "");
                 this.showToast("A new version is ready.");
-                this.getRouter().navTo("result", { generatedSpecId: sSpecId }, true);
+                this.nav("result", { pid: sPid, generatedSpecId: sSpecId }, true);
             } catch (oError) {
                 this.closeProgress();
                 this.showError("No new version was written. This version is unchanged.\n\n" + oError.message);

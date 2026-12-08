@@ -359,6 +359,15 @@ html:has(.qdSuite) body {
 .qdFeed-design {
 	background: linear-gradient(135deg, #8b5cf6, #6366f1);
 }
+.qdFlow-spec .qdFlowIcon,
+.qdArea-spec .qdAreaIcon,
+.qdFeed-spec {
+	background: linear-gradient(135deg, #10b981, #0d9488);
+}
+/* the first step of a project spans the row above the other four */
+.qdFlow-spec {
+	grid-column: 1 / -1;
+}
 .qdFlow-testing .qdFlowIcon,
 .qdArea-testing .qdAreaIcon,
 .qdFeed-testing {
@@ -568,14 +577,14 @@ a.qdKpi[data-go]:hover {
 }
 .qdPills {
 	display: grid;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
+	grid-template-columns: repeat(5, minmax(0, 1fr));
 	gap: 0.45rem;
 }
 .qdPill {
 	display: flex;
 	flex-direction: column;
 	gap: 0.1rem;
-	padding: 0.55rem 0.6rem;
+	padding: 0.55rem 0.45rem;
 	border-radius: 10px;
 	background: var(--qd-surface-2);
 	border: 1px solid transparent;
@@ -598,9 +607,8 @@ a.qdKpi[data-go]:hover {
 .qdPillL {
 	font-size: 0.66rem;
 	color: var(--qd-faint);
-	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
+	line-height: 1.2;
+	overflow-wrap: anywhere;
 }
 .qdPill-ok {
 	background: var(--qd-good-soft);
@@ -842,6 +850,72 @@ a.qdKpi[data-go]:hover {
 	height: 2px;
 	background: var(--qd-border);
 	border-radius: 2px;
+}
+/* the specification: the first step, above the area cards */
+.qdSpecBar {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	padding: 0.95rem 1.15rem;
+	border-radius: 16px;
+	background: var(--qd-surface);
+	border: 1px solid var(--qd-border);
+	box-shadow: var(--qd-shadow);
+}
+.qdSpecBar .qdAreaIcon {
+	flex: none;
+	width: 2.5rem;
+	height: 2.5rem;
+	font-size: 1.15rem;
+}
+.qdSpecBar-now {
+	background: linear-gradient(100deg, rgba(16, 185, 129, 0.14), rgba(14, 165, 233, 0.08) 60%, transparent), var(--qd-surface);
+	border-color: rgba(16, 185, 129, 0.45);
+}
+.qdSpecBar-skipped {
+	box-shadow: none;
+	background: transparent;
+	border-style: dashed;
+	padding-block: 0.55rem;
+}
+.qdSpecBar-skipped .qdAreaIcon {
+	width: 1.75rem;
+	height: 1.75rem;
+	font-size: 0.85rem;
+	filter: grayscale(1);
+	opacity: 0.6;
+}
+.qdSpecMain {
+	display: flex;
+	flex-direction: column;
+	gap: 0.15rem;
+	flex: 1;
+	min-width: 0;
+	font-size: 0.8rem;
+	color: var(--qd-muted);
+}
+.qdSpecMain b {
+	font-size: 1rem;
+	color: var(--qd-text);
+}
+.qdSpecEyebrow {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	font-size: 0.75rem;
+	font-weight: 600;
+	color: var(--qd-faint);
+}
+.qdSpecActions {
+	font-size: 0.8rem;
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+[data-qd-skipped] > .sapTntNLIFirstLevel,
+[data-qd-skipped]:not(:has(> .sapTntNLIFirstLevel)) {
+	opacity: 0.55;
 }
 .qdAreaGrid {
 	display: grid;
@@ -1173,6 +1247,12 @@ a.qdKpi[data-go]:hover {
 	.qdDashLower,
 	.qdHeroFlow {
 		grid-template-columns: minmax(0, 1fr);
+	}
+	.qdSpecBar {
+		flex-wrap: wrap;
+	}
+	.qdSpecMain {
+		flex-basis: 60%;
 	}
 	.qdHeroTitle {
 		overflow-wrap: anywhere;
@@ -1990,10 +2070,18 @@ a.qdAgKpi:hover {
 		display: none;
 	}
 }
-@container qdheader (max-width: 1200px) {
+/* a laptop: room for all buttons, so that the Recorder stays out of the overflow menu */
+@container qdheader (max-width: 1390px) {
 	.qdHeader .qdSearch.sapMBtn .sapMBtnInner {
-		min-width: 9rem;
+		min-width: 0;
 	}
+	.qdHeader .qdSearch.sapMBtn .sapMBtnContent {
+		max-width: 5rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+}
+@container qdheader (max-width: 1200px) {
 	.qdCrumb.sapMText {
 		display: none;
 	}

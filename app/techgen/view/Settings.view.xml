@@ -6,10 +6,11 @@
     xmlns:core="sap.ui.core"
     xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1">
 
-    <Page title="Settings" showNavButton="true" navButtonPress=".onNavBack">
+    <Page title="Settings" showHeader="{= !${mode>/suite} }" showNavButton="true" navButtonPress=".onNavBack">
         <content>
             <VBox class="sapUiMediumMargin">
                 <Title text="Manage Guidelines and Templates" level="H2"/>
+                <Text text="For technical specifications. All projects share them." visible="{mode>/suite}" class="sapUiTinyMarginTop"/>
 
                 <IconTabBar class="sapUiMediumMarginTop" expandable="false">
                     <items>

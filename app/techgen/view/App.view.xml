@@ -18,6 +18,14 @@
                 <ToolbarSpacer />
 
                 <Button
+                    id="refreshButton"
+                    text="Refresh"
+                    type="Transparent"
+                    icon="sap-icon://refresh"
+                    tooltip="Read this page again. What you typed or chose stays."
+                    press=".onRefresh" />
+
+                <Button
                     text="Home"
                     type="Transparent"
                     icon="sap-icon://home"

@@ -71,7 +71,8 @@ npm run dev                       # server on http://localhost:4044, creates db.
 
 Open:
 
-* SAPUI5 designer: http://localhost:4044/designer-ui5/index.html (no build needed, needs internet for SAPUI5)
+* QuickDev: http://localhost:4044/quickdev/index.html (no build needed, needs internet for SAPUI5)
+* One area as a separate app, same data: `/techgen/index.html`, `/design/index.html`, `/quickreview/index.html`, `/quicktest/index.html`, `/golive/index.html` (on BTP the same paths behind the approuter)
 * React designer: http://localhost:4044/designer/
 * Health: http://localhost:4044/health
 

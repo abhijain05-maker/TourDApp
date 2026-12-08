@@ -29,6 +29,13 @@ sap.ui.define(
 			await this._load();
 		},
 
+		autoRefresh: true,
+
+		/** The Refresh button of QuickDev. */
+		refreshPage() {
+			return this._load();
+		},
+
 		async _load() {
 			const vm = this.viewModel();
 			await this.attempt(async () => {

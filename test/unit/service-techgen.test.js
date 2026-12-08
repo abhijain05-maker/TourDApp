@@ -98,6 +98,30 @@ describe('TechGen service', () => {
     expect(await fails(POST(`${T}/generateTechSpec`, { requestId: request.ID, provider: 'rules' }))).toMatch(/^400 The AI "rules" is not set up/)
   })
 
+  it('belongs to a QuickDev project: shown on its dashboard, deleted with it', async () => {
+    const project = (await POST('/odata/v4/tour/Projects', { name: 'Vehicle pool' })).data
+    const home = async () => JSON.parse((await GET('/odata/v4/quickdev/home()')).data.value).projects.find((p) => p.ID === project.ID)
+    expect(await home()).toMatchObject({ stage: 'spec', spec: { documents: 0, last: null } })
+
+    const nowhere = cds.utils.uuid()
+    expect(await fails(POST(`${T}/GenerationRequests`, { title: 'x', wordTemplate_ID: template.ID, project_ID: nowhere }))).toMatch(/^40/)
+    expect(await fails(POST(`${T}/assignProject`, { requestId: request.ID, projectID: nowhere }))).toMatch(/^40/)
+    expect(await fails(POST(`${T}/assignProject`, { requestId: nowhere, projectID: project.ID }))).toMatch(/^404/)
+
+    // made in the separate app, added to the project, and taken out again
+    await POST(`${T}/assignProject`, { requestId: request.ID, projectID: project.ID })
+    expect(await home()).toMatchObject({ stage: 'files', spec: { documents: 1, versions: 2, last: { title: 'Web orders', version: 2 } } })
+    await POST(`${T}/assignProject`, { requestId: request.ID, projectID: null })
+    expect((await home()).spec.documents).toBe(0)
+
+    const own = (await POST(`${T}/GenerationRequests`, { title: 'Pool', wordTemplate_ID: template.ID, project_ID: project.ID })).data
+    await POST(`${T}/InputDocuments`, { request_ID: own.ID, fileName: 'pool.txt', content: b64('Cars.'), sequenceNo: 1 })
+    await DELETE(`/odata/v4/tour/Projects(${project.ID})`)
+    const { GenerationRequests, InputDocuments } = cds.entities('techgen')
+    expect((await cds.ql.SELECT.from(GenerationRequests)).map((r) => r.ID)).toEqual([request.ID])
+    expect((await cds.ql.SELECT.from(InputDocuments)).map((d) => d.request_ID)).toEqual([request.ID])
+  })
+
   it('downloads Word and HTML, finalizes and deletes', async () => {
     const v2 = (await versions())[1]
     const get = async (format) => (await GET(`${T}/downloadTechSpec(generatedSpecId=${v2.ID},format='${format}')`)).data

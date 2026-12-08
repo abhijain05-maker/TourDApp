@@ -8,11 +8,12 @@ sap.ui.define(
 		"sap/ui/model/json/JSONModel",
 		"sap/ui/core/EventBus",
 		"sap/ui/Device",
+		"sap/m/InstanceManager",
 		"quickdev/util/Api",
 		"quickdev/util/Areas",
 		"qd/util/Theme"
 	],
-	function (UIComponent, Component, ComponentContainer, View, HashChanger, JSONModel, EventBus, Device, Api, Areas, Theme) {
+	function (UIComponent, Component, ComponentContainer, View, HashChanger, JSONModel, EventBus, Device, InstanceManager, Api, Areas, Theme) {
 		"use strict";
 
 		const NAV_KEY = "quickdev.nav.expanded";
@@ -28,6 +29,9 @@ sap.ui.define(
 				UIComponent.prototype.init.apply(this, arguments);
 				this.api = Api;
 				this.bus = new EventBus();
+				// one area as an app of its own (Areas.APPS), or "" for the whole QuickDev
+				const app = new URLSearchParams(window.location.search).get("app");
+				this.only = Object.prototype.hasOwnProperty.call(Areas.APPS, app) ? app : "";
 				let expanded = Device.resize.width >= 1280;
 				try {
 					const v = localStorage.getItem(NAV_KEY);
@@ -57,6 +61,7 @@ sap.ui.define(
 				Theme.init();
 				Theme.onChange((dark) => this.getModel("app").setProperty("/theme", dark ? "dark" : "light"));
 				this.refresh();
+				this._keepFresh();
 
 				const hc = HashChanger.getInstance();
 				hc.init();
@@ -66,6 +71,40 @@ sap.ui.define(
 					if (boot) boot.remove();
 					this._route(hc.getHash());
 				});
+			},
+
+			/** The areas in the menu: all of them, or those of the separate app. */
+			areas() {
+				return this.only ? Areas.AREAS.filter((a) => Areas.APPS[this.only].includes(a.key)) : Areas.AREAS;
+			},
+
+			/**
+			 * Several apps are often open side by side (QuickDev, Testing, TechGen): after a change in another tab the open page
+			 * reads again when the user comes back to it. Never while somebody types or a dialog is open; only pages with autoRefresh.
+			 */
+			_keepFresh() {
+				let stale = false;
+				let timer;
+				const channel = new BroadcastChannel("quickdev");
+				const techgen = new BroadcastChannel("techgen");
+				channel.onmessage = techgen.onmessage = () => {
+					stale = true;
+				};
+				window.addEventListener("qd:changed", () => channel.postMessage("changed"));
+				const back = () => {
+					clearTimeout(timer);
+					timer = setTimeout(() => {
+						const el = document.activeElement;
+						const typing = el && (/^(INPUT|TEXTAREA)$/.test(el.tagName) || el.isContentEditable);
+						if (!stale || document.hidden || typing || InstanceManager.hasOpenDialog()) return;
+						stale = false;
+						this.refresh();
+						const page = this.openController();
+						if (page && page.autoRefresh) page.refreshPage(true);
+					}, 300);
+				};
+				window.addEventListener("focus", back);
+				document.addEventListener("visibilitychange", back);
 			},
 
 			/** Projects with the state of every area (home page, project switcher, palette, side navigation). */
@@ -132,6 +171,18 @@ sap.ui.define(
 				return this._components[key];
 			},
 
+			/** The controller of the page that is open: Home, the dashboard, or the page inside the open area. */
+			openController() {
+				const { comp } = this.getModel("app").getProperty("/loc");
+				let page = this.getRootControl().byId("pages").getCurrentPage();
+				if (comp) {
+					const area = this.areaComponent(comp);
+					const root = area && area.getRootControl();
+					page = root && root.byId(area.getManifestEntry("/sap.ui5/routing/config/controlId")).getCurrentPage();
+				}
+				return page && page.getController ? page.getController() : null;
+			},
+
 			loadedAreaComponents() {
 				return Object.values(this._components);
 			},
@@ -139,6 +190,15 @@ sap.ui.define(
 			async _route(hash) {
 				const m = this.getModel("app");
 				const loc = Areas.parse(hash);
+				if (this.only && loc.pid) {
+					// the separate app has no dashboard, and leaves other areas to the whole QuickDev
+					if (loc.page === "overview") return this.go(Areas.link(loc.pid, this.only), true);
+					if (!Areas.APPS[this.only].includes(loc.area)) {
+						const url = new URL(window.location.href);
+						url.searchParams.delete("app");
+						return window.location.replace(url.href);
+					}
+				}
 				m.setProperty("/loc", loc);
 				m.setProperty("/navKey", Areas.navKey(loc));
 				this._setProject(loc.pid);

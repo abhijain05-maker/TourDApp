@@ -14,6 +14,7 @@
     "deviceTypes": { "desktop": true, "tablet": true, "phone": true }
   },
   "sap.ui5": {
+    "resourceRoots": { "tourd": "./tourd/" },
     "rootView": { "viewName": "techgen.view.App", "type": "XML", "id": "app", "async": true },
     "dependencies": {
       "minUI5Version": "1.120.0",
@@ -35,9 +36,15 @@
         { "name": "settings", "pattern": "settings", "target": "settings" },
         { "name": "result", "pattern": "result/{generatedSpecId}", "target": "result" },
         { "name": "history", "pattern": "history", "target": "history" },
-        { "name": "historyDetail", "pattern": "history/{requestId}", "target": "historyDetail" }
+        { "name": "historyDetail", "pattern": "history/{requestId}", "target": "historyDetail" },
+        { "name": "qd_specs", "pattern": "p/{pid}/spec", "target": "specs" },
+        { "name": "qd_main", "pattern": "p/{pid}/spec/new", "target": "main" },
+        { "name": "qd_settings", "pattern": "p/{pid}/spec/library", "target": "settings" },
+        { "name": "qd_result", "pattern": "p/{pid}/spec/doc/{generatedSpecId}", "target": "result" },
+        { "name": "qd_historyDetail", "pattern": "p/{pid}/spec/versions/{requestId}", "target": "historyDetail" }
       ],
       "targets": {
+        "specs": { "viewName": "Specs", "viewId": "specs" },
         "main": { "viewName": "Main", "viewId": "main" },
         "settings": { "viewName": "Settings", "viewId": "settings" },
         "result": { "viewName": "Result", "viewId": "result" },

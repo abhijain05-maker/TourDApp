@@ -24,6 +24,7 @@ sap.ui.define(
 			onInit() {
 				this.initViewModel({ tours: [], recordings: [], loading: false, noRecording: false, error: "" });
 				this._load();
+				this.loadWhenShown("tours");
 			},
 
 			_project() {

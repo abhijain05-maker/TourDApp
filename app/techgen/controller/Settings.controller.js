@@ -17,10 +17,12 @@ sap.ui.define([
                 guidelines: [],
                 wordTemplates: []
             }), "view");
-            this.getRouter().getRoute("settings").attachPatternMatched(this._load, this);
+            this.matched("settings", function () {
+                this._load();
+            });
         },
 
-        _load: function () {
+        _load: function (bQuiet) {
             const oModel = this.getView().getModel("view");
             return this.busy("The settings could not be loaded.", async () => {
                 const [oGuidelines, oTemplates] = await Promise.all([
@@ -38,11 +40,11 @@ sap.ui.define([
                 });
                 oModel.setProperty("/guidelines", oGuidelines.value);
                 oModel.setProperty("/wordTemplates", oTemplates.value);
-            });
+            }, bQuiet);
         },
 
         onNavBack: function () {
-            this.getRouter().navTo("main");
+            this.nav("main");
         },
 
         onFileChange: function (oEvent) {

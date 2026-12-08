@@ -14,7 +14,7 @@ describe('the help of the QuickDev apps', () => {
   })
 
   // the shell (Home, dashboard, header) has few controls of its own; the areas have many
-  const APPS = { quickdev: 15, 'designer-ui5': 100, quicktest: 100, quickreview: 35 }
+  const APPS = { quickdev: 15, 'designer-ui5': 100, quicktest: 100, quickreview: 35, techgen: 18 }
 
   for (const app of Object.keys(APPS))
     it(`${app}: help.json is valid, every topic has a text, and each id is used once`, () => {

@@ -1,0 +1,332 @@
+{
+  "schemaVersion": 1,
+  "id": "techgen",
+  "title": "QuickDev specification help",
+  "options": {
+    "panelTitle": "QuickDev help",
+    "showBadges": true,
+    "buttonPosition": "none"
+  },
+  "topics": [
+    {
+      "id": "specs-skipstepbutton",
+      "title": "Skip this step",
+      "summary": "For a project without a technical specification.",
+      "text": "The dashboard and Home move on to the next step. The area stays in the menu, greyed out; **Use this step again** takes it back in.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "techgen.view.Specs",
+        "controlId": "skipStepButton",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "specs-startcard",
+      "title": "From FS to TS",
+      "summary": "What you need, and what you get.",
+      "text": "You need at least one guideline and one Word template (uploaded once, for all projects) and the functional specification. You get the technical specification in your Word template.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "techgen.view.Specs",
+        "controlId": "startCard",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "specs-addexistingbutton",
+      "title": "Add existing",
+      "summary": "A specification made in the separate TechGen app.",
+      "text": "Lists the specifications that belong to no project yet; the list is empty when there are none. The one you choose moves into this project with all its versions; it stays visible in TechGen too.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "techgen.view.Specs",
+        "controlId": "addExistingButton",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "specs-newspecbutton",
+      "title": "New specification",
+      "summary": "Write another one for this project.",
+      "text": "Opens the steps: guidelines, Word template, functional specification, details. A project can have several specifications, for example one per app or interface.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "techgen.view.Specs",
+        "controlId": "newSpecButton",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "specs-doclist",
+      "title": "Specifications",
+      "summary": "One card per document.",
+      "text": "Press the title to read the latest version and to ask for changes. **Word** downloads it, **Versions** lists all its versions.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "techgen.view.Specs",
+        "controlId": "docList",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "main-guidelinemulticombo",
+      "title": "Guidelines",
+      "summary": "The rules the specification follows.",
+      "text": "Choose one or more. Only the parts that fit the functional specification are sent to the AI.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "techgen.view.Main",
+        "controlId": "guidelineMultiCombo",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "main-wordtemplateselect",
+      "title": "Word template",
+      "summary": "The look and the sections of the document.",
+      "text": "Every section of the template is in the result. What the functional specification does not say is written as \"To be confirmed\".",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "techgen.view.Main",
+        "controlId": "wordTemplateSelect",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "main-fsuploader",
+      "title": "Functional specification",
+      "summary": "One or more files.",
+      "text": "Word (.docx), PDF with text, text, Groovy or iFlow files. A scanned PDF has no text: upload the Word file instead.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "techgen.view.Main",
+        "controlId": "fsUploader",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "main-aiselect",
+      "title": "AI",
+      "summary": "The AI that writes the specification.",
+      "text": "Google Gemini or SAP AI Core, as far as they are set up on the server.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "techgen.view.Main",
+        "controlId": "aiSelect",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "main-projectselect",
+      "title": "QuickDev project",
+      "summary": "Only in the separate TechGen app.",
+      "text": "The specification then appears in this project in QuickDev. Inside QuickDev it always belongs to the open project.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "techgen.view.Main",
+        "controlId": "projectSelect",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "main-titleinput",
+      "title": "Title",
+      "summary": "The title of the document.",
+      "text": "It is also the name of the Word file and of the card in the list.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "techgen.view.Main",
+        "controlId": "titleInput",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "main-instructionsarea",
+      "title": "Special instructions",
+      "summary": "What else the AI should know.",
+      "text": "For example \"Use managed approuter\" or \"Describe the error handling in detail\".",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "techgen.view.Main",
+        "controlId": "instructionsArea",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "result-finalizebutton",
+      "title": "Finalize",
+      "summary": "Mark this version as final.",
+      "text": "Read the document first: open points say \"To be confirmed\". You can still make a new version later.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "techgen.view.Result",
+        "controlId": "finalizeButton",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "result-docxbutton",
+      "title": "Download DOCX",
+      "summary": "The document in your Word template.",
+      "text": "Word may ask to update the table of contents when you open it.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "techgen.view.Result",
+        "controlId": "docxButton",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "result-refinementinstructionarea",
+      "title": "What should be different?",
+      "summary": "Say it in your words and name the section.",
+      "text": "For example \"Add the error codes to Error Handling\". Only the sections your instruction is about change; the others stay exactly as they are.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "techgen.view.Result",
+        "controlId": "refinementInstructionArea",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "result-resultaiselect",
+      "title": "AI for the change",
+      "summary": "Another AI can make the next version.",
+      "text": "Use it to compare two AI services on the same document. Every result is a version of its own.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "techgen.view.Result",
+        "controlId": "resultAiSelect",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "historydetail-versionlist",
+      "title": "Versions",
+      "summary": "Every version, the newest first.",
+      "text": "Each one says what was changed, added or removed. Open an older version to read it or to continue from there.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "techgen.view.HistoryDetail",
+        "controlId": "versionList",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "settings-gname",
+      "title": "Guideline",
+      "summary": "Development guidelines for specifications.",
+      "text": "Enter a name, choose the file and upload it. These guidelines are for writing specifications and shared by all projects; the rules of the code review are in **Settings › Guidelines** of the project.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "techgen.view.Settings",
+        "controlId": "gName",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "settings-guidelineuploader",
+      "title": "Guideline file",
+      "summary": "Word, PDF with text, or text.",
+      "text": "The text is split into parts; each specification uses the parts that fit.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "techgen.view.Settings",
+        "controlId": "guidelineUploader",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "settings-wordtemplateuploader",
+      "title": "Word template",
+      "summary": "The empty specification of the client, as .docx.",
+      "text": "Cover, logo, header, footer and styles are kept. The headings become the sections of the specification: use the heading styles of Word.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "techgen.view.Settings",
+        "controlId": "wordTemplateUploader",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    }
+  ]
+}

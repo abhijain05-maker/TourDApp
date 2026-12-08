@@ -54,6 +54,12 @@ sap.ui.define(
 				await this._load(true);
 			},
 
+			/** The Refresh button of QuickDev: results of other testers. A note typed just now is being saved: it is the newest. */
+			async refreshPage() {
+				await this._load();
+				if (this._selected && !this.viewModel().getProperty("/itemBusy")) await this._select(this._selected);
+			},
+
 			async _load(pickFirst) {
 				const run = await this.attempt(() => this.getApi().run(this._runId), "/busy");
 				if (!run) return;

@@ -1,4 +1,4 @@
-sap.ui.define(["quickdev/controller/BaseController", "qd/util/Format", "qd/util/Icons", "sap/ui/model/json/JSONModel"], function (BaseController, Format, Icons, JSONModel) {
+sap.ui.define(["quickdev/controller/BaseController", "qd/util/Format", "qd/util/Icons", "sap/ui/model/json/JSONModel", "quickdev/util/Areas"], function (BaseController, Format, Icons, JSONModel, Areas) {
 	"use strict";
 
 	const esc = Format.escape;
@@ -57,7 +57,13 @@ sap.ui.define(["quickdev/controller/BaseController", "qd/util/Format", "qd/util/
 			const stat = (n, label, sub, cls, go) =>
 				`<a class="qdKpi ${cls || ""}" ${go ? `data-go="${esc(go)}" href="#/${esc(go)}"` : ""}><div class="qdKpiN">${esc(String(n))}</div><div class="qdKpiL">${esc(label)}</div><div class="qdKpiS">${esc(sub)}</div></a>`;
 			const asks = [this.text("askStatus"), this.text("askReview"), this.text("askNewProject")];
-			vm.setProperty(
+			const only = this.shell().only;
+			if (only)
+				vm.setProperty(
+					"/heroHtml",
+					`<div class="qdHomeTop"><h1 class="qdHeroTitle">${esc(this.text(Areas.byKey[only].text))}</h1><p class="qdHeroLead">${esc(this.text("appHomeLead"))}</p></div>`
+				);
+			else vm.setProperty(
 				"/heroHtml",
 				`<div class="qdHero">
 					<div class="qdHeroMain">
@@ -68,14 +74,14 @@ sap.ui.define(["quickdev/controller/BaseController", "qd/util/Format", "qd/util/
 						<div class="qdAskChips">${asks.map((a) => `<button type="button" class="qdAskChip" data-ask="${esc(a)}">${esc(a)}</button>`).join("")}</div>
 					</div>
 					<div class="qdHeroFlow">
-						${["design", "review", "testing", "golive"]
+						${["spec", "design", "review", "testing", "golive"]
 							.map(
 								(k, i) =>
 									`<div class="qdFlowStep qdFlow-${k}"><span class="qdFlowNo">${i + 1}</span>${Icons.html(
-										{ design: "learning-assistant", testing: "lab", review: "inspection", golive: "flight" }[k],
+										{ spec: "document-text", design: "learning-assistant", testing: "lab", review: "inspection", golive: "flight" }[k],
 										"qdFlowIcon"
-									)}<div><div class="qdFlowTitle">${esc(this.text("area" + { design: "Design", testing: "Testing", review: "Review", golive: "GoLive" }[k]))}</div><div class="qdFlowText">${esc(
-										this.text("flow" + { design: "Design", testing: "Testing", review: "Review", golive: "GoLive" }[k])
+									)}<div><div class="qdFlowTitle">${esc(this.text("area" + { spec: "Spec", design: "Design", testing: "Testing", review: "Review", golive: "GoLive" }[k]))}</div><div class="qdFlowText">${esc(
+										this.text("flow" + { spec: "Spec", design: "Design", testing: "Testing", review: "Review", golive: "GoLive" }[k])
 									)}</div></div></div>`
 							)
 							.join("")}
@@ -106,12 +112,15 @@ sap.ui.define(["quickdev/controller/BaseController", "qd/util/Format", "qd/util/
 		},
 
 		_card(p) {
-			const go = `p/${p.ID}`;
+			const only = this.shell().only;
+			const go = only ? Areas.link(p.ID, only) : `p/${p.ID}`;
 			const pill = (area, icon, value, label, state, link) =>
-				`<a class="qdPill qdPill-${state}" data-go="${esc(link)}" href="#/${esc(link)}" title="${esc(this.text(area))}">${Icons.html(icon, "qdPillIcon")}<span class="qdPillV">${esc(
+				only && Areas.byKey[only].text !== area ? "" : `<a class="qdPill qdPill-${state}" data-go="${esc(link)}" href="#/${esc(link)}" title="${esc(this.text(area))}">${Icons.html(icon, "qdPillIcon")}<span class="qdPillV">${esc(
 					String(value)
 				)}</span><span class="qdPillL">${esc(label)}</span></a>`;
 			const d = p.design;
+			const sp = p.spec || { documents: 0 };
+			const specState = !sp.documents ? "none" : sp.final === sp.documents ? "ok" : "work";
 			const t = p.testing;
 			const r = p.review;
 			const g = p.golive;
@@ -127,6 +136,7 @@ sap.ui.define(["quickdev/controller/BaseController", "qd/util/Format", "qd/util/
 					<span class="qdStage" title="${esc(this.text("stageTooltip"))}">${esc(this.text("stage_" + p.stage))}</span>
 				</div>
 				<div class="qdPills">
+					${pill("areaSpec", "document-text", sp.documents, this.text("pillSpecs"), specState, `p/${p.ID}/spec`)}
 					${pill("areaDesign", "learning-assistant", d.tours + d.help, this.text("pillDesign"), designState, `p/${p.ID}/design`)}
 					${pill("areaTesting", "lab", t.cases ? t.passRate + "%" : 0, t.cases ? this.text("pillPass") : this.text("pillCases"), testState, `p/${p.ID}/test`)}
 					${pill("areaReview", "inspection", r.reviews, r.last ? (r.last.gate === "fail" ? this.text("pillChanges") : this.text("pillPassed")) : this.text("pillReviews"), reviewState, `p/${p.ID}/review`)}

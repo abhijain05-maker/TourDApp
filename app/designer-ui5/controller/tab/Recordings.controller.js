@@ -52,6 +52,7 @@ sap.ui.define(
 					resultType: "Success"
 				});
 				this._load();
+				this.loadWhenShown("recordings");
 			},
 
 			_project() {

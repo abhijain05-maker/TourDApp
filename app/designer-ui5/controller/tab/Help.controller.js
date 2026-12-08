@@ -20,6 +20,7 @@ sap.ui.define(
 			onInit() {
 				this.initViewModel({ topics: [], loading: false, empty: false, canAdd: false, versionText: "", error: "" });
 				this._load();
+				this.loadWhenShown("help");
 			},
 
 			_project() {

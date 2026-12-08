@@ -17,6 +17,11 @@ sap.ui.define(["quicktest/controller/BaseController"], function (BaseController)
 			this._providers();
 			this.appModel().bindProperty("/providers").attachChange(() => this._providers());
 			this._load();
+			this.getBus().subscribe("qt", "changed", this._load, this);
+		},
+
+		onExit() {
+			this.getBus().unsubscribe("qt", "changed", this._load, this);
 		},
 
 		async _load() {

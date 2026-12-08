@@ -164,7 +164,8 @@ export class TechGenService extends cds.ApplicationService {
         await log('Retrieve', 'Success', `${material.chunks.length} guideline part(s) chosen`)
         const step = (name) => inTx(() => UPDATE(GenerationRequests).set({ step: name }).where({ ID: requestId }))
         await step('writing')
-        const spec = await (material.instruction ? changeSpec : writeSpec)({ material, ai, signal: AbortSignal.timeout(9 * 60_000) })
+        // a long specification takes many calls (lib/techgen/long.js): the page shows how far it is
+        const spec = await (material.instruction ? changeSpec({ material, ai, signal: AbortSignal.timeout(9 * 60_000) }) : writeSpec({ material, ai, signal: AbortSignal.timeout(28 * 60_000), progress: (stage, done, all) => step(`${stage} ${done}/${all}`) }))
         await step('checking')
         if (spec.open?.length) notes.push(`The AI wrote nothing for these sections of the Word template: ${spec.open.join(', ')}`)
         await inTx(async () => {

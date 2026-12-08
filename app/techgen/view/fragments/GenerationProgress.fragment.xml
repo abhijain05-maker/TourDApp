@@ -31,7 +31,7 @@
                 </HBox>
             </VBox>
 
-            <Text text="This can take a few minutes. The result is also kept in History." class="tgProgressSub tgProgressFoot"/>
+            <Text text="This can take a few minutes. You find the result in the list of specifications too." class="tgProgressSub tgProgressFoot"/>
         </VBox>
     </Dialog>
 </core:FragmentDefinition>

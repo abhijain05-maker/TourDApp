@@ -73,6 +73,18 @@ sap.ui.define(
 				this._showTab(this.viewModel().getProperty("/tab"));
 			},
 
+			autoRefresh: true,
+
+			/** The Refresh button of QuickDev: the numbers and every tab that was opened (they listen to "changed"). */
+			async refreshPage() {
+				const id = this._projectId;
+				const project = await this.attempt(() => this.getApi().project(id));
+				if (!project) return false;
+				if (id !== this._projectId) return;
+				this.appModel().setProperty("/project", project);
+				this.getBus().publish("qt", "changed", { what: "refresh" });
+			},
+
 			async _refreshDash() {
 				const id = this._projectId;
 				if (!id) return;

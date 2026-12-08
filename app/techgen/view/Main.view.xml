@@ -5,7 +5,7 @@
     xmlns:u="sap.ui.unified"
     xmlns:core="sap.ui.core">
 
-    <Page id="page" title="Technical Spec Generator">
+    <Page id="page" title="Technical Spec Generator" showHeader="{= !${mode>/suite} }">
         <content>
             <VBox class="sapUiMediumMargin">
                 <Title text="Generate Technical Specification" level="H2"/>
@@ -14,10 +14,10 @@
                 <MessageStrip
                     class="sapUiSmallMarginTop"
                     visible="{= ${view>/loaded} &amp;&amp; (${view>/guidelines}.length === 0 || ${view>/wordTemplates}.length === 0) }"
-                    text="Upload at least one guideline and one Word template in Settings first."
+                    text="{= ${mode>/suite} ? 'Upload at least one guideline and one Word template first.' : 'Upload at least one guideline and one Word template in Settings first.' }"
                     type="Warning"
                     showIcon="true">
-                    <link><Link text="Open Settings" press=".onGoToSettings"/></link>
+                    <link><Link text="{= ${mode>/suite} ? 'Guidelines and templates' : 'Open Settings' }" press=".onGoToSettings"/></link>
                 </MessageStrip>
 
                 <MessageStrip
@@ -118,6 +118,18 @@
 
                             <Label text="Title" labelFor="titleInput" class="sapUiSmallMarginTop"/>
                             <Input id="titleInput" value="{view>/title}" maxLength="200" placeholder="Example: Procurement Enhancement Technical Specification"/>
+
+                            <Label text="QuickDev Project" labelFor="projectSelect" visible="{= !${mode>/suite} }" class="sapUiSmallMarginTop"/>
+                            <Select
+                                id="projectSelect"
+                                width="100%"
+                                visible="{= !${mode>/suite} }"
+                                tooltip="The specification then appears in this project in QuickDev"
+                                selectedKey="{view>/selectedProject}"
+                                change=".onProjectChange"
+                                items="{ path: 'view>/projects', templateShareable: false }">
+                                <core:Item key="{view>ID}" text="{view>name}"/>
+                            </Select>
 
                             <Label text="Project Name" labelFor="projectInput" class="sapUiSmallMarginTop"/>
                             <Input id="projectInput" value="{view>/projectName}" maxLength="150" placeholder="Example: S4 Procurement Automation"/>

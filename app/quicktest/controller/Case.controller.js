@@ -64,6 +64,15 @@ sap.ui.define(
 				if (model.getProperty("/section") === "history") this._loadVersions();
 			},
 
+			/** The Refresh button of QuickDev. Changes that are not saved stay. */
+			async refreshPage() {
+				const model = this.viewModel();
+				if (model.getProperty("/dirty")) return "unsaved";
+				await this._load();
+				if (model.getProperty("/section") === "automation") this._loadAuto();
+				if (model.getProperty("/section") === "history") this._loadVersions();
+			},
+
 			_snapshot() {
 				const m = this.viewModel();
 				const i = m.getProperty("/item");

@@ -9,7 +9,7 @@
   <script src="diag.js"></script>
   <script>
     // One product: the shell (quickdev) hosts the areas, each its own component: the designer (Design, Go-live, Files,
-    // Testing scripts), QuickTest (Testing) and QuickReview (Review, Settings). Same UI5 release as before (newest LTS).
+    // Testing scripts), QuickTest (Testing), QuickReview (Review, Settings) and TechGen (Specification). Same UI5 release as before (newest LTS).
     // Other versions: index.html?ui5=1.120 | latest
     (function () {
       var v = new URLSearchParams(location.search).get("ui5") || "1.148";
@@ -30,7 +30,8 @@
         "qd": "../qd/",
         "tourd.designer": "../designer-ui5/",
         "quicktest": "../quicktest/",
-        "quickreview": "../quickreview/"
+        "quickreview": "../quickreview/",
+        "techgen": "../techgen/"
       }));
       s.setAttribute("data-sap-ui-on-init", "module:sap/ui/core/ComponentSupport");
       s.setAttribute("data-sap-ui-oninit", "module:sap/ui/core/ComponentSupport");

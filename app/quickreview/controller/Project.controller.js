@@ -190,6 +190,18 @@ sap.ui.define(["quickreview/controller/BaseController", "quickreview/util/Format
 			this._load();
 		},
 
+		autoRefresh: true,
+
+		/** The Refresh button of QuickDev. quiet (a change in another tab): the reviews only, no requests to GitHub. */
+		async refreshPage(quiet) {
+			if (!quiet) return this._load();
+			const id = this._id;
+			const reviews = await this.getApi().reviews(id).catch(() => null);
+			if (!reviews || id !== this._id) return;
+			this.viewModel().setProperty("/reviews", reviews);
+			this._pollIfRunning();
+		},
+
 		onToggleNew() {
 			const vm = this.viewModel();
 			vm.setProperty("/showNew", !vm.getProperty("/showNew"));
