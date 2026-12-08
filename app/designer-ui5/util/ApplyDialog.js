@@ -1,4 +1,4 @@
-sap.ui.define(["sap/ui/base/Object", "sap/ui/core/Fragment", "sap/ui/model/json/JSONModel"], function (BaseObject, Fragment, JSONModel) {
+sap.ui.define(["sap/ui/base/Object", "sap/ui/core/Fragment", "sap/ui/model/json/JSONModel", "tourd/designer/util/Git"], function (BaseObject, Fragment, JSONModel, Git) {
 	"use strict";
 
 	// "Add to project": the files a tour, the wdi5 tests of a plan or the help of a help set would add or change, each as a diff,
@@ -42,10 +42,16 @@ sap.ui.define(["sap/ui/base/Object", "sap/ui/core/Fragment", "sap/ui/model/json/
 				hasEdits: false,
 				chosen: 0,
 				accept: false,
+				git: false, // the project has a Git repository: the added files can be pushed
 				confirmText: c.text("add")
 			});
 			this.dialog.setModel(this.model, "apply");
 			this.dialog.open();
+			const model = this.model;
+			Git.call(`projectInfo(projectID=${projectID})`).then(
+				(info) => model.setProperty("/git", !!(info && info.connection)),
+				() => {} // the dialog works without it
+			);
 			try {
 				if (flush) await flush(); // the plan is made from the saved version: save the working copy first
 				const plan = await (kind === "tests" ? api.previewTestApply(id) : kind === "help" ? api.previewHelpApply(id) : api.previewTourApply(id));
@@ -109,6 +115,7 @@ sap.ui.define(["sap/ui/base/Object", "sap/ui/core/Fragment", "sap/ui/model/json/
 			try {
 				const r = await (this.kind === "tests" ? api.applyTestToProject(this.id, paths, accept) : this.kind === "help" ? api.applyHelpToProject(this.id, paths, accept) : api.applyTourToProject(this.id, paths, accept));
 				m.setProperty("/done", true);
+				this.paths = r.paths || paths;
 				m.setProperty("/doneText", (r.applied ? c.text("applyDone", [r.applied, accept ? c.text("applyAndAccepted") : ""]) : c.text("applyNothing", [NOUN[this.kind]])) + " " + c.text("applyReview"));
 				c.getBus().publish("tourd", "changed", { what: "files" });
 				c.getBus().publish("tourd", "projectChanged");
@@ -117,6 +124,13 @@ sap.ui.define(["sap/ui/base/Object", "sap/ui/core/Fragment", "sap/ui/model/json/
 			} finally {
 				m.setProperty("/busy", false);
 			}
+		},
+
+		/** Commits what was just added (the person can still choose other files). */
+		onApplyPush() {
+			this.dialog.close();
+			this.git = this.git || new Git(this.controller, () => this.projectID, () => this.controller.getBus().publish("tourd", "changed", { what: "files" }));
+			this.git.push({ message: this.controller.text("gitMessage_" + this.kind), paths: this.paths });
 		},
 
 		onApplyWorkspace() {

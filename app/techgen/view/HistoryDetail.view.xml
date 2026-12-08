@@ -1,0 +1,128 @@
+<mvc:View
+    controllerName="techgen.controller.HistoryDetail"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+    <Page
+        id="historyDetailPage"
+        title="{detail>/headerTitle}"
+        showNavButton="true"
+        navButtonPress=".onNavBack">
+
+        <!-- Header Actions -->
+        <headerContent>
+            <Button
+                text="Delete All"
+                icon="sap-icon://delete"
+                type="Transparent"
+                tooltip="Delete complete history"
+                press=".onDeleteAllPress" />
+        </headerContent>
+
+        <content>
+            <VBox class="sapUiMediumMargin">
+
+                <!-- Top Section -->
+                <VBox class="sapUiSmallMarginBottom">
+                    <Title text="{detail>/headerTitle}" level="H2" />
+                    <Text text="{detail>/headerSubtitle}" />
+                </VBox>
+
+                <!-- Summary Chips -->
+                <HBox wrap="Wrap" class="sapUiSmallMarginBottom">
+                    <ObjectStatus
+                        text="{= 'Versions: ' + ${detail>/versionCount} }"
+                        state="Information"
+                        class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />
+
+                    <ObjectStatus
+                        text="{= 'Module: ' + ${detail>/moduleName} }"
+                        state="None"
+                        class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />
+
+                    <ObjectStatus
+                        text="{= 'App Type: ' + ${detail>/applicationType} }"
+                        state="None"
+                        class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />
+                </HBox>
+
+                <MessageStrip
+                    text="{= 'The last generation failed: ' + ${detail>/errorMessage} }"
+                    visible="{= !!${detail>/errorMessage} }"
+                    type="Error"
+                    showIcon="true"
+                    class="sapUiSmallMarginBottom" />
+
+                <!-- Version List -->
+                <List
+                    id="versionList"
+                    items="{detail>/versions}"
+                    noDataText="No versions found"
+                    growing="true">
+
+                    <CustomListItem>
+                        <VBox class="sapUiSmallMargin">
+
+                            <!-- Version Header -->
+                            <HBox justifyContent="SpaceBetween" alignItems="Start" wrap="Wrap">
+                                <VBox class="sapUiTinyMarginBottom">
+                                    <Title text="{= 'Version ' + ${detail>versionLabel} }" level="H4" />
+                                    <Text text="{detail>summary}" wrapping="true" />
+                                </VBox>
+
+                                <HBox wrap="Wrap" alignItems="Center">
+                                    <ObjectStatus
+                                        text="{detail>status}"
+                                        state="{detail>statusState}"
+                                        class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />
+
+                                    <ObjectStatus
+                                        text="{= ${detail>isLatest} ? 'Latest' : 'Previous'}"
+                                        state="{= ${detail>isLatest} ? 'Success' : 'None'}"
+                                        class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />
+
+                                   
+                                </HBox>
+                            </HBox>
+
+                            <!-- Preview -->
+                            <Text
+                                class="sapUiSmallMarginTop"
+                                text="{detail>preview}"
+                                wrapping="true" />
+
+                            <!-- Footer Actions -->
+                            <HBox
+                                justifyContent="SpaceBetween"
+                                alignItems="Center"
+                                class="sapUiSmallMarginTop"
+                                wrap="Wrap">
+
+                                <Text text="{= 'Updated: ' + ${detail>updatedAtText} }" />
+
+                                <HBox wrap="Wrap" alignItems="Center">
+                                    <Button
+                                        text="Open This Version"
+                                        type="Emphasized"
+                                        icon="sap-icon://navigation-right-arrow"
+                                        press=".onOpenVersion"
+                                        class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />
+
+                                    <Button
+                                        icon="sap-icon://delete"
+                                        type="Transparent"
+                                        tooltip="Delete this version"
+                                        press=".onDeleteVersionPress"
+                                        class="sapUiTinyMarginBottom" />
+                                </HBox>
+                            </HBox>
+
+                        </VBox>
+                    </CustomListItem>
+                </List>
+
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

@@ -7,6 +7,9 @@
 				<MessageStrip id="applyDone" type="Success" showIcon="true" text="{apply>/doneText}" visible="{= !!${apply>/doneText}}">
 					<link><Link id="applyOpenWorkspace" text="{i18n>applyOpenWorkspace}" press=".onApplyWorkspace" /></link>
 				</MessageStrip>
+				<HBox visible="{= !!${apply>/done} &amp;&amp; !!${apply>/git}}">
+					<Button id="applyPush" text="{i18n>gitPush}" icon="sap-icon://upload-to-cloud" type="Emphasized" press=".onApplyPush" />
+				</HBox>
 				<MessageStrip id="applyBlocked" type="Error" showIcon="true" text="{apply>/blockedText}" visible="{= !!${apply>/blockedText}}" />
 				<VBox items="{apply>/blocking}" renderType="Bare">
 					<MessageStrip type="Error" showIcon="true" text="{apply>message}" class="sapUiTinyMarginBottom" />

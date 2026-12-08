@@ -1,0 +1,26 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<Dialog id="gitBranchDialog" title="{i18n>gitBranchTitle}" contentWidth="32rem" stretchOnPhone="true">
+		<content>
+			<VBox class="sapUiSmallMargin tourdStack tourdGap" renderType="Bare">
+				<MessageStrip id="gitBranchError" type="Error" showIcon="true" text="{git>/error}" visible="{= !!${git>/error}}" />
+				<Text text="{i18n>gitBranchIntro}" class="tourdMuted" />
+				<SearchField id="gitBranchSearch" placeholder="{i18n>gitBranchSearch}" liveChange=".onGitBranchSearch" />
+				<BusyIndicator size="1.5rem" visible="{git>/loading}" />
+				<BusyIndicator size="1rem" text="{git>/progress}" visible="{git>/busy}" />
+				<ScrollContainer vertical="true" height="16rem">
+					<List id="gitBranches" items="{git>/shown}" noDataText="{i18n>gitNoBranch}">
+						<StandardListItem title="{git>name}" icon="{= ${git>current} ? 'sap-icon://accept' : 'sap-icon://tree'}" info="{= ${git>current} ? ${i18n>gitCurrent} : ${git>isDefault} ? ${i18n>gitDefault} : ''}" type="{= ${git>current} ? 'Inactive' : 'Active'}" press=".onGitSwitch" />
+					</List>
+				</ScrollContainer>
+				<VBox renderType="Bare" visible="{git>/canPush}">
+					<Label text="{= ${i18n>gitNewFrom} + ' ' + ${git>/current}}" labelFor="gitBranchName" />
+					<HBox>
+						<Input id="gitBranchName" value="{git>/name}" valueLiveUpdate="true" placeholder="feature/guided-tour" class="tourdGrow sapUiTinyMarginEnd" />
+						<Button id="gitBranchCreate" text="{i18n>gitCreateBranch}" icon="sap-icon://add" enabled="{= !!${git>/name} &amp;&amp; !${git>/busy}}" press=".onGitCreateBranch" />
+					</HBox>
+				</VBox>
+			</VBox>
+		</content>
+		<endButton><Button text="{i18n>close}" press=".onGitClose" /></endButton>
+	</Dialog>
+</core:FragmentDefinition>

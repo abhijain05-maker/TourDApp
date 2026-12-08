@@ -1884,8 +1884,27 @@ a.qdAgKpi:hover {
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
-.qdAgentContext[hidden] {
+.qdAgentContext[hidden],
+.qdAgentAdded[hidden],
+.qdAskPill[hidden] {
 	display: none;
+}
+.qdAgentContext > span:not(.qdIco) {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.qdAgentRead {
+	flex: none;
+	border: 0;
+	background: transparent;
+	color: var(--qd-faint);
+	font: inherit;
+	cursor: pointer;
+}
+.qdAgentRead[aria-pressed="true"] {
+	color: var(--qd-accent);
 }
 .qdAgentComposer {
 	display: flex;
@@ -1898,7 +1917,7 @@ a.qdAgKpi:hover {
 	background: var(--qd-surface);
 	transition: border-color 0.15s, box-shadow 0.15s;
 }
-.qdAgentContext:not([hidden]) + .qdAgentComposer {
+.qdAgentContext:not([hidden]) ~ .qdAgentComposer {
 	border-top-left-radius: 0;
 	border-top-right-radius: 0;
 }
@@ -2134,4 +2153,90 @@ a.qdAgKpi:hover {
 }
 .qdCodeState {
 	overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------------ "Ask AI": things of the page in the chat */
+.qdAgentAdded {
+	margin: 0 1rem;
+	padding: 0.45rem 0.6rem;
+	background: var(--qd-surface-2);
+}
+.qdAgentAdded .qdAgentOptions {
+	margin-top: 0.4rem;
+}
+.qdAgentChips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.3rem;
+}
+.qdAgentChip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	max-width: 100%;
+	padding: 0.15rem 0.5rem;
+	border: 1px solid var(--qd-border-strong);
+	border-radius: 999px;
+	background: var(--qd-surface);
+	color: var(--qd-text);
+	font-size: 0.75rem;
+}
+.qdAgentChip > span:not(.qdIco) {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.qdAgentChip button {
+	border: 0;
+	padding: 0 0.1rem;
+	background: transparent;
+	color: var(--qd-muted);
+	cursor: pointer;
+}
+.qdAgentUserCol {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 0.3rem;
+	max-width: 100%;
+	min-width: 0;
+}
+.qdAgentPick {
+	align-self: center;
+	margin-left: -0.4rem;
+}
+a.qdAgAct {
+	text-decoration: none;
+}
+.qdAskPill {
+	position: fixed;
+	z-index: 1000;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	height: 1.5rem;
+	padding: 0 0.6rem;
+	border: 0;
+	border-radius: 999px;
+	background: var(--qd-gradient);
+	color: #fff;
+	font: 600 0.75rem/1 "72", "72full", Arial, sans-serif;
+	box-shadow: 0 2px 8px rgba(16, 24, 40, 0.3);
+	cursor: pointer;
+}
+.qdAskPill:hover {
+	filter: brightness(1.08);
+}
+body.qdPicking .qdPages,
+body.qdPicking .qdPages * {
+	cursor: crosshair !important;
+}
+.qdPickMark {
+	outline: 2px solid var(--qd-accent) !important;
+	outline-offset: 1px;
+}
+@media print {
+	.qdAskPill {
+		display: none;
+	}
 }

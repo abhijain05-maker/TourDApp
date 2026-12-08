@@ -12,12 +12,60 @@
       "id": "tab-workspace-pullgit",
       "title": "Pull from Git",
       "summary": "Get the files of the connected repository again.",
-      "text": "Reads the branch and folder set in **Settings** from the Git repository and replaces the files of the project with them. Changes made here that are not in Git are lost, so QuickDev asks first when there are some. In production the files come from Git; an upload is for a demo.",
+      "text": "Reads the branch and folder of the project from the Git repository. Changes made here that are not pushed yet are kept; when a file was changed here **and** in Git, QuickDev asks whose version stays. In production the files come from Git; an upload is for a demo.",
       "note": "",
       "links": [],
       "target": {
         "viewName": "tourd.designer.view.tab.Workspace",
         "controlId": "pullGit",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-workspace-branchgit",
+      "title": "Branch",
+      "summary": "The branch the project works on.",
+      "text": "Press it to switch to another branch (changes not pushed yet come along) or to create a new one.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Workspace",
+        "controlId": "branchGit",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-workspace-pushgit",
+      "title": "Commit and push",
+      "summary": "Send your changes back to Git.",
+      "text": "Lists the files Git does not have yet: tours, help, tests and edits. Choose the files, write a message, and push to the **current branch** or to a **new branch**, with a pull request if you like. The token in **Settings** must be allowed to write.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Workspace",
+        "controlId": "pushGit",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "tab-workspace-moregit",
+      "title": "More Git actions",
+      "summary": "Pull request, history, repository.",
+      "text": "Create a pull request from the current branch, see its latest commits, open the repository or the Git settings, or discard your changes and pull again.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "tourd.designer.view.tab.Workspace",
+        "controlId": "moreGit",
         "fallbacks": []
       },
       "meta": {

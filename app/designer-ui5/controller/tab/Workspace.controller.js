@@ -1,6 +1,6 @@
 sap.ui.define(
-	["tourd/designer/controller/BaseController", "tourd/designer/util/Tree", "sap/ui/model/json/JSONModel", "sap/ui/Device"],
-	function (BaseController, Tree, JSONModel, Device) {
+	["tourd/designer/controller/BaseController", "tourd/designer/util/Tree", "tourd/designer/util/Git", "sap/ui/model/json/JSONModel", "sap/ui/Device"],
+	function (BaseController, Tree, Git, JSONModel, Device) {
 		"use strict";
 
 		// CodeMirror (editor, diff) and the upload readers (folder, zip, files) come from the same bundle.
@@ -43,8 +43,10 @@ sap.ui.define(
 					repo: null, // the project's Git repository (ReviewService), null: none
 					repoLoaded: false,
 					repoHtml: "",
-					pulling: false
+					pulling: false,
+					git: { count: 0, text: "", state: "None" } // what Git does not have yet, and whether it has something newer
 				});
+				this._git = new Git(this, () => this._project().ID, () => this._gitChanged());
 				this._onUnload = (e) => {
 					if (Object.keys(this._drafts).length) e.preventDefault();
 				};
@@ -155,19 +157,12 @@ sap.ui.define(
 
 			// ---- the files from Git ----
 
-			async _review(path, body) {
-				const res = await fetch("/odata/v4/review/" + path, body ? { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body), credentials: "same-origin" } : { headers: { Accept: "application/json" }, credentials: "same-origin" });
-				const data = await res.json().catch(() => null);
-				if (!res.ok) throw new Error((data && data.error && data.error.message) || res.statusText);
-				return data && typeof data.value === "string" ? JSON.parse(data.value) : data && data.value;
-			},
-
 			async _loadRepo() {
 				const model = this.viewModel();
 				const id = this._project().ID;
 				let info;
 				try {
-					info = await this._review(`projectInfo(projectID=${id})`);
+					info = await Git.call(`projectInfo(projectID=${id})`);
 				} catch (e) {
 					return; // the files work without it
 				}
@@ -187,6 +182,86 @@ sap.ui.define(
 				);
 				clearTimeout(this._repoPoll);
 				if (s && s.status === "running") this._repoPoll = setTimeout(() => this._afterPull(), 1500);
+				else this._loadGit(c);
+				// "commit and push" from another page (#/p/…/files?push=1)
+				if (c && /[?&]push=1\b/.test(window.location.hash)) {
+					window.history.replaceState(null, "", window.location.hash.replace(/[?&]push=1\b/, ""));
+					this._git.push();
+				}
+			},
+
+			/** What Git does not have yet. Not asked without a token: GitHub allows only a few such requests an hour. */
+			async _loadGit(c) {
+				const model = this.viewModel();
+				const none = { count: 0, text: "", state: "None" };
+				if (!c || !c.sync || c.access !== "token") return model.setProperty("/git", none);
+				try {
+					const id = this._project().ID;
+					const s = await Git.call(`gitStatus(projectID=${id})`);
+					if (id !== this._project().ID) return;
+					const n = s.changes.length;
+					const text = [n ? this.text("gitStateChanges", [n]) : "", s.behind ? this.text("gitStateBehind") : ""].filter(Boolean).join(" · ") || (s.pulled ? this.text("gitStateClean") : "");
+					model.setProperty("/git", { count: n, text, state: n || s.behind ? "Warning" : "Success" });
+				} catch (e) {
+					model.setProperty("/git", { count: 0, text: this.errorMessage(e), state: "Error" });
+				}
+			},
+
+			/** A pull, push or switch changed the files: the open texts are read again. */
+			async _gitChanged() {
+				await this._refresh("manifest");
+				const active = this.viewModel().getProperty("/active");
+				if (active) this._activate(active);
+			},
+
+			/** Git works with saved files only. */
+			_saved() {
+				if (!Object.keys(this._drafts).length) return true;
+				this.toast(this.text("gitSaveFirst"));
+				return false;
+			},
+
+			async _pull(keep) {
+				const model = this.viewModel();
+				model.setProperty("/error", "");
+				model.setProperty("/pulling", true);
+				try {
+					await this._git.pull(keep);
+				} catch (e) {
+					model.setProperty("/error", e.message);
+				} finally {
+					model.setProperty("/pulling", false);
+					this._loadRepo();
+				}
+			},
+
+			onPullGit() {
+				if (this._saved()) return this._pull(true);
+			},
+
+			async onDiscardPull() {
+				if (!this._saved()) return;
+				if (await this.confirm(this.text("gitDiscardText"), this.text("gitDiscard"), this.text("gitDiscard"))) return this._pull(false);
+			},
+
+			onPushGit() {
+				if (this._saved()) this._git.push();
+			},
+
+			onBranchGit() {
+				if (this._saved()) this._git.branches();
+			},
+
+			onPullRequest() {
+				this._git.pullRequest();
+			},
+
+			onHistory() {
+				this._git.history(this.viewModel().getProperty("/repo/branch"));
+			},
+
+			onOpenRepo() {
+				window.open(this.viewModel().getProperty("/repo/webUrl"), "_blank", "noopener");
 			},
 
 			async _afterPull() {
@@ -198,21 +273,6 @@ sap.ui.define(
 					if (s && s.status === "ok") this.toast(s.text);
 					await this._load();
 				}
-			},
-
-			async onPullGit() {
-				const repo = this.viewModel().getProperty("/repo");
-				if (!repo) return;
-				const changed = this.viewModel().getProperty("/changeCount");
-				if (changed && !(await this.confirm(this.text("wsPullConfirm", [changed]), this.text("wsPullGit")))) return;
-				try {
-					await this._review("syncFiles", { projectID: this._project().ID });
-				} catch (e) {
-					this.viewModel().setProperty("/error", e.message);
-					return;
-				}
-				this.viewModel().setProperty("/pulling", true);
-				this._loadRepo();
 			},
 
 			onConnectGit() {

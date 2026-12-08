@@ -40,3 +40,4 @@ gen-check/
 
 # QuickReview: local key that encrypts the stored Git tokens (srv/lib/review/secret.js)
 .quickreview.key
+TechGenBackup/TechGen-main.zip

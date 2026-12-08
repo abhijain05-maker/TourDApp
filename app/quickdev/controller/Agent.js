@@ -1,4 +1,4 @@
-sap.ui.define(["qd/util/Icons"], function (Icons) {
+sap.ui.define(["qd/util/Icons", "quickdev/util/PageReader"], function (Icons, PageReader) {
 	"use strict";
 
 	// QuickDev Agent: the chat panel on the right of the shell (VBox "agentPanel" of App.view.xml).
@@ -7,6 +7,8 @@ sap.ui.define(["qd/util/Icons"], function (Icons) {
 	// options to click and the confirm cards of changes, and carries out what the agent does in the browser.
 
 	const STORE = "quickdev.agent.chat";
+	const READ_KEY = "quickdev.agent.readPage";
+	const MAX_ADDED = 6;
 	const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 	/** The markdown the agent writes: **bold**, *italic*, `code`, "- " lists, "### " headings, | tables |, line breaks. */
@@ -68,6 +70,7 @@ sap.ui.define(["qd/util/Icons"], function (Icons) {
 	/** A button of a block: it asks the agent the next thing, or opens a page. */
 	function actionHtml(a) {
 		if (!a || !a.label) return "";
+		if (typeof a.href === "string" && /^https?:\/\//i.test(a.href)) return `<a class="qdAgAct" href="${esc(a.href)}" target="_blank" rel="noopener">${esc(a.label)}</a>`;
 		const data = typeof a.go === "string" ? `data-go="${esc(a.go)}"` : a.ask ? `data-say="${esc(a.ask)}"` : "";
 		return data ? `<button type="button" class="qdAgAct${a.primary ? " qdAgActPrimary" : ""}" ${data}>${esc(a.label)}</button>` : "";
 	}
@@ -141,7 +144,10 @@ sap.ui.define(["qd/util/Icons"], function (Icons) {
 		list_test_cases: "agStepCases",
 		list_runs: "agStepRuns",
 		readiness_status: "agStepReadiness",
-		cutover_status: "agStepCutover"
+		cutover_status: "agStepCutover",
+		cutover_tasks: "agStepTasks",
+		readiness_items: "agStepChecklist",
+		git_status: "agStepGit"
 	};
 
 	function Agent(app) {
@@ -150,6 +156,13 @@ sap.ui.define(["qd/util/Icons"], function (Icons) {
 		this.history = []; // what the server needs to go on (the model's view of the conversation)
 		this.expect = null; // the question the agent without AI asked
 		this.busy = false;
+		this.added = []; // things of the page the user added with "Ask AI": { title, where, text, data }
+		this.readPage = true; // the agent sees the values of the open page
+		try {
+			this.readPage = localStorage.getItem(READ_KEY) !== "0";
+		} catch (e) {
+			/* on */
+		}
 		this._restore();
 		this._build();
 		const panel = app.byId("agentPanel");
@@ -180,7 +193,9 @@ sap.ui.define(["qd/util/Icons"], function (Icons) {
 				</header>
 				<div class="qdAgentBody" role="log" aria-live="polite"></div>
 				<div class="qdAgentContext"></div>
+				<div class="qdAgentAdded" hidden></div>
 				<form class="qdAgentComposer">
+					<button type="button" class="qdAgentIconBtn qdAgentPick" data-act="pick" title="${esc(this.t("agPick"))}" aria-label="${esc(this.t("agPick"))}">${Icons.html("add")}</button>
 					<textarea rows="1" placeholder="${esc(this.t("agPlaceholder"))}" aria-label="${esc(this.t("agPlaceholder"))}"></textarea>
 					<button type="submit" class="qdAgentSend" title="${esc(this.t("agSend"))}">${Icons.html("paper-plane")}</button>
 				</form>
@@ -251,8 +266,38 @@ sap.ui.define(["qd/util/Icons"], function (Icons) {
 			}
 			const where = this.app.crumbText(loc) || this.t("areaOverview");
 			el.hidden = false;
-			el.innerHTML = `${Icons.html("folder-blank")}<span>${esc(this.t("agContext", [project.name, where]))}</span>`;
+			el.innerHTML = `${Icons.html("folder-blank")}<span>${esc(this.t("agContext", [project.name, where]))}</span><button type="button" class="qdAgentRead" data-act="read" aria-pressed="${this.readPage}" title="${esc(this.t("agReadTip"))}">${Icons.html(this.readPage ? "show" : "hide")} ${esc(this.t(this.readPage ? "agReadOn" : "agReadOff"))}</button>`;
 			if (!this.items.length) this._renderAll();
+		},
+
+		// ------------------------------------------------------------ things added from the page
+
+		/** Adds something of the page to the next question ("Ask AI"). */
+		add(item) {
+			if (!item || !(item.text || Object.keys(item.data || {}).length)) return;
+			this.added = this.added.filter((a) => a.title !== item.title || a.text !== item.text).concat(item).slice(-MAX_ADDED);
+			this._renderAdded();
+			this.focus();
+		},
+
+		_renderAdded() {
+			const el = this.root.querySelector(".qdAgentAdded");
+			el.hidden = !this.added.length;
+			el.innerHTML = this.added.length
+				? `<div class="qdAgentChips">${this.added
+						.map((a, i) => `<span class="qdAgentChip" title="${esc(a.where)}">${Icons.html("attachment")}<span>${esc(a.title)}</span><button type="button" data-drop="${i}" title="${esc(this.t("agDrop"))}" aria-label="${esc(this.t("agDrop"))}">${Icons.html("decline")}</button></span>`)
+						.join("")}</div><div class="qdAgentOptions">${["agAskExplain", "agAskHow", "agAskRisk"].map((k) => `<button type="button" class="qdAgentOption" data-say="${esc(this.t(k))}">${esc(this.t(k))}</button>`).join("")}</div>`
+				: "";
+		},
+
+		_toggleRead() {
+			this.readPage = !this.readPage;
+			try {
+				localStorage.setItem(READ_KEY, this.readPage ? "1" : "0");
+			} catch (e) {
+				/* for this visit only */
+			}
+			this._renderContext();
 		},
 
 		_suggestions() {
@@ -329,7 +374,10 @@ sap.ui.define(["qd/util/Icons"], function (Icons) {
 		},
 
 		_itemHtml(it, i) {
-			if (it.who === "user") return `<div class="qdAgentMsg qdAgentMsgUser"><div class="qdAgentBubble">${esc(it.text)}</div></div>`;
+			if (it.who === "user") {
+				const added = (it.added || []).map((t) => `<span class="qdAgentChip">${Icons.html("attachment")}<span>${esc(t)}</span></span>`).join("");
+				return `<div class="qdAgentMsg qdAgentMsgUser"><div class="qdAgentUserCol">${added ? `<div class="qdAgentChips">${added}</div>` : ""}<div class="qdAgentBubble">${esc(it.text)}</div></div></div>`;
+			}
 			const last = i === this.items.length - 1;
 			const steps = (it.steps || []).length
 				? `<div class="qdAgentSteps">${Icons.html("search")}<span>${esc(this.t("agLooked"))}</span>${[...new Set(it.steps.map((s) => s.tool))]
@@ -356,10 +404,16 @@ sap.ui.define(["qd/util/Icons"], function (Icons) {
 		},
 
 		_click(e) {
-			const el = e.target.closest("[data-act],[data-say],[data-confirm],[data-cancel],[data-go]");
+			const el = e.target.closest("[data-act],[data-say],[data-confirm],[data-cancel],[data-go],[data-drop]");
 			if (!el) return;
 			e.preventDefault();
 			if (el.dataset.go !== undefined) return this._act([{ type: "go", hash: el.dataset.go }]);
+			if (el.dataset.drop !== undefined) {
+				this.added.splice(Number(el.dataset.drop), 1);
+				return this._renderAdded();
+			}
+			if (el.dataset.act === "pick") return this.app.pickForAgent();
+			if (el.dataset.act === "read") return this._toggleRead();
 			if (el.dataset.act === "close") return this.app.onAgent();
 			if (el.dataset.act === "new") return this.reset();
 			if (el.dataset.act === "stop") return this._stop();
@@ -374,6 +428,8 @@ sap.ui.define(["qd/util/Icons"], function (Icons) {
 			this.items = [];
 			this.history = [];
 			this.expect = null;
+			this.added = [];
+			this._renderAdded();
 			this._save();
 			this._renderAll();
 			this.input.focus();
@@ -383,7 +439,18 @@ sap.ui.define(["qd/util/Icons"], function (Icons) {
 			const { loc } = this._loc();
 			// the page's own errors (diag.js): the agent troubleshoots what never reached the server
 			const pageErrors = window.qdDiag ? window.qdDiag.recent(15) : [];
-			return { projectID: loc.pid || null, area: loc.page === "home" ? "home" : loc.area || "", section: loc.section || "", pageErrors };
+			return { projectID: loc.pid || null, area: loc.page === "home" ? "home" : loc.area || "", section: loc.section || "", pageErrors, page: this._page() };
+		},
+
+		/** The values the user sees (PageReader), unless reading is switched off. */
+		_page() {
+			if (!this.readPage) return "";
+			try {
+				const page = this.app.byId("pages").getCurrentPage();
+				return PageReader.page(page && page.getDomRef());
+			} catch (e) {
+				return ""; // a question without the page is better than none
+			}
 		},
 
 		async send(text) {
@@ -393,9 +460,12 @@ sap.ui.define(["qd/util/Icons"], function (Icons) {
 			this._grow();
 			// an open card that was not answered counts as cancelled
 			for (const it of this.items) if (it.card && (!it.state || it.state === "open")) it.state = "cancelled";
-			this.items.push({ who: "user", text });
+			const context = Object.assign(this._context(), { attachments: this.added });
+			this.items.push({ who: "user", text, added: this.added.map((a) => a.title) });
+			this.added = [];
+			this._renderAdded();
 			this._run("agThinking", async () => {
-				let r = await this.app.shell().api.agent({ text, history: this.history, context: this._context(), expect: this.expect });
+				let r = await this.app.shell().api.agent({ text, history: this.history, context, expect: this.expect });
 				// with AI the turn runs on the server in the background
 				if (r.job) {
 					try {
@@ -467,9 +537,40 @@ sap.ui.define(["qd/util/Icons"], function (Icons) {
 				if (a.type === "go" && typeof a.hash === "string") this.app.go(a.hash);
 				else if (a.type === "recorder") this.app.onRecorder();
 				else if (a.type === "help") this.app.showHelp();
+				else if (a.type === "git" && a.projectID) this._watchGit(a.projectID);
+				else if (a.type === "reload") this.app.reloadArea(a.what);
 			}
 			// on a phone the panel covers the page: get out of the way when the agent opened one
 			if ((actions || []).some((a) => a && a.type === "go") && this.app.appModel().getProperty("/phone")) this.app.onAgent();
+		},
+
+		/** A pull, push or branch switch runs on the server: the chat says how it ended. */
+		async _watchGit(projectID) {
+			const say = (item) => {
+				this.items.push(Object.assign({ who: "agent", options: [] }, item));
+				// the model hears about it with the next question
+				this.history.push({ role: "user", content: `[Git result] ${item.text}` });
+				this._save();
+				this._renderAll();
+			};
+			try {
+				for (let i = 0; i < 400; i++) {
+					await new Promise((r) => setTimeout(r, 1000));
+					const job = await this.app.shell().api.gitJob(projectID);
+					if (job && job.status === "running") continue;
+					this.app.reloadArea("files");
+					if (!job) return;
+					if (job.status === "failed") {
+						const blocks = (job.conflicts || []).length ? [{ type: "card", icon: "alert", tone: "warn", title: this.t("agGitConflict"), actions: [{ label: this.t("agGitFiles"), go: `p/${projectID}/files`, primary: true }] }] : [];
+						return say({ text: job.text, error: true, blocks });
+					}
+					const r = job.result || {};
+					const actions = [r.url ? { label: this.t("agGitCommit"), href: r.url } : null, r.pull && r.pull.url ? { label: this.t("agGitPull", [r.pull.number]), href: r.pull.url } : null].filter(Boolean);
+					return say({ text: [job.text + "."].concat((r.notes || []).map((n) => "- " + n)).join("\n"), blocks: actions.length ? [{ type: "card", icon: "accept", tone: "ok", title: r.branch, actions }] : [] });
+				}
+			} catch (e) {
+				say({ text: this.t("agError", [e.message]), error: true });
+			}
 		},
 
 		// ------------------------------------------------------------ kept for the session (a reload keeps the chat)

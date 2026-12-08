@@ -258,9 +258,12 @@ export function registerWorkspace(srv, { project, rebuildInventory, guarded }) {
       .where({ project_ID: projectID })
     let accepted = 0
     const kinds = new Set()
+    // the files come from Git: a removed file stays listed until it is pushed, or Git would never hear of it
+    const fromGit = rows.some((r) => r.deleted) && !!(await SELECT.one.from('review.Connections').columns('ID').where({ project_ID: projectID, syncedSha: { '!=': null } }))
     for (const r of rows) {
       if ((ids && !ids.has(r.ID)) || (paths && !paths.has(r.path))) continue
       if (r.deleted) {
+        if (fromGit) continue
         await DELETE.from(Sources).where({ ID: r.ID })
       } else if (!r.baseHash || r.hash !== r.baseHash) {
         await UPDATE(Sources).set({ base: null, baseHash: r.hash, edited: false }).where({ ID: r.ID })
@@ -295,6 +298,35 @@ export function registerWorkspace(srv, { project, rebuildInventory, guarded }) {
     await UPDATE(Sources).set(changes).where({ ID: existing.ID })
     return { ...existing, ...changes }
   }
+
+  // ---- for git-sync.js only (not in the service model, so no HTTP request reaches them) ----
+
+  /** After a pull: the changes made here are put back on top of the new files. */
+  srv.on('gitRestore', async (req) => {
+    const { projectID, files } = req.data
+    for (const f of files) {
+      const existing = await SELECT.one.from(Sources).where({ project_ID: projectID, path: f.path })
+      if (f.deleted) {
+        if (existing) await removeRow(existing)
+      } else if (!existing) await insertFile(req, projectID, f.path, f.content, f.binary, 'created')
+      else {
+        const { size, hash } = prepare(req, f.path, f.content, f.binary)
+        if (hash !== existing.hash) await UPDATE(Sources).set({ content: f.content, binary: !!f.binary, size, hash, base: existing.content, edited: true }).where({ ID: existing.ID })
+      }
+    }
+    await rebuildInventory(projectID)
+    return files.length
+  })
+
+  /** After a push: what was pushed is what the project starts from; a file edited meanwhile stays a change. */
+  srv.on('gitPushed', async (req) => {
+    for (const f of req.data.files) {
+      const where = { project_ID: req.data.projectID, path: f.path }
+      if (f.deleted) await DELETE.from(Sources).where({ ...where, deleted: true })
+      else await UPDATE(Sources).set({ base: null, baseHash: f.hash, edited: false }).where({ ...where, hash: f.hash, deleted: false })
+    }
+    return req.data.files.length
+  })
 
   srv.on('getChanges', async (req) => {
     await project(req, req.data.projectID, ['ID'])

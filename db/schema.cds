@@ -11,7 +11,7 @@ entity Projects : cuid, managed {
   inventory   : LargeString;
   parseStatus : String(20) default 'empty'; // empty | ok | warnings
   skipped     : LargeString;                // JSON: files that were left out of the import and why
-  skipSteps   : String(100);                // steps of the dashboard this project does without: design,review,testing,golive
+  skipSteps   : String(100);                // steps of the dashboard this project does without: spec,design,review,testing,golive
   sources     : Composition of many Sources on sources.project = $self;
   recordings  : Composition of many Recordings on recordings.project = $self;
   tours       : Composition of many Tours on tours.project = $self;

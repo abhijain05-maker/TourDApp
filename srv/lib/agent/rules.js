@@ -2,10 +2,13 @@
 // with patterns and uses the same tools and confirm cards as the AI loop. A question it asks back is remembered in
 // `expect`, which the browser sends with the next message. How-to questions are answered from the QuickDev guide.
 import { createViews, projectCard } from './views.js'
+import { readableData } from './page.js'
 
 const today = () => new Date().toISOString().slice(0, 10)
 
 const AREA_WORDS = [
+  [/\bword templates?\b/, 'spec', 'library'],
+  [/\b(spec(ification)?s?|techgen)\b/, 'spec', ''],
   [/\b(record(ing)?s?)\b/, 'design', 'recordings'],
   [/\btours?\b/, 'design', 'tours'],
   [/\bhelp (texts?|topics?)\b|\bin-app help\b/, 'design', 'help'],
@@ -68,10 +71,15 @@ export function intentOf(text) {
   if (/\b(server (health|status|state)|health of the server|is the server (up|running|ok|down))\b/.test(t)) return { intent: 'health' }
   if (/\b(recent|latest|last|show|list|any)\b.*\berrors?\b|^errors?\b/.test(t)) return { intent: 'errors' }
   if (TROUBLE.test(t) && !/^how (is|are)\b/.test(t)) return { intent: 'troubleshoot' }
+  if (/^(which|what|show|list)\b.*\btasks?\b.*\b(owner|open|blocked|running|planned|left|next|done)\b/.test(t)) return { intent: 'cutoverTasks' }
   // a question about how QuickDev works: the guide answers it
   if (/^(how|what|why|where|when|which|can i|is there|does|do i|explain)\b/.test(t) && !/^how (is|are)\b/.test(t) && !/\b(stand|status|progress|next|attention|blocked|doing|failing)\b/.test(t)) return { intent: 'docs' }
   if (/\b(create|new|add|start|set up|setup)\b.*\bprojects?\b/.test(t))
     return { intent: 'createProject', name: (quoted || named?.replace(/\s+(from|with)\s+\S+.*$/i, '') || repo?.name || '').replace(/[."]+$/, '').trim(), repo }
+  if (/\bpush\b|\bcommit (and|my|the|these|all|it)\b|\b(create|open|raise|make) (a |an )?(pr|pull request)\b/.test(t) && !/\b(review|latest commit)\b/.test(t)) return { intent: 'push', pr: /\b(prs?|pull request|new branch)\b/.test(t) }
+  if (/\bgit status\b|\b(not|un)[ -]?(pushed|committed)\b|\bnot in git\b/.test(t)) return { intent: 'gitStatus' }
+  if (/\b(switch|change|checkout|check out)\b.*\bbranch\b/.test(t)) return { intent: 'switchBranch', branch: String(text).match(/\bbranch\s+(?:to\s+)?["']?([\w./-]+)/i)?.[1] ?? null }
+  if (/\bcutover (tasks?|activit(y|ies))\b/.test(t)) return { intent: 'cutoverTasks' }
   if (/\b(pull|sync|import|refresh|update|fetch|get)\b.*\b(files?|code|sources?|repo|repository|git|branch)\b/.test(t) && !/\bpull requests?\b|\bprs?\b/.test(t)) return { intent: 'pullFiles' }
   if (/\bcopy\b.*\b(rules?|guidelines?|standards?)\b/.test(t)) return { intent: 'copyRules' }
   if (/\b(review|check)\b.*\b(pr|pull request|commit|code|changes?|branch)\b|\breview (my|the|it|latest|last)\b|\breview\b.*#\d/.test(t) || (/\breview\b/.test(t) && num))
@@ -97,6 +105,7 @@ const pct = (n) => `${n ?? 0}%`
 
 /** The next step of a project (a row of home()), as a sentence and an option to click. */
 export function nextOf(p) {
+  if (p.stage === 'spec') return { text: 'write the technical specification from the functional one, or skip this step on the dashboard', option: `Open specification of ${p.name}` }
   if (!p.design.files) return p.review.connected ? { text: 'pull the app’s files from Git', option: `Pull the files of ${p.name}` } : { text: 'connect the Git repository (the files come from it)', option: `Connect repository of ${p.name}` }
   if (!p.design.recordings && !p.design.tours) return { text: 'record a flow with the QuickDev Recorder', option: 'Open the recorder' }
   if (!p.testing.cases) return { text: 'write the first test cases', option: `Open test cases of ${p.name}` }
@@ -112,6 +121,7 @@ export function statusText(p) {
   const r = p.review
   const lines = [
     `**${p.name}**: stage *${p.stage}*, health *${p.health}*.`,
+    `- Specification: ${p.spec?.last ? `${p.spec.last.title} v${p.spec.last.version} (${p.spec.last.status})` : p.skipSteps?.includes('spec') ? 'skipped' : 'none'}`,
     `- Design: ${p.design.files} files, ${p.design.recordings} recordings, ${p.design.tours} tours, ${p.design.help} help sets`,
     `- Testing: ${p.testing.cases} cases, ${p.testing.runs} runs, pass rate ${pct(p.testing.passRate)}, coverage ${pct(p.testing.coveragePct)}${p.testing.failing ? `, **${p.testing.failing} failing**` : ''}`,
     `- Review: ${r.connected ? `${r.repo} connected` : 'no repository'}, ${r.reviews} reviews${r.last ? `, last ${r.last.code} ${r.last.gate ? `(${r.last.gate})` : `(${r.last.status})`}` : ''}`,
@@ -196,6 +206,15 @@ export async function rulesTurn({ tools, text, context = {}, expect = null }) {
   if (!project && context.projectID && want.intent !== 'projects') project = projects.find((p) => p.ID === context.projectID) ?? null
   const withProject = { ...want, projectID: project?.ID }
 
+  // a question about something the user attached from the page: explaining it needs an AI; show it, and what the guide knows
+  const added = context.attachments ?? []
+  if (added.length && ['docs', 'unknown', 'help'].includes(want.intent)) {
+    const guide = await docs(`${added[0].where.split('›').pop()} ${added[0].title}`)
+    return out(`Explaining **${added[0].title}** needs an AI, and none answered. This is what it says${guide ? ', and the closest part of the QuickDev guide' : ''}:${guide ? '\n\n' + guide.reply : ''}`, {
+      blocks: added.map((a) => [a, readableData(a.data)]).map(([a, data]) => ({ type: 'card', icon: 'attachment', title: a.title, subtitle: a.where, fields: data.length ? data.slice(0, 12) : [['Shown', a.text.slice(0, 400)]], actions: [] })),
+    })
+  }
+
   switch (want.intent) {
     case 'help':
       return out('I am **QuickDev Agent**. AI is off on this server (set `TOURD_LLM_PROVIDER` in `.env` to gemini or sap-ai-core for the full agent), but I can still do the common things:', { options: CAPABILITIES })
@@ -249,6 +268,46 @@ export async function rulesTurn({ tools, text, context = {}, expect = null }) {
         return out(`**${project.name}** has no Git repository yet. I opened the settings: connect it there (public needs no token), or paste the address of a public repository here.`, { ui: go ? [go] : [], expect: { kind: 'repoFor', projectID: project.ID } })
       }
       return pendingOf('pull_files', { project: project.ID }, `Ready to pull the files of **${info.connection.name}**:`)
+    }
+
+    case 'gitStatus':
+    case 'push': {
+      if (!project) return askProject(withProject, 'Let’s look at Git.')
+      let s
+      try {
+        s = await tools.get('git_status').run({ project: project.ID })
+      } catch (e) {
+        return out(e.message)
+      }
+      const blocks = await blockOf('git_status', s, { project: project.ID })
+      const steps = [{ tool: 'git_status', args: { project: project.name } }]
+      const n = s.changes.length
+      if (!s.pulled) return out(`The files of **${project.name}** did not come from Git yet. Pull them first; changes made here are kept.`, { blocks, steps })
+      if (want.intent === 'gitStatus' || !n) return out(n ? `**${project.name}** has ${n} file(s) that are not in Git yet.` : `Git has all files of **${project.name}**${s.behind ? ', and newer commits you can pull' : ''}.`, { blocks, steps })
+      const isNew = want.pr || s.changes.some((c) => c.conflict)
+      const r = await pendingOf('push_changes', { project: project.ID, message: `Changes from QuickDev (${n} file${n === 1 ? '' : 's'})`, ...(isNew ? { newBranch: `quickdev/${today()}`, pullRequest: true } : {}) }, 'Here is what I would push. For your own commit message or a choice of files, use "Commit and push" on the Files page.')
+      return { ...r, steps }
+    }
+
+    case 'switchBranch': {
+      if (!project) return askProject(withProject, 'Let’s change the branch.')
+      if (want.branch) return pendingOf('switch_branch', { project: project.ID, branch: want.branch }, 'Ready to switch:')
+      try {
+        const rows = await tools.get('list_branches').run({ project: project.ID })
+        return out('To which branch?', { options: rows.filter((b) => b.name).slice(0, 8).map((b) => `Switch ${project.name} to branch ${b.name}`) })
+      } catch (e) {
+        return out(e.message)
+      }
+    }
+
+    case 'cutoverTasks': {
+      if (!project) return askProject(withProject, 'Let’s look at the cutover.')
+      try {
+        const r = await tools.get('cutover_tasks').run({ project: project.ID })
+        return out(`**${r.plan.name}** has ${r.total} task(s), ${r.tasks.filter((t) => t.status === 'done').length} done.`, { blocks: await blockOf('cutover_tasks', r, { project: project.ID }), steps: [{ tool: 'cutover_tasks', args: { project: project.name } }] })
+      } catch (e) {
+        return out(e.message)
+      }
     }
 
     case 'copyRules': {

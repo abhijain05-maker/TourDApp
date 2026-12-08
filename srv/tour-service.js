@@ -18,6 +18,7 @@ import { registerPreviewRecording } from './lib/service/preview-recording.js'
 import { registerAuthz } from './lib/service/authz.js'
 import { deleteProjectData } from './lib/qtest/service/cleanup.js'
 import { deleteReviewData } from './lib/review/service/cleanup.js'
+import { deleteSpecData } from './lib/techgen/cleanup.js'
 import { mint, SCOPES } from './lib/capability.js'
 import { getProvider, listProviders, defaultProviderId } from './lib/llm/provider.js'
 import { refineStep } from './lib/llm/refine.js'
@@ -41,6 +42,7 @@ export default class TourService extends cds.ApplicationService {
     // QuickTest's tables hang on the project without a foreign key: remove them with it
     this.before('DELETE', srv.Projects, (req) => deleteProjectData(req.data.ID ?? req.params?.at(-1)?.ID ?? req.params?.at(-1)))
     this.before('DELETE', srv.Projects, (req) => deleteReviewData(req.data.ID ?? req.params?.at(-1)?.ID ?? req.params?.at(-1)))
+    this.before('DELETE', srv.Projects, (req) => deleteSpecData(req.data.ID ?? req.params?.at(-1)?.ID ?? req.params?.at(-1)))
 
     // ---- helpers -------------------------------------------------------------------------------
 

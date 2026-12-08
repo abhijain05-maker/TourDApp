@@ -11,16 +11,30 @@
 				<Title text="{i18n>wsTitle}" level="H4" />
 				<!-- where the files come from: the project's Git repository (or how to connect it) -->
 				<core:HTML content="{view>/repoHtml}" />
+				<ObjectStatus id="gitState" text="{view>/git/text}" state="{view>/git/state}" visible="{= !!${view>/repo} &amp;&amp; !!${view>/git/text}}" />
 				<Text text="{i18n>wsIntro}" class="tourdMuted" visible="{= !${view>/inventory/show} &amp;&amp; !${view>/repo}}" />
 			</VBox>
 			<HBox wrap="Wrap" alignItems="Center">
-				<Button id="pullGit" icon="sap-icon://download" text="{i18n>wsPullGit}" type="Emphasized" visible="{= !!${view>/repo}}" enabled="{= !${view>/importing} &amp;&amp; !${view>/pulling}}" press=".onPullGit" class="sapUiTinyMarginEnd" />
+				<Button id="branchGit" icon="sap-icon://tree" text="{= ${view>/repo/branch} || ''}" tooltip="{i18n>gitBranchTip}" visible="{= !!${view>/repo}}" enabled="{= !${view>/importing} &amp;&amp; !${view>/pulling}}" press=".onBranchGit" class="sapUiTinyMarginEnd" />
+				<Button id="pullGit" icon="sap-icon://download" text="{i18n>wsPullGit}" type="{= ${view>/git/count} > 0 ? 'Default' : 'Emphasized'}" visible="{= !!${view>/repo}}" enabled="{= !${view>/importing} &amp;&amp; !${view>/pulling}}" press=".onPullGit" class="sapUiTinyMarginEnd" />
+				<Button id="pushGit" icon="sap-icon://upload-to-cloud" text="{= ${i18n>gitPush} + (${view>/git/count} > 0 ? ' (' + ${view>/git/count} + ')' : '')}" type="{= ${view>/git/count} > 0 ? 'Emphasized' : 'Default'}" visible="{= !!${view>/repo}}" enabled="{= !${view>/importing} &amp;&amp; !${view>/pulling}}" press=".onPushGit" class="sapUiTinyMarginEnd" />
+				<MenuButton id="moreGit" icon="sap-icon://overflow" tooltip="{i18n>gitMore}" visible="{= !!${view>/repo}}" enabled="{= !${view>/importing} &amp;&amp; !${view>/pulling}}" class="sapUiTinyMarginEnd">
+					<menu>
+						<Menu>
+							<MenuItem text="{i18n>gitPullTitle}" icon="sap-icon://journey-change" press=".onPullRequest" />
+							<MenuItem text="{i18n>gitHistory}" icon="sap-icon://history" press=".onHistory" />
+							<MenuItem text="{i18n>gitOpenRepo}" icon="sap-icon://action" press=".onOpenRepo" />
+							<MenuItem text="{i18n>gitSettings}" icon="sap-icon://action-settings" press=".onConnectGit" />
+							<MenuItem text="{i18n>gitDiscard}" icon="sap-icon://undo" startsSection="true" press=".onDiscardPull" />
+						</Menu>
+					</menu>
+				</MenuButton>
 				<Button id="connectGit" icon="sap-icon://chain-link" text="{i18n>wsConnectGit}" type="Emphasized" visible="{= !${view>/repo} &amp;&amp; ${view>/repoLoaded}}" press=".onConnectGit" class="sapUiTinyMarginEnd" />
-				<Text text="{i18n>wsDemo}" class="tourdMuted sapUiTinyMarginEnd" />
-				<Button id="pickFolder" icon="sap-icon://open-folder" text="{i18n>wsFolder}" enabled="{= !${view>/importing}}" press=".onPickFolder" class="sapUiTinyMarginEnd" />
-				<Button id="pickZip" icon="sap-icon://folder" text="{i18n>wsZip}" enabled="{= !${view>/importing}}" press=".onPickZip" class="sapUiTinyMarginEnd" />
-				<Button id="pickFiles" icon="sap-icon://document" text="{i18n>wsFiles}" enabled="{= !${view>/importing}}" press=".onPickFiles" class="sapUiTinyMarginEnd" />
-				<Button id="pasteFile" icon="sap-icon://paste" text="{i18n>wsPaste}" enabled="{= !${view>/importing}}" press=".onPaste" />
+				<Text text="{i18n>wsDemo}" class="tourdMuted sapUiTinyMarginEnd" visible="{= !${view>/repo}}" />
+				<Button id="pickFolder" visible="{= !${view>/repo}}" icon="sap-icon://open-folder" text="{i18n>wsFolder}" enabled="{= !${view>/importing}}" press=".onPickFolder" class="sapUiTinyMarginEnd" />
+				<Button id="pickZip" visible="{= !${view>/repo}}" icon="sap-icon://folder" text="{i18n>wsZip}" enabled="{= !${view>/importing}}" press=".onPickZip" class="sapUiTinyMarginEnd" />
+				<Button id="pickFiles" visible="{= !${view>/repo}}" icon="sap-icon://document" text="{i18n>wsFiles}" enabled="{= !${view>/importing}}" press=".onPickFiles" class="sapUiTinyMarginEnd" />
+				<Button id="pasteFile" visible="{= !${view>/repo}}" icon="sap-icon://paste" text="{i18n>wsPaste}" enabled="{= !${view>/importing}}" press=".onPaste" />
 			</HBox>
 		</HBox>
 

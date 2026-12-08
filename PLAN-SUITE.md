@@ -117,3 +117,9 @@ requests → asks which → starts the review after a confirm → opens it.
   and `search_docs` over `docs/knowledge`. Verified: 1030 unit tests; the 10 UI5 e2e specs + a new agent-blocks test on a
   throwaway server; a real public repository (SAP-samples/cap-sflight, 148 files) pulled without a token. Fixed on the way:
   "list my projects" in rules mode showed the open project instead of the list.
+- 2026-12-07 Git both ways: branch switch / create, commit and push (current or new branch, pull request), conflicts, history
+  (`srv/lib/service/git-sync.js`, `git-changes.js`; UI `app/designer-ui5/util/Git.js`), also offered after adding a tour, help
+  or tests and through the agent. Agent: "Ask AI" on any item, marked text or picked item (`AskAi.js`), sees the values of the
+  open page (`PageReader.js`, can be switched off), tools for Git, cutover tasks and readiness items (`work-tools.js`).
+  Verified: unit tests with a GitHub in memory (`test/fixtures/fake-github.js`), all dialogs in a browser (desktop + phone),
+  the 37 UI5 e2e tests, Gemini answers on a cutover task and a page question. Open: no push to a real GitHub / Azure DevOps yet.

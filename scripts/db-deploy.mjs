@@ -13,7 +13,7 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { copyFileSync, existsSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
-import { migrate } from './lib/db-migrate.mjs'
+import { migrate } from '../srv/lib/db-migrate.mjs'
 
 const DB = process.env.TOURD_DB_FILE ?? 'db.sqlite'
 const STAMP = `${DB}.schema`

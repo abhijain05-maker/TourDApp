@@ -1,0 +1,22 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<Dialog id="gitHistoryDialog" title="{git>/title}" contentWidth="44rem" contentHeight="30rem" stretchOnPhone="true" resizable="true">
+		<content>
+			<VBox class="sapUiSmallMargin" renderType="Bare">
+				<BusyIndicator size="1.5rem" visible="{git>/loading}" />
+				<MessageStrip type="Error" showIcon="true" text="{git>/error}" visible="{= !!${git>/error}}" />
+				<List id="gitCommits" items="{git>/commits}" visible="{= !${git>/loading}}">
+					<CustomListItem>
+						<HBox alignItems="Center" class="sapUiTinyMargin">
+							<Link text="{git>short}" href="{git>url}" target="_blank" enabled="{= !!${git>url}}" class="tourdMono sapUiSmallMarginEnd" />
+							<VBox renderType="Bare">
+								<Text text="{git>message}" />
+								<Text text="{git>meta}" class="tourdMuted" />
+							</VBox>
+						</HBox>
+					</CustomListItem>
+				</List>
+			</VBox>
+		</content>
+		<endButton><Button text="{i18n>close}" press=".onGitClose" /></endButton>
+	</Dialog>
+</core:FragmentDefinition>

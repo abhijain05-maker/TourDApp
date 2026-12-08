@@ -28,8 +28,8 @@ export const KINDS = [
 ]
 
 export const PROVIDERS = [
-  { id: 'github', label: 'GitHub', icon: 'sap-icon://source-code', example: 'https://github.com/my-org/my-repo', tokenHelp: 'A fine-grained personal access token with "Contents: read" and "Pull requests: read" on this repository.' },
-  { id: 'azure', label: 'Azure DevOps', icon: 'sap-icon://cloud', example: 'https://dev.azure.com/my-org/my-project/_git/my-repo', tokenHelp: 'A personal access token with the scope "Code (Read)".' },
+  { id: 'github', label: 'GitHub', icon: 'sap-icon://source-code', example: 'https://github.com/my-org/my-repo', tokenHelp: 'A fine-grained personal access token with "Contents: read" and "Pull requests: read" on this repository; "read and write" to push from QuickDev.' },
+  { id: 'azure', label: 'Azure DevOps', icon: 'sap-icon://cloud', example: 'https://dev.azure.com/my-org/my-project/_git/my-repo', tokenHelp: 'A personal access token with the scope "Code (Read)"; "Code (Read & write)" to push from QuickDev.' },
 ]
 
 export const FINDING_STATES = [

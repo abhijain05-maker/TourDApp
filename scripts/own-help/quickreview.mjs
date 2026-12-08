@@ -12,7 +12,7 @@ export default {
     ['Project', 'providerSeg', 'Where the code is', 'GitHub or Azure DevOps.', 'Choose the service that hosts the repository of the app.'],
     ['Project', 'repoUrl', 'Address of the repository', 'Copy it from the browser.', 'For example `https://github.com/my-org/my-repo` or `https://dev.azure.com/my-org/my-project/_git/my-repo`.'],
     ['Project', 'accessSeg', 'Public or private', 'A public repository needs no token.', '**Public**: anyone can read it, no token is needed. **Private**: paste a personal access token. Without a token GitHub allows only about 60 requests an hour, so teams should add one even for a public repository.'],
-    ['Project', 'repoToken', 'Access token', 'Read-only is enough.', 'GitHub: a fine-grained token with **Contents: read** and **Pull requests: read**. Azure DevOps: a token with **Code (Read)**. It is tested, stored encrypted and never shown again; it never goes to the AI.'],
+    ['Project', 'repoToken', 'Access token', 'Read is enough for reviews; write is needed to push.', 'GitHub: a fine-grained token with **Contents: read** and **Pull requests: read**. Azure DevOps: a token with **Code (Read)**. To push from QuickDev give **read and write**. It is tested, stored encrypted and never shown again; it never goes to the AI.'],
     ['Project', 'connectButton', 'Connect and test', 'Check the address and the token.', 'Tests the connection before anything is saved, then lists the pull requests and branches.'],
 
     // ---- reviews ----
@@ -47,7 +47,7 @@ export default {
     ['Settings', 'pullFilesButton', 'Pull files', 'Get the newest files from Git.', 'Downloads the branch and folder and replaces the project\'s files with them, in the background. Changes made in QuickDev that were not exported are replaced: export or accept them first.'],
     ['Settings', 'setUrl', 'Address of the repository', 'GitHub or Azure DevOps.', 'For example `https://github.com/my-org/my-repo`.'],
     ['Settings', 'setAccess', 'Public or private', 'A public repository needs no token.', 'Choose **Private** and paste a token for a private repository, or to get past the GitHub limit of about 60 requests an hour.'],
-    ['Settings', 'setToken', 'Access token', 'Leave empty to keep the stored one.', 'A read-only personal access token. It is stored encrypted and never shown again.'],
+    ['Settings', 'setToken', 'Access token', 'Leave empty to keep the stored one.', 'A personal access token. Reading is enough for reviews; to push from QuickDev it must be allowed to write. It is stored encrypted and never shown again.'],
     ['Settings', 'setBranch', 'Branch', 'Where the files come from.', 'Empty means the default branch of the repository. **Check** lists the branches.'],
     ['Settings', 'setFolder', 'Folder in the repository', 'For a repository with several apps.', 'For example `app/sales`: only that folder is imported and its path is cut off. Pull the files again after a change.'],
     ['Settings', 'checkRepoButton', 'Check', 'Test before you save.', 'Tests the address and the token and lists the branches. Nothing is saved.'],

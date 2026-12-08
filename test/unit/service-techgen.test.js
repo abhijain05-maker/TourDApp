@@ -1,0 +1,121 @@
+import cds from '@sap/cds'
+import { describe, it, expect, beforeAll, afterAll } from 'vitest'
+import { unzipSync, strFromU8 } from 'fflate'
+import { registerProvider, getProvider } from '../../srv/lib/llm/provider.js'
+import { docx, TEMPLATE_BODY } from '../helpers/techgen-docx.js'
+
+const { GET, POST, DELETE } = cds.test(import.meta.dirname + '/../..')
+const T = '/odata/v4/techgen'
+const A = '/odata/v4/techgen-admin'
+const b64 = (s) => Buffer.from(s).toString('base64')
+const fails = (p) =>
+  p.then(
+    () => 'unexpected success',
+    (e) => `${e.response?.status} ${e.response?.data?.error?.message}`,
+  )
+
+describe('TechGen service', () => {
+  const originals = ['gemini', 'sap-ai-core'].map(getProvider)
+  const word = docx(TEMPLATE_BODY)
+  const calls = []
+  let guideline, template, request, answer
+
+  const finished = async () => {
+    for (let i = 0; i < 100; i++) {
+      const r = (await GET(`${T}/GenerationRequests(${request.ID})`)).data
+      if (r.status !== 'InProgress') return r
+      await new Promise((ok) => setTimeout(ok, 50))
+    }
+    throw new Error('still running')
+  }
+  const versions = async () => (await GET(`${T}/GeneratedSpecs?$filter=request_ID eq ${request.ID}&$orderby=version`)).data.value
+
+  beforeAll(() => {
+    answer = () => ({
+      text: JSON.stringify({ htmlContent: '<h1>Orders</h1><h2>Purpose</h2><p>Creates a sales order for every web order.</p>', tables: [], placeholders: { RICEF_ID: 'E-001' } }),
+      usage: { inputTokens: 5, outputTokens: 7 },
+    })
+    for (const id of ['gemini', 'sap-ai-core'])
+      registerProvider({ id, label: id, isConfigured: () => true, defaultModel: () => (id === 'gemini' ? 'gemini-test' : null), complete: async (r) => (calls.push({ id, ...r }), answer()) })
+  })
+  afterAll(() => originals.forEach(registerProvider))
+
+  it('offers the AI services that are set up', async () => {
+    const { value } = (await GET(`${T}/aiProviders()`)).data
+    expect(value).toEqual([
+      { id: 'gemini', label: 'gemini', model: 'gemini-test', isDefault: true },
+      { id: 'sap-ai-core', label: 'sap-ai-core', model: 'gpt-4o', isDefault: false },
+    ])
+  })
+
+  it('stores guidelines with their parts and a Word template with its structure', async () => {
+    guideline = (await POST(`${A}/Guidelines`, { name: 'CAP rules', fileName: 'cap.txt', content: b64('Entities are named in plural. Every service checks roles.') })).data
+    expect(guideline.chunkCount).toBe(1)
+    template = (await POST(`${A}/WordTemplates`, { name: 'ACME', fileName: 'acme.docx', content: word.toString('base64') })).data
+    expect(JSON.parse(template.profile).sections[0].title).toBe('Purpose')
+    const file = (await GET(`${A}/downloadWordTemplate(ID=${template.ID})`)).data
+    expect(file.contentBase64).toBe(word.toString('base64'))
+    expect(await fails(POST(`${A}/WordTemplates`, { name: 'x', fileName: 'x.docx', content: b64('no') }))).toMatch(/^400 This is not a Word file/)
+    expect(await fails(POST(`${A}/Guidelines`, { name: 'x', fileName: 'x.doc', content: b64('no') }))).toMatch(/^400 x.doc is an old Word format/)
+  })
+
+  it('generates with Gemini, then again with SAP AI Core', async () => {
+    request = (await POST(`${T}/GenerationRequests`, { title: 'Web orders', wordTemplate_ID: template.ID, status: 'Completed' })).data
+    expect(request.status).toBe('Draft')
+    await POST(`${T}/RequestGuidelines`, { request_ID: request.ID, guideline_ID: guideline.ID, sequenceNo: 1 })
+    await POST(`${T}/InputDocuments`, { request_ID: request.ID, fileName: 'fs.txt', content: b64('A web order becomes a sales order.'), sequenceNo: 1 })
+    await POST(`${T}/generateTechSpec`, { requestId: request.ID, provider: 'gemini' })
+    expect(await finished()).toMatchObject({ status: 'Completed', aiProvider: 'gemini' })
+    expect(calls[0]).toMatchObject({ id: 'gemini', model: 'gemini-test' })
+    expect(calls[0].messages[0].content).toContain('A web order becomes a sales order.')
+    expect(calls[0].messages[0].content).toContain('Entities are named in plural.')
+
+    // the template has a section "Field Mapping" that the AI left out twice
+    const [v1] = await versions()
+    expect(v1.html).toContain('<h3>Field Mapping</h3><p>To be confirmed.</p>')
+    expect(v1.notes).toContain('Field Mapping')
+    calls.length = 1
+    answer = () => ({ text: JSON.stringify({ changes: [{ action: 'add', after: 'S2', html: '<h2>Interface</h2><p>An OData service.</p>' }] }) })
+    await POST(`${T}/regenerateTechSpec`, { requestId: request.ID, generatedSpecId: v1.ID, refinementInstruction: 'Add an interface', provider: 'sap-ai-core' })
+    await finished()
+    expect(calls[1]).toMatchObject({ id: 'sap-ai-core', model: 'gpt-4o' })
+    expect(calls[1].messages[0].content).toContain('Creates a sales order for every web order.')
+    expect(calls[1].messages[0].content).toContain('Add an interface')
+    expect((await versions())[1]).toMatchObject({ html: `${v1.html}<h2>Interface</h2><p>An OData service.</p>`, changes: 'Added: Interface', fill: v1.fill })
+    expect((await versions()).map((v) => [v.version, v.isLatest, v.provider, v.modelName])).toEqual([
+      [1, false, 'gemini', 'gemini-test'],
+      [2, true, 'sap-ai-core', 'gpt-4o'],
+    ])
+  })
+
+  it('keeps the versions when the AI fails and says why', async () => {
+    answer = () => {
+      throw new Error('Gemini rate limit or quota reached; try again later')
+    }
+    await POST(`${T}/regenerateTechSpec`, { requestId: request.ID })
+    expect(await finished()).toMatchObject({ status: 'Failed', errorMessage: 'Gemini rate limit or quota reached; try again later' })
+    expect(await versions()).toHaveLength(2)
+    expect(await fails(POST(`${T}/generateTechSpec`, { requestId: request.ID, provider: 'rules' }))).toMatch(/^400 The AI "rules" is not set up/)
+  })
+
+  it('downloads Word and HTML, finalizes and deletes', async () => {
+    const v2 = (await versions())[1]
+    const get = async (format) => (await GET(`${T}/downloadTechSpec(generatedSpecId=${v2.ID},format='${format}')`)).data
+    const file = await get('DOCX')
+    expect(file.fileName).toBe('Web_orders.docx')
+    const xml = strFromU8(unzipSync(new Uint8Array(Buffer.from(file.contentBase64, 'base64')))['word/document.xml'])
+    expect(xml).toContain('Creates a sales order for every web order.')
+    expect(xml).toContain('E-001')
+    expect(Buffer.from((await get('HTML')).contentBase64, 'base64').toString()).toContain('<h2>Purpose</h2>')
+    expect(await fails(get('PDF'))).toMatch(/^400/)
+
+    await POST(`${T}/finalizeTechSpec`, { generatedSpecId: v2.ID })
+    expect((await versions())[1].status).toBe('Final')
+    expect(await fails(POST(`${T}/GeneratedSpecs`, { request_ID: request.ID, html: '<p>x</p>' }))).toMatch(/^405/)
+
+    await DELETE(`${T}/GenerationRequests(${request.ID})`)
+    await DELETE(`${A}/Guidelines(${guideline.ID})`)
+    const { GeneratedSpecs, InputDocuments, GuidelineChunks } = cds.entities('techgen')
+    for (const e of [GeneratedSpecs, InputDocuments, GuidelineChunks]) expect(await cds.ql.SELECT.from(e)).toHaveLength(0)
+  })
+})

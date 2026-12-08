@@ -2,7 +2,7 @@
 
 ## The repository is not found or needs a token
 Page: settings
-"does not let QuickDev read this repository without a token": the repository is private (or the address is wrong). Choose Private in Settings and add an access token. "rejected the token": the token is wrong or expired. "The token has no permission": give it Contents and Pull requests read (GitHub) or Code (Read) (Azure DevOps).
+"does not let QuickDev read this repository without a token": the repository is private (or the address is wrong). Choose Private in Settings and add an access token. "rejected the token": the token is wrong or expired. "The token has no permission": give it Contents and Pull requests read (GitHub) or Code (Read) (Azure DevOps); to push from QuickDev it needs read and write.
 
 ## GitHub rate limit
 Page: settings

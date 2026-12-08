@@ -4,7 +4,7 @@ import cds from '@sap/cds'
 import { registerAuthz } from './lib/service/authz.js'
 import { listProviders, defaultProviderId } from './lib/llm/provider.js'
 import { summarize } from './lib/service/readiness.js'
-import { countsBy, readinessOf, homeProject, activityOf, skippedOf, SKIPPABLE } from './lib/quickdev/summary.js'
+import { countsBy, readinessOf, homeProject, specOf, activityOf, skippedOf, SKIPPABLE } from './lib/quickdev/summary.js'
 import { registerAgent } from './lib/agent/service.js'
 
 const json = (v) => JSON.stringify(v)
@@ -58,10 +58,20 @@ export default class QuickDevService extends cds.ApplicationService {
       return where ? q.where(where) : q
     }
 
+    // versions of the technical specifications that belong to a project (without their text)
+    const specRows = async (where) => {
+      const { GenerationRequests, GeneratedSpecs } = cds.entities('techgen')
+      const requests = await SELECT.from(GenerationRequests).columns('ID', 'project_ID', 'title').where(where)
+      if (!requests.length) return []
+      const byId = new Map(requests.map((q) => [q.ID, q]))
+      const versions = await SELECT.from(GeneratedSpecs).columns('ID', 'request_ID', 'version', 'status', 'isLatest', 'modifiedAt', 'modifiedBy').where({ request_ID: { in: [...byId.keys()] } })
+      return versions.map((v) => ({ ...v, title: byId.get(v.request_ID).title, project_ID: byId.get(v.request_ID).project_ID }))
+    }
+
     this.on('ai', () => json(aiInfo()))
 
     this.on('home', async () => {
-      const [projects, recordings, tours, help, plans, files, items, cutover, testing, review] = await Promise.all([
+      const [projects, recordings, tours, help, plans, files, items, cutover, testing, review, specs] = await Promise.all([
         SELECT.from(T.Projects).columns('ID', 'name', 'description', 'appId', 'skipSteps', 'createdAt', 'modifiedAt').orderBy('modifiedAt desc'),
         grouped(T.Recordings),
         grouped(T.Tours),
@@ -72,12 +82,14 @@ export default class QuickDevService extends cds.ApplicationService {
         SELECT.from(T.CutoverPlans).columns('ID', 'project_ID', 'name', 'status', 'type', 'plannedStart', 'modifiedAt'),
         askJson('QTestService', 'overview', {}, []),
         askJson('ReviewService', 'overview', {}, { projects: [] }),
+        specRows({ project_ID: { '!=': null } }),
       ])
       const [Rc, Tc, Hc, Pc, Fc] = [recordings, tours, help, plans, files].map(countsBy)
       const testingBy = new Map((testing ?? []).map((t) => [t.ID, t]))
       const reviewBy = new Map((review?.projects ?? []).map((r) => [r.ID, r]))
       const rows = projects.map((p) =>
         homeProject(p, {
+          spec: specOf(specs.filter((v) => v.project_ID === p.ID)),
           design: { files: Fc.get(p.ID) ?? 0, recordings: Rc.get(p.ID) ?? 0, tours: Tc.get(p.ID) ?? 0, help: Hc.get(p.ID) ?? 0, scripts: Pc.get(p.ID) ?? 0 },
           testing: testingBy.get(p.ID),
           review: reviewBy.get(p.ID),
@@ -119,7 +131,7 @@ export default class QuickDevService extends cds.ApplicationService {
       p.skipSteps = skippedOf(p.skipSteps)
       const recent = (entity, cols, order = 'modifiedAt desc', n = 8) => SELECT.from(entity).columns(cols).where({ project_ID: id }).orderBy(order).limit(n)
       const count = async (entity, where = {}) => (await SELECT.one.from(entity).columns('count(*) as n').where({ project_ID: id, ...where }))?.n ?? 0
-      const [files, recCount, tourCount, helpCount, planCount, recordings, tours, help, plans, reviews, runs, cutoverRows, scans, testing, reviewInfo, readinessRows, lastScan, cutover] =
+      const [files, recCount, tourCount, helpCount, planCount, recordings, tours, help, plans, reviews, runs, cutoverRows, scans, testing, reviewInfo, readinessRows, lastScan, cutover, specs] =
         await Promise.all([
           count(T.Sources, { deleted: false }),
           count(T.Recordings),
@@ -139,11 +151,13 @@ export default class QuickDevService extends cds.ApplicationService {
           SELECT.from(T.ReadinessItems).columns('category', 'status', 'level', 'present').where({ project_ID: id }),
           SELECT.one.from(T.ReadinessScans).columns('createdAt', 'files', 'total', 'stamp').where({ project_ID: id }).orderBy('createdAt desc'),
           askJson('TourService', 'cutoverOverview', { projectID: id }, { plans: [], gate: null }),
+          specRows({ project_ID: id }),
         ])
       const reviewRows = reviews.map((r) => ({ ...r, counts: parse(r.counts, null) }))
       return json({
         project: p,
         ai: aiInfo(),
+        spec: specOf(specs),
         design: { files, recordings: recCount, tours: tourCount, help: helpCount, scripts: planCount, recent: { recordings, tours, help } },
         testing: testing ?? null,
         scripts: plans,
@@ -159,7 +173,7 @@ export default class QuickDevService extends cds.ApplicationService {
           readiness: summarize(readinessRows, { lastScan, hasFiles: files > 0 }),
           cutover,
         },
-        activity: activityOf({ recordings, tours, help, plans, reviews: reviewRows, runs, cutover: cutoverRows, scans }),
+        activity: activityOf({ specs, recordings, tours, help, plans, reviews: reviewRows, runs, cutover: cutoverRows, scans }),
       })
     })
 

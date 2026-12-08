@@ -10,7 +10,7 @@ The project's code comes from its Git repository on GitHub or Azure DevOps: File
 
 ## Access tokens
 Page: settings
-GitHub: a fine-grained personal access token with "Contents: read" and "Pull requests: read" on the repository (github.com/settings/personal-access-tokens/new). Azure DevOps: a personal access token with the scope "Code (Read)". QuickDev only reads; it never writes to the repository. Without a token GitHub allows only about 60 requests an hour from one server: teams should add a token even for public repositories.
+GitHub: a fine-grained personal access token with "Contents: read" and "Pull requests: read" on the repository (github.com/settings/personal-access-tokens/new). To push from QuickDev give both "read and write" (a classic token: the scope "repo"). Azure DevOps: a personal access token with the scope "Code (Read)", or "Code (Read & write)" to push. QuickDev writes to the repository only when you press "Commit and push", create a branch or create a pull request; it never forces a branch. Without a token GitHub allows only about 60 requests an hour from one server: teams should add a token even for public repositories.
 
 ## Branch and folder
 Page: settings
@@ -18,11 +18,19 @@ The files come from one branch, the default branch unless you choose another one
 
 ## Pull the files from Git
 Page: files
-"Pull from Git" (Files, Settings, or ask the agent "pull the files") downloads the branch and replaces the project's files with it. It runs in the background; the state shows which commit the files are from and when. The same rules as an upload apply: node_modules, build output, .env and other secrets are left out, and files larger than 2 MB are skipped. Pulling replaces changes made in QuickDev that were not exported: export or accept them first.
+"Pull from Git" (Files, Settings, or ask the agent "pull the files") downloads the files of the branch. Changes made in QuickDev that are not pushed yet are kept on top of them. It runs in the background; the state shows which commit the files are from and when. The same rules as an upload apply: node_modules, build output, .env and other secrets are left out, and files larger than 2 MB are skipped. When the same file was changed here and in Git, QuickDev stops and asks: "Keep mine" (the next push replaces the version in Git) or "Take from Git" (your change to that file is lost). "Discard my changes and pull" in the menu next to the Git buttons throws every local change away.
+
+## Commit and push to Git
+Page: files
+Generated tours, in-app help, wdi5 tests and edits are written into the project's files first ("Add to project"), then they go back to Git with "Commit and push": right in the dialog after adding them, or on the Files page (the button shows how many files are not in Git yet). Choose the files, write the commit message, and choose where to: the current branch, or a new branch, optionally with a pull request into the current one. The result links to the commit and the pull request. Accepted changes are pushed too. A protected branch takes changes only through a pull request: push to a new branch. When others pushed meanwhile, your commit goes on top of theirs and their files are pulled afterwards; a file both changed is not pushed to the branch until you pulled and chose a version (a new branch always works). Needs an access token that may write. Or tell the agent "push my changes" or "create a pull request of my changes".
+
+## Change or create a branch
+Page: files
+The branch button on the Files page (it shows the current branch) lists the branches of the repository. Pressing one switches the project to it: its files are pulled, and changes not pushed yet come along. "Create" makes a new branch from the commit the files are from. The menu next to the buttons has "Create a pull request" (from the current branch), "History of the branch" (its latest commits), "Open the repository" and the Git settings. After a pull request was merged and its branch deleted, switch back to the main branch.
 
 ## Upload a folder or zip (demo)
 Page: files
-Without a repository the files can be uploaded: Choose folder, Upload zip, Add files or Paste a file on the Files page. This is meant for demos and trials; a real project is connected to Git so its files stay current.
+Without a repository the files can be uploaded: Choose folder, Upload zip, Add files or Paste a file on the Files page (these buttons are hidden once a repository is connected). This is meant for demos and trials; a real project is connected to Git so its files stay current.
 
 ## The Files page
 Page: files

@@ -1,6 +1,10 @@
 import { DatabaseSync } from 'node:sqlite'
 import { execFileSync } from 'node:child_process'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { updateSqliteFile } from '../../srv/lib/db-update.js'
 import {
   addableDefinition,
   columnsOf,
@@ -8,7 +12,7 @@ import {
   migrate,
   planMigration,
   splitStatements,
-} from '../../scripts/lib/db-migrate.mjs'
+} from '../../srv/lib/db-migrate.mjs'
 
 const OLD = `CREATE TABLE app_Items (
   ID NVARCHAR(36) NOT NULL,
@@ -175,4 +179,26 @@ describe('the real model', () => {
     })
     expect(old.prepare('SELECT count(*) AS n FROM TourService_Projects').get().n).toBe(1)
   })
+})
+
+it('a running server adds what is missing to the file, once, and keeps a copy', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'tourd-db-'))
+  const file = join(dir, 'db.sqlite')
+  try {
+    const db = new DatabaseSync(file)
+    db.exec(OLD)
+    db.exec("INSERT INTO app_Items (ID, name) VALUES ('1', 'kept')")
+    db.close()
+    expect(updateSqliteFile(file, OLD)).toBeNull()
+    const done = updateSqliteFile(file, NEW)
+    expect(done.addedColumns).toContain('app_Items.note')
+    expect(updateSqliteFile(file, NEW)).toBeNull()
+    for (const f of [file, done.saved]) {
+      const check = new DatabaseSync(f, { readOnly: true })
+      expect(check.prepare('SELECT name FROM app_Items').get().name).toBe('kept')
+      check.close()
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })

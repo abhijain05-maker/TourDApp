@@ -76,6 +76,9 @@ sap.ui.define(
 				const ctrl = root && root.getController();
 				if (!ctrl) return false;
 				if (name === "recorder") ctrl.onExtension();
+				// the agent changed something: the screens that are open show it
+				else if (name === "reload-files") this.bus.publish("tourd", "tabShown", { key: "sources" });
+				else if (name === "reload-cutover") this.cutover.refreshOverview().then(() => this.cutover.loadPlan());
 				else return false;
 				return true;
 			},

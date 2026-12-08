@@ -148,7 +148,7 @@ async function diagnose({ p, T, R, askJson, ask, pageErrors, live }) {
   }
 
   // repository and file sync
-  if (!conn) checks.push(check('git', 'warn', 'No Git repository connected', 'Reviews, pulling the files and the branch list need one.', 'Connect it in Settings: public needs no token, private needs a read-only access token.', 'settings'))
+  if (!conn) checks.push(check('git', 'warn', 'No Git repository connected', 'Reviews, pulling the files and the branch list need one.', 'Connect it in Settings: public needs no token, private needs an access token (one that may write, to push from QuickDev).', 'settings'))
   else {
     let c = conn
     if (live) {

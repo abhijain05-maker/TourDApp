@@ -1,0 +1,92 @@
+<mvc:View
+    controllerName="techgen.controller.Result"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+    <Page id="resultPage" title="Generated Technical Specification" showNavButton="true" navButtonPress=".onNavBack">
+        <subHeader>
+            <OverflowToolbar>
+                <Title text="{view>/request/title}" level="H4"/>
+                <ObjectStatus text="{view>/spec/status}" state="{= ${view>/spec/status} === 'Final' ? 'Success' : 'Information' }"/>
+                <Text text="{= 'Version ' + (${view>/spec/version} || '') }"/>
+                <ToolbarSpacer/>
+                <Button text="Finalize" icon="sap-icon://accept" enabled="{= !!${view>/spec/ID} &amp;&amp; ${view>/spec/status} !== 'Final' &amp;&amp; !${view>/working} }" press=".onFinalizePress"/>
+                <Button text="Download HTML" icon="sap-icon://download" enabled="{= !!${view>/spec/ID} }" press=".onDownloadHtmlPress"/>
+                <Button text="Download DOCX" type="Emphasized" icon="sap-icon://doc-attachment" enabled="{= !!${view>/spec/ID} }" press=".onDownloadDocxPress"/>
+            </OverflowToolbar>
+        </subHeader>
+
+        <content>
+            <VBox class="sapUiMediumMargin" renderType="Bare">
+                <MessageStrip text="{view>/spec/notes}" visible="{= !!${view>/spec/notes} }" type="Warning" showIcon="true" class="sapUiSmallMarginBottom"/>
+
+                <MessageStrip text="{view>/spec/changes}" visible="{= !!${view>/spec/changes} }" type="Information" showIcon="true" class="sapUiSmallMarginBottom"/>
+
+                <Panel headerText="Selected Parameters" expandable="true" expanded="false" visible="{= !${view>/isFullView} }">
+                    <VBox class="sapUiSmallMargin">
+                        <Text text="Project: {view>/request/projectName}"/>
+                        <Text text="Module: {view>/request/moduleName}"/>
+                        <Text text="Application Type: {view>/request/applicationType}"/>
+                        <Text text="Word Template: {view>/templateText}"/>
+                        <Text text="Guidelines: {view>/guidelinesText}"/>
+                        <Text text="AI model: {view>/spec/modelName}"/>
+                    </VBox>
+                </Panel>
+
+                <Panel class="sapUiSmallMarginTop">
+                    <headerToolbar>
+                        <OverflowToolbar>
+                            <Title text="Technical Specification" level="H5"/>
+                            <ToolbarSpacer/>
+                            <Button
+                                text="{= ${view>/isFullView} ? 'Exit Expanded View' : 'Expand View' }"
+                                icon="{= ${view>/isFullView} ? 'sap-icon://exit-full-screen' : 'sap-icon://full-screen' }"
+                                press=".onToggleFullView"/>
+                        </OverflowToolbar>
+                    </headerToolbar>
+                    <ScrollContainer class="techSpecScroll" width="100%" height="{= ${view>/isFullView} ? 'calc(100vh - 16rem)' : '34rem' }" vertical="false" horizontal="false">
+                        <core:HTML id="htmlViewer" sanitizeContent="false" preferDOM="false"/>
+                    </ScrollContainer>
+                </Panel>
+
+                <Panel headerText="Change this specification" class="sapUiSmallMarginTop" visible="{= !${view>/isFullView} }">
+                    <VBox class="sapUiSmallMargin" renderType="Bare">
+                        <Label text="What should be different?" labelFor="refinementInstructionArea"/>
+                        <TextArea
+                            id="refinementInstructionArea"
+                            value="{view>/refinementInstruction}"
+                            valueLiveUpdate="true"
+                            width="100%"
+                            rows="4"
+                            enabled="{= !${view>/working} }"
+                            placeholder="Example: Add the error codes to the section Error Handling. Only what you ask for is changed."/>
+                        <HBox wrap="Wrap" alignItems="Center" class="sapUiSmallMarginTop">
+                            <Label text="AI" labelFor="resultAiSelect" showColon="true" class="sapUiTinyMarginEnd"/>
+                            <Select
+                                id="resultAiSelect"
+                                class="sapUiSmallMarginEnd"
+                                selectedKey="{view>/selectedAi}"
+                                enabled="{= ${view>/ais}.length > 1 &amp;&amp; !${view>/working} }"
+                                items="{ path: 'view>/ais', templateShareable: false }">
+                                <core:Item key="{view>id}" text="{view>text}"/>
+                            </Select>
+                            <Button
+                                text="Regenerate"
+                                type="Emphasized"
+                                icon="sap-icon://refresh"
+                                enabled="{= !!${view>/refinementInstruction}.trim() &amp;&amp; !!${view>/spec/ID} &amp;&amp; !${view>/working} &amp;&amp; ${view>/ais}.length > 0 }"
+                                press=".onRegeneratePress"/>
+                            <Button
+                                text="Rewrite Everything"
+                                type="Transparent"
+                                class="sapUiTinyMarginBegin"
+                                enabled="{= !!${view>/spec/ID} &amp;&amp; !${view>/working} &amp;&amp; ${view>/ais}.length > 0 }"
+                                press=".onRewritePress"/>
+                        </HBox>
+                    </VBox>
+                </Panel>
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

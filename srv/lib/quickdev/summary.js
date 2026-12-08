@@ -28,9 +28,9 @@ export function nextPlanOf(plans) {
   return dated[0] ?? live[0] ?? null
 }
 
-/** The steps of a project's life in their order. Files cannot be skipped: every other step needs them. */
-export const STEPS = ['files', 'design', 'review', 'testing', 'golive']
-export const SKIPPABLE = STEPS.slice(1)
+/** The steps of a project's life in their order. Files cannot be skipped: every later step needs them. */
+export const STEPS = ['spec', 'files', 'design', 'review', 'testing', 'golive']
+export const SKIPPABLE = STEPS.filter((s) => s !== 'files')
 
 /** Projects.skipSteps ("review,golive") -> ['review', 'golive'] (known steps only, in their order). */
 export function skippedOf(s) {
@@ -40,10 +40,12 @@ export function skippedOf(s) {
 
 /**
  * The stage a project is in, from what exists: the first step that still needs its first thing and is not skipped
- * for this project. Returns one of: files | design | review | testing | golive | live
+ * for this project. Returns one of: spec | files | design | review | testing | golive | live
  */
 export function stageOf(p, skipped = []) {
   const done = {
+    // a project that has code already is past the specification, written with QuickDev or not
+    spec: !!(p.spec?.documents || p.design.files),
     files: !!p.design.files,
     design: !!(p.design.tours || p.design.recordings || p.design.help),
     review: !!(p.review.connected && p.review.reviews),
@@ -61,8 +63,22 @@ export function healthOf(p) {
   return 'good'
 }
 
+/**
+ * The technical specifications of a project. rows: versions of its documents (request_ID, title, version, status,
+ * isLatest, modifiedAt, modifiedBy).
+ */
+export function specOf(rows = []) {
+  const latest = rows.filter((v) => v.isLatest).sort((a, b) => String(b.modifiedAt).localeCompare(String(a.modifiedAt)))
+  return {
+    documents: new Set(rows.map((v) => v.request_ID)).size,
+    versions: rows.length,
+    final: latest.filter((v) => v.status === 'Final').length,
+    last: latest[0] ? { ID: latest[0].ID, title: latest[0].title, version: latest[0].version, status: latest[0].status, at: latest[0].modifiedAt } : null,
+  }
+}
+
 /** One project row of the home page. */
-export function homeProject(p, { design, testing, review, readiness, plans }) {
+export function homeProject(p, { spec, design, testing, review, readiness, plans }) {
   const next = nextPlanOf(plans)
   const row = {
     ID: p.ID,
@@ -71,6 +87,7 @@ export function homeProject(p, { design, testing, review, readiness, plans }) {
     appId: p.appId ?? '',
     createdAt: p.createdAt,
     modifiedAt: p.modifiedAt,
+    spec: spec ?? specOf(),
     design,
     testing: {
       requirements: testing?.requirements ?? 0,
@@ -105,8 +122,9 @@ export function homeProject(p, { design, testing, review, readiness, plans }) {
 }
 
 /** Recent things that happened in a project, newest first. */
-export function activityOf({ recordings = [], tours = [], help = [], plans = [], reviews = [], runs = [], cutover = [], scans = [] }, limit = 14) {
+export function activityOf({ specs = [], recordings = [], tours = [], help = [], plans = [], reviews = [], runs = [], cutover = [], scans = [] }, limit = 14) {
   const out = []
+  for (const v of specs) out.push({ area: 'spec', type: 'spec', title: `${v.title} v${v.version}`, at: v.modifiedAt, ref: v.ID, by: v.modifiedBy, state: v.status === 'Final' ? 'final' : 'draft' })
   for (const r of recordings) out.push({ area: 'design', type: 'recording', title: r.name || 'Recording', at: r.createdAt, ref: r.ID, by: r.createdBy })
   for (const t of tours) out.push({ area: 'design', type: 'tour', title: t.name, at: t.modifiedAt, ref: t.ID, by: t.modifiedBy })
   for (const h of help) out.push({ area: 'design', type: 'help', title: h.name, at: h.modifiedAt, ref: h.ID, by: h.modifiedBy })

@@ -1,0 +1,153 @@
+/* QuickDev Journey: a railway map of the software lifecycle.
+   Blue = the SAP line, yellow = works ahead (a gap), green = our bridge. White ground, so it reads on any projector. */
+
+:root {
+  color-scheme: light;
+  --ink: #0d1b2a;
+  --muted: #4b5a6b;
+  --rule: #d5dbe2;
+  --sap: #0057d2;
+  --gap: #ffd02e;
+  --us: #007a4d;
+  --pad: clamp(16px, 4vw, 64px);
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: #fff;
+  color: var(--ink);
+  font: 17px/1.45 "72", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  overflow: hidden;
+}
+h1, h2 {
+  margin: 0;
+  font-family: "72", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+h1 { font-size: clamp(30px, 4.2vw, 60px); max-width: 26em; }
+h2 { font-size: 20px; letter-spacing: 0; line-height: 1.2; }
+p { margin: 0; }
+a { color: var(--sap); }
+button, .go { font: inherit; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+#stage { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+#head { padding: clamp(18px, 4vh, 48px) var(--pad) 0; }
+#head p { margin-top: 12px; max-width: 42em; font-size: clamp(17px, 1.5vw, 21px); color: var(--muted); }
+#map { position: relative; min-height: 170px; overflow: hidden; }
+#map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#map text { font-weight: 650; fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
+#map .stop { cursor: pointer; }
+
+/* cover and route: the key of the map */
+.key { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 36px; padding: 0 var(--pad) clamp(18px, 4vh, 40px); }
+.key span { display: flex; align-items: center; gap: 12px; }
+.key span::before { content: ""; width: 44px; height: 10px; background: var(--c); border-radius: 5px; }
+.key .later { visibility: hidden; opacity: 0; }
+.key .later.on { visibility: visible; opacity: 1; transition: opacity .4s; }
+.go { display: inline-block; border: 0; border-radius: 8px; padding: 12px 22px; background: var(--ink); color: #fff; font-weight: 650; text-decoration: none; }
+.go:hover { background: #24384e; }
+
+/* a station: three fields of colour, one per step */
+.panels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); min-height: clamp(230px, 37vh, 380px); }
+.panel { padding: clamp(18px, 2.4vw, 34px) var(--pad) clamp(18px, 2.4vw, 34px) clamp(16px, 2.4vw, 40px); clip-path: inset(100% 0 0 0); visibility: hidden; }
+.panel:first-child { padding-left: var(--pad); }
+.panel.on { clip-path: inset(0); visibility: visible; transition: clip-path .55s cubic-bezier(.2, .8, .2, 1); }
+.panel.sap { background: var(--sap); color: #fff; }
+.panel.gap { background: var(--gap); }
+.panel.us { background: var(--us); color: #fff; }
+.panel ul { margin: 14px 0 0; padding: 0; list-style: none; font-size: clamp(16px, 1.35vw, 20px); line-height: 1.35; }
+.panel li { padding: 9px 0; border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent); }
+
+/* the gap analysis: a page to read, so it scrolls */
+.reading #stage { display: block; overflow-y: auto; }
+.reading #map { display: none; }
+.read { padding: 24px var(--pad) 40px; }
+.tally { display: flex; height: 56px; margin-bottom: 20px; }
+.tally div { display: flex; align-items: center; padding: 0 14px; font-weight: 700; font-size: 22px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.filters button { border: 1.5px solid var(--ink); border-radius: 8px; background: #fff; color: var(--ink); padding: 8px 14px; }
+.filters button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.42; }
+th, td { text-align: left; vertical-align: top; padding: 12px 18px 12px 0; border-bottom: 1px solid var(--rule); }
+thead th { border-bottom: 2px solid var(--ink); }
+tbody th { font-weight: 650; width: 17%; }
+tbody th small { display: block; font-size: 14px; font-weight: 400; color: var(--muted); }
+td:nth-child(2) { width: 27%; }
+td:nth-child(3) { width: 17%; }
+td .src { display: block; margin-top: 6px; font-size: 14px; }
+.tag { display: inline-block; padding: 3px 10px; border-radius: 6px; font-weight: 650; white-space: nowrap; }
+.s-sap { background: var(--sap); color: #fff; }
+.s-covered { background: var(--us); color: #fff; }
+.s-partial { background: #bfe8d3; color: #00402a; }
+.s-open { background: var(--gap); color: var(--ink); }
+.note { margin-top: 20px; max-width: 70ch; font-size: 14px; color: var(--muted); }
+
+/* the last slide */
+.end { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+.end section { padding: clamp(18px, 2.4vw, 32px) var(--pad) clamp(18px, 3vh, 32px) clamp(16px, 2.4vw, 40px); }
+.end section:first-child { padding-left: var(--pad); background: var(--us); color: #fff; }
+.end section:nth-child(2) { background: var(--gap); }
+.end section:nth-child(3) { background: var(--ink); color: #fff; }
+.end p { margin: 10px 0 16px; }
+.end ul { margin: 10px 0 0; padding-left: 1.1em; }
+.end .go { background: #fff; color: var(--ink); margin: 0 8px 8px 0; }
+.end .go:hover { background: #e4ebf3; }
+
+#bar { display: flex; align-items: center; gap: 8px; padding: 8px var(--pad); border-top: 1px solid var(--rule); background: #fff; }
+#bar button { border: 0; border-radius: 6px; background: none; color: var(--ink); min-height: 40px; padding: 6px 12px; font-size: 15px; white-space: nowrap; }
+#bar button:hover { background: #edf1f5; }
+#bar button:disabled { opacity: .35; cursor: default; }
+#bar #next { background: var(--ink); color: #fff; font-weight: 650; }
+#stops { flex: 1; display: flex; justify-content: center; }
+#stops button[aria-current="step"] { font-weight: 700; box-shadow: inset 0 -3px var(--ink); border-radius: 0; }
+
+@media (max-width: 1240px) {
+  #stops button { padding: 6px 7px; font-size: 14px; }
+}
+@media (max-width: 1080px) {
+  #stops { visibility: hidden; }
+  #stops button { display: none; }
+}
+@media (max-width: 800px) {
+  #stage { display: flex; flex-direction: column; overflow-y: auto; }
+  #map { flex: 1 0 190px; }
+  #head, #foot { flex: none; }
+  .panels, .end { display: block; min-height: 0; }
+  .panel { display: none; padding: 16px var(--pad); }
+  .panel.on { display: block; }
+  .end section, .end section:first-child { padding: 18px var(--pad); }
+  .key { gap: 10px 24px; }
+  table, tbody, tr, tbody th, tbody td, td:nth-child(2), td:nth-child(3) { display: block; width: 100%; }
+  thead { display: none; }
+  tr { padding: 14px 0; border-bottom: 2px solid var(--ink); }
+  tbody th, tbody td { border: 0; padding: 4px 0; }
+  tbody td::before { content: attr(data-l); display: block; font-size: 14px; color: var(--muted); }
+}
+@media (max-width: 480px) {
+  #full { display: none !important; }
+  .tally { height: 44px; }
+  .tally div { padding: 0 8px; font-size: 18px; }
+}
+/* low screens (a laptop with browser bars): keep the map, tighten the rest */
+@media (max-height: 700px) and (min-width: 801px) {
+  #head { padding-top: 16px; }
+  h1 { font-size: clamp(28px, 3.4vw, 44px); }
+  .panels { min-height: 200px; }
+  .panel li { padding: 6px 0; }
+  .panel ul { margin-top: 8px; font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+@media print {
+  body, #stage { display: block; overflow: visible; height: auto; }
+  #bar, .filters { display: none; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

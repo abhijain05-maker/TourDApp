@@ -423,7 +423,14 @@ sap.ui.define(
 				const a = this.viewModel().getProperty("/auto");
 				if (!(await this.confirm(this.text("addToProjectText"), this.text("autoAddToProject"), this.text("add")))) return;
 				const out = await this.attempt(() => this.getApi().applyTestToProject(a.planID, true), "/autoBusy");
-				if (out) this.viewModel().setProperty("/info", this.text("addedToProject", [out.applied]));
+				if (!out) return;
+				this.viewModel().setProperty("/info", this.text("addedToProject", [out.applied]));
+				// the project has a Git repository: the Files page opens with the commit dialog
+				const info = await fetch(`/odata/v4/review/projectInfo(projectID=${this._projectId})`, { headers: { Accept: "application/json" }, credentials: "same-origin" })
+					.then((r) => (r.ok ? r.json() : null))
+					.catch(() => null);
+				if (!info || !JSON.parse(info.value).connection) return;
+				if (await this.confirm(this.text("pushTestsText"), this.text("pushTests"), this.text("pushTests"))) window.location.hash = `#/p/${this._projectId}/files?push=1`;
 			},
 
 			onDownloadCase() {

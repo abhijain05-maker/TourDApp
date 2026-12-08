@@ -10,6 +10,7 @@
 import cds from '@sap/cds'
 import { searchDocs } from './knowledge.js'
 import { diagnosticTools } from './diagnose.js'
+import { workTools } from './work-tools.js'
 
 const parse = (s, fallback = null) => {
   if (s && typeof s === 'object') return s
@@ -47,6 +48,7 @@ export function compact(value, depth = 0) {
 /** The links of QuickDev (the same as app/quickdev/util/Areas.js). */
 export const SECTIONS = {
   overview: { '': '' },
+  spec: { documents: '/spec', new: '/spec/new', library: '/spec/library', '': '/spec' },
   design: { recordings: '/design?tab=recordings', tours: '/design?tab=tours', help: '/design?tab=help', '': '/design' },
   testing: { dashboard: '/test', requirements: '/test?tab=requirements', cases: '/test?tab=cases', coverage: '/test?tab=matrix', runs: '/test?tab=runs', automation: '/test?tab=automation', scripts: '/test/scripts', setup: '/test?tab=setup', '': '/test' },
   review: { reviews: '/review', '': '/review' },
@@ -115,17 +117,17 @@ export function createTools({ ask, providerId = 'rules', inTx = (fn) => fn(), pa
     {
       name: 'list_projects',
       kind: 'read',
-      description: 'All projects with their stage (files, design, review, testing, golive, live; steps in skipSteps are left out for that project) and health.',
+      description: 'All projects with their stage (spec, files, design, review, testing, golive, live; steps in skipSteps are left out for that project) and health.',
       params: {},
       run: async () => {
         const home = await askJson('QuickDevService', 'home', {})
-        return (home?.projects ?? []).map((p) => ({ ID: p.ID, name: p.name, appId: p.appId, stage: p.stage, skipSteps: p.skipSteps, health: p.health, design: p.design, testing: p.testing, review: p.review, golive: p.golive }))
+        return (home?.projects ?? []).map((p) => ({ ID: p.ID, name: p.name, appId: p.appId, stage: p.stage, skipSteps: p.skipSteps, health: p.health, spec: p.spec, design: p.design, testing: p.testing, review: p.review, golive: p.golive }))
       },
     },
     {
       name: 'project_status',
       kind: 'read',
-      description: 'Where a project stands: every area (design, testing, review, go-live) with its numbers, what needs attention, recent activity.',
+      description: 'Where a project stands: every area (specification, design, testing, review, go-live) with its numbers, what needs attention, recent activity.',
       params: P,
       run: async ({ project: ref }) => {
         const p = await project(ref)
@@ -263,6 +265,8 @@ export function createTools({ ask, providerId = 'rules', inTx = (fn) => fn(), pa
     },
     // troubleshooting (diagnose.js): fixed checks, recent errors, the data model read only, the server's state
     ...diagnosticTools({ ask, askJson: (service, event, data) => askJson(service, event, data).catch(() => null), project: (ref) => project(ref), pageErrors, userId }),
+    // Git, the tasks of a cutover plan, the readiness items (work-tools.js): read and write
+    ...workTools({ ask, askJson, project: (ref) => project(ref), ToolError }),
     {
       name: 'search_docs',
       kind: 'read',
@@ -358,21 +362,21 @@ export function createTools({ ask, providerId = 'rules', inTx = (fn) => fn(), pa
     {
       name: 'pull_files',
       kind: 'write',
-      description: 'Pulls the files of the project’s Git branch again (replaces the project’s files with the branch). Needs a connected repository.',
+      description: 'Pulls the files of the project’s Git branch again. Changes made in QuickDev that are not pushed yet are kept. Needs a connected repository.',
       params: P,
       confirm: async (a) => {
         const p = await project(a.project)
         const info = await askJson('ReviewService', 'projectInfo', { projectID: p.ID })
         const c = info?.connection
         if (!c) throw new ToolError(`${p.name} has no Git repository yet: connect one first (connect_repository, or connect_public_repository for a public one).`)
-        return { title: 'Pull files from Git', lines: [['Project', p.name], ['Repository', c.name], ['Branch', c.branch || '—'], ['Folder', c.folder || 'whole repository'], ['Note', 'replaces the project’s files; changes not exported are lost']], button: 'Pull files' }
+        return { title: 'Pull files from Git', lines: [['Project', p.name], ['Repository', c.name], ['Branch', c.branch || '—'], ['Folder', c.folder || 'whole repository'], ['Note', 'changes not pushed yet are kept']], button: 'Pull files' }
       },
       run: async (a) => {
         const p = await project(a.project)
         const c = await askJson('ReviewService', 'syncFiles', { projectID: p.ID })
         return { projectID: p.ID, project: p.name, repo: c?.name, branch: c?.branch }
       },
-      done: (r) => ({ text: `Pulling the files of **${r.repo}**${r.branch ? ` (${r.branch})` : ''} into ${r.project}. The Files page shows when they are in.`, ui: [{ type: 'go', hash: `p/${r.projectID}/files` }] }),
+      done: (r) => ({ text: `Pulling the files of **${r.repo}**${r.branch ? ` (${r.branch})` : ''} into ${r.project}. I tell you when they are in.`, ui: [{ type: 'go', hash: `p/${r.projectID}/files` }, { type: 'git', projectID: r.projectID }] }),
     },
     {
       name: 'start_review',
@@ -481,7 +485,7 @@ export function createTools({ ask, providerId = 'rules', inTx = (fn) => fn(), pa
       name: 'open_page',
       kind: 'ui',
       description:
-        'Opens a page. area: home | overview | design | testing | review | golive | files | settings. section (optional): design: recordings, tours, help; testing: dashboard, requirements, cases, coverage, runs, automation, scripts, setup; review: reviews; golive: readiness, checklist, cutover, runbook; settings: guidelines (the project’s guidelines and rules).',
+        'Opens a page. area: home | overview | spec | design | testing | review | golive | files | settings. section (optional): spec (technical specifications, TechGen): documents, new, library (guidelines and Word templates for specifications); design: recordings, tours, help; testing: dashboard, requirements, cases, coverage, runs, automation, scripts, setup; review: reviews; golive: readiness, checklist, cutover, runbook; settings: guidelines (the project’s guidelines and rules).',
       params: { ...P_OPT, area: { type: 'string', required: true }, section: { type: 'string' } },
       run: async (a) => {
         const p = a.area === 'home' ? null : await project(a.project)

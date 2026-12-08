@@ -1,5 +1,5 @@
 // QuickReview service, and the Git repository of a project. A project gets one repository (GitHub or Azure DevOps,
-// public without a token or private with one): its files come from there (syncFiles, in the background) and a review
+// public without a token or private with one): its files come from there and changes are pushed back (lib/service/git-sync.js), and a review
 // reads a pull request, a commit or a range of commits of it, checks it against the project's enabled rules with the
 // code checks and an AI (Gemini or SAP Generative AI Hub), and stores the findings. Reviews run in the background; the
 // app polls reviewStatus(). The Git token is encrypted and never returned.
@@ -16,7 +16,8 @@ import { runReview, countFindings, gateOf } from './lib/review/engine.js'
 import { checkProblem } from './lib/review/checks.js'
 import { extractText, splitSections, draftRulesWithoutAi, GuidelineError } from './lib/review/guidelines.js'
 import { proposeRules, dedupeCodes } from './lib/review/ai.js'
-import { filesFromZip, normalizeFolder } from './lib/service/repo-files.js'
+import { normalizeFolder } from './lib/service/repo-files.js'
+import { registerGitSync } from './lib/service/git-sync.js'
 import { InputError as SourceError } from './lib/service/sources.js'
 
 const { SELECT, INSERT, UPDATE, DELETE } = cds.ql
@@ -304,62 +305,17 @@ export default class ReviewService extends cds.ApplicationService {
       // branch and folder are kept when not sent (the review setup sends only address and token)
       if (req.data.branch !== undefined && req.data.branch !== null) row.branch = branch && branch !== info.defaultBranch ? branch : null
       if (req.data.folder !== undefined && req.data.folder !== null) row.folder = normalizeFolder(req.data.folder).replace(/\/$/, '') || null
+      // another repository or folder: the commit the files are from says nothing about it
+      const same = (k) => (row[k] ?? existing?.[k] ?? '') === (existing?.[k] ?? '')
+      if (existing && (!['apiBase', 'owner', 'space', 'repo'].every(same) || (row.folder !== undefined && (row.folder ?? '') !== (existing.folder ?? '')))) row.syncedSha = null
       if (existing) await UPDATE(Connections, existing.ID).with(row)
       else await INSERT.into(Connections).entries({ ID: cds.utils.uuid(), project_ID: p.ID, settings: json({}), ...row })
       return json(publicConnection(await connectionOf(p.ID)))
     })
 
-    // ------------------------------------------------------------------ the project's files from Git
+    // ------------------------------------------------------------------ the project's files from Git, and back
 
-    // projects whose files are being pulled right now (a "running" state left by a stopped server does not block)
-    const SYNCING = (globalThis[Symbol.for('quickdev.repo.sync')] ??= new Set())
-
-    on('syncFiles', async (req) => {
-      const c = await needConnection(req, req.data.projectID)
-      if (SYNCING.has(c.project_ID)) return json(publicConnection(c))
-      SYNCING.add(c.project_ID)
-      const branch = c.branch || c.defaultBranch || null
-      const text = `Downloading ${branch ?? 'the default branch'}`
-      await UPDATE(Connections, c.ID).with({ syncStatus: 'running', syncText: text })
-      const user = { user: req.user, tenant: req.tenant, locale: req.locale }
-      // after this request has given its transaction back: the download takes a while and holds no database connection
-      req.on('succeeded', () => setImmediate(() => syncJob(c, user)))
-      req.on('failed', () => SYNCING.delete(c.project_ID))
-      return json(publicConnection({ ...c, syncStatus: 'running', syncText: text }))
-    })
-
-    const syncJob = async (c, { user, tenant, locale }) => {
-      const set = (data) => inTx(() => UPDATE(Connections, c.ID).with(data)).catch((e) => LOG.warn('sync state not saved', e.message))
-      try {
-        const git = gitFor(c)
-        const branch = c.branch || c.defaultBranch || (await git.test()).defaultBranch
-        const sha = await git.headSha(branch)
-        await set({ syncText: `Downloading ${branch} at ${sha.slice(0, 7)}` })
-        const { zip, topFolder } = await git.archive(sha)
-        const { files, ignored, tooLarge, folderFound } = filesFromZip(zip, { topFolder, folder: c.folder })
-        if (!folderFound) throw new InputError(`There is no folder "${c.folder}" in ${branch}. Correct the folder in the settings.`)
-        if (!files.length) throw new InputError(`${branch} has no files QuickDev can use${c.folder ? ` in ${c.folder}` : ''}`)
-        await set({ syncText: `Importing ${files.length} files` })
-        // as the user who asked, through TourService: the same checks as an upload
-        const result = await cds.tx({ user, tenant, locale }, async () => {
-          const tour = await cds.connect.to('TourService')
-          return tour.send('importSources', { projectID: c.project_ID, files, replace: true })
-        })
-        const left = (result?.skipped ?? []).filter((x) => !x.expected).length + tooLarge.length
-        await set({
-          syncStatus: 'ok',
-          syncText: `${result?.imported ?? files.length} files from ${branch}${ignored ? `, ${ignored} left out (build output, dependencies, secrets)` : ''}${left ? `, ${left} too large` : ''}`.slice(0, 1000),
-          syncedAt: new Date().toISOString(),
-          syncedSha: sha,
-          syncFiles: result?.imported ?? files.length,
-        })
-      } catch (e) {
-        LOG.warn('pulling the files failed:', e.message)
-        await set({ syncStatus: 'failed', syncText: scrub(e.message).slice(0, 1000) })
-      } finally {
-        SYNCING.delete(c.project_ID)
-      }
-    }
+    registerGitSync({ on, inTx, needConnection, connectionOf, gitFor, publicConnection, InputError })
 
     on('testConnection', async (req) => {
       const c = await needConnection(req, req.data.projectID)

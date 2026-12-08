@@ -1,0 +1,58 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<Dialog id="gitPushDialog" title="{i18n>gitPushTitle}" contentWidth="44rem" stretchOnPhone="true" resizable="true" draggable="true">
+		<content>
+			<VBox class="sapUiSmallMargin tourdStack tourdGap" renderType="Bare">
+				<BusyIndicator size="1.5rem" visible="{git>/loading}" />
+				<MessageStrip id="gitPushError" type="Error" showIcon="true" text="{git>/error}" visible="{= !!${git>/error}}" />
+				<MessageStrip id="gitPushDone" type="Success" showIcon="true" text="{git>/doneText}" visible="{git>/done}" />
+				<VBox items="{git>/notes}" renderType="Bare" visible="{= ${git>/notes}.length > 0}"><MessageStrip type="Warning" showIcon="true" text="{git>text}" class="sapUiTinyMarginBottom" /></VBox>
+				<HBox visible="{git>/done}" wrap="Wrap">
+					<Link id="gitCommitLink" text="{i18n>gitOpenCommit}" href="{git>/commitUrl}" target="_blank" visible="{= !!${git>/commitUrl}}" class="sapUiSmallMarginEnd" />
+					<Link id="gitPullLink" text="{git>/pullText}" href="{git>/pullUrl}" target="_blank" visible="{= !!${git>/pullUrl}}" />
+				</HBox>
+				<MessageStrip id="gitNoToken" type="Warning" showIcon="true" text="{i18n>gitNoToken}" visible="{= !${git>/canPush}}">
+					<link><Link text="{i18n>gitSettings}" press=".onGitSettings" /></link>
+				</MessageStrip>
+				<MessageStrip id="gitNotPulled" type="Warning" showIcon="true" text="{i18n>gitNotPulled}" visible="{= !${git>/pulled}}" />
+
+				<VBox renderType="Bare" class="tourdStack tourdGap" visible="{= !${git>/loading} &amp;&amp; !${git>/done} &amp;&amp; !!${git>/canPush} &amp;&amp; !!${git>/pulled} &amp;&amp; !!${git>/branch}}">
+					<MessageStrip id="gitNothing" type="Information" showIcon="true" text="{i18n>gitNothing}" visible="{= ${git>/changes}.length === 0}" />
+					<MessageStrip type="Information" showIcon="true" text="{i18n>gitBehindPush}" visible="{= !!${git>/behind} &amp;&amp; ${git>/changes}.length > 0 &amp;&amp; ${git>/mode} === 0}" />
+					<MessageStrip id="gitConflictHint" type="Warning" showIcon="true" text="{i18n>gitConflictPush}" visible="{= !!${git>/conflicts} &amp;&amp; ${git>/mode} === 0}" />
+					<VBox renderType="Bare" visible="{= ${git>/changes}.length > 0}">
+						<CheckBox id="gitAll" text="{= ${i18n>gitFiles} + ' (' + ${git>/chosen} + ' / ' + ${git>/changes}.length + ')'}" selected="{= ${git>/chosen} > 0}" select=".onGitAll" />
+						<ScrollContainer vertical="true" height="14rem" class="tourdGitFiles">
+							<List id="gitFiles" items="{git>/changes}" showSeparators="None">
+								<CustomListItem>
+									<HBox alignItems="Center">
+										<CheckBox selected="{git>include}" enabled="{= !${git>conflict} || ${git>/mode} === 1}" select=".onGitToggle" />
+										<ObjectStatus text="{git>badge}" state="{= ${git>status} === 'added' ? 'Success' : ${git>status} === 'deleted' ? 'Error' : 'Warning'}" class="sapUiTinyMarginEnd" />
+										<Text text="{git>path}" class="tourdMono" />
+										<ObjectStatus text="{i18n>gitConflict}" tooltip="{i18n>gitConflictTip}" state="Error" icon="sap-icon://alert" visible="{git>conflict}" class="sapUiTinyMarginBegin" />
+									</HBox>
+								</CustomListItem>
+							</List>
+						</ScrollContainer>
+						<Label text="{i18n>gitMessage}" labelFor="gitMessage" required="true" class="sapUiTinyMarginTop" />
+						<TextArea id="gitMessage" value="{git>/message}" valueLiveUpdate="true" rows="2" growing="true" growingMaxLines="8" width="100%" maxLength="4000" placeholder="{i18n>gitMessageHint}" />
+						<Label text="{i18n>gitWhere}" class="sapUiTinyMarginTop" />
+						<RadioButtonGroup id="gitMode" selectedIndex="{git>/mode}" select=".onGitMode">
+							<RadioButton text="{= ${i18n>gitToCurrent} + ' ' + ${git>/branch}}" />
+							<RadioButton text="{i18n>gitToNew}" />
+						</RadioButtonGroup>
+						<VBox renderType="Bare" visible="{= ${git>/mode} === 1}" class="sapUiMediumMarginBegin">
+							<Input id="gitNewBranch" value="{git>/newBranch}" valueLiveUpdate="true" />
+							<CheckBox id="gitPr" text="{= ${i18n>gitWithPull} + ' ' + ${git>/branch}}" selected="{git>/pr}" />
+							<Text text="{i18n>gitNewHint}" class="tourdMuted" />
+						</VBox>
+					</VBox>
+					<BusyIndicator size="1rem" text="{git>/progress}" visible="{git>/busy}" />
+				</VBox>
+			</VBox>
+		</content>
+		<beginButton>
+			<Button id="gitPushConfirm" text="{i18n>gitPush}" icon="sap-icon://upload-to-cloud" type="Emphasized" visible="{= !${git>/done}}" enabled="{= ${git>/chosen} > 0 &amp;&amp; !!${git>/canPush} &amp;&amp; !!${git>/message} &amp;&amp; !${git>/busy} &amp;&amp; (${git>/mode} === 0 || !!${git>/newBranch})}" press=".onGitPush" />
+		</beginButton>
+		<endButton><Button text="{= ${git>/done} ? ${i18n>close} : ${i18n>cancel}}" press=".onGitClose" /></endButton>
+	</Dialog>
+</core:FragmentDefinition>

@@ -49,7 +49,7 @@
 					<VBox id="tokenBox" visible="{= !!${ext>/created}}" class="tourdTokenBox sapUiSmallMarginTop" renderType="Bare">
 						<MessageStrip id="tokenCreated" type="Success" showIcon="true" text="{ext>/createdText}" />
 						<HBox alignItems="Center" class="sapUiTinyMarginTop">
-							<Text id="tokenValue" text="{ext>/created/token}" class="tourdMono tourdGrow" wrapping="true" />
+							<Text id="tokenValue" text="{ext>/created/token}" class="tourdMono tourdGrow qdNoAi" wrapping="true" />
 							<Button id="tokenCopy" icon="sap-icon://copy" text="{i18n>copy}" type="Emphasized" press=".onTokenCopy" class="sapUiTinyMarginBegin" />
 						</HBox>
 						<Text text="{ext>/copied}" class="tourdMuted" visible="{= !!${ext>/copied}}" />

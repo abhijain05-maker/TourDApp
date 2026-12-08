@@ -1,6 +1,7 @@
-// GitHub (and GitHub Enterprise) through the REST API. Read-only: repository, branches, pull requests, commits and
-// the patches of a pull request, a commit or a range of commits.
-import { createHttp, firstLine, GitError } from './http.js'
+// GitHub (and GitHub Enterprise) through the REST API. Reads: repository, branches, pull requests, commits and the
+// patches of a pull request, a commit or a range of commits. Writes (only when the user pushes): a commit on a branch, a
+// new branch, a pull request. A branch is only ever moved forward (never forced).
+import { createHttp, firstLine, GitError, mapLimit } from './http.js'
 
 const MAX_PR_FILES = 3000
 
@@ -49,6 +50,9 @@ export function createGithub(repo, token, { fetch } = {}) {
   const base = `${repo.apiBase}/repos/${encodeURIComponent(repo.owner)}/${encodeURIComponent(repo.repo)}`
   const get = async (path, accept = 'application/vnd.github+json') => (await http.json(base + path, { accept })).data
 
+  const post = async (path, body, method = 'POST') => (await http.json(base + path, { accept: 'application/vnd.github+json', method, body })).data
+  const refPath = (branch) => String(branch).split('/').map(encodeURIComponent).join('/')
+
   /** Every page of a list (GitHub pages with ?page=). */
   async function all(path, max) {
     const out = []
@@ -78,6 +82,57 @@ export function createGithub(repo, token, { fetch } = {}) {
     /** The files of a commit as a zip; GitHub puts them in one top folder ("owner-repo-sha/"). */
     async archive(ref) {
       return { zip: await http.bytes(`${base}/zipball/${encodeURIComponent(ref)}`, { accept: 'application/vnd.github+json' }), topFolder: true }
+    },
+
+    /** The files of a commit: path → { id, mode } (id: the Git blob). folder: only that folder ('' for all). */
+    async tree(ref, folder = '') {
+      const files = new Map()
+      let at = ref
+      const parts = folder.split('/').filter(Boolean)
+      for (const part of parts) {
+        const t = await get(`/git/trees/${encodeURIComponent(at)}`)
+        const hit = (t.tree ?? []).find((e) => e.path === part && e.type === 'tree')
+        if (!hit) return files
+        at = hit.sha
+      }
+      const t = await get(`/git/trees/${encodeURIComponent(at)}?recursive=1`)
+      if (t.truncated) throw new GitError('The repository is too large to compare as a whole. Choose the folder of the app in Settings (Folder in the repository).', 413)
+      const prefix = parts.length ? parts.join('/') + '/' : ''
+      for (const e of t.tree ?? []) if (e.type === 'blob') files.set(prefix + e.path, { id: e.sha, mode: e.mode })
+      return files
+    },
+
+    /** The bytes of a file of a tree. */
+    async blob(id) {
+      const b = await get(`/git/blobs/${encodeURIComponent(id)}`)
+      return Buffer.from(b.content ?? '', b.encoding === 'base64' ? 'base64' : 'utf8')
+    },
+
+    async createBranch(name, sha) {
+      await post('/git/refs', { ref: `refs/heads/${name}`, sha })
+    },
+
+    /**
+     * One commit on top of `parent`. create: the branch is new; otherwise it is moved forward from `parent`.
+     * @param {{branch:string, parent:string, create?:boolean, message:string, changes:Array<{path:string, action:'add'|'edit'|'delete', bytes?:Buffer, mode?:string}>}} c
+     */
+    async commit({ branch, parent, create = false, message, changes }) {
+      const baseTree = (await get(`/git/commits/${encodeURIComponent(parent)}`)).tree.sha
+      const tree = await mapLimit(changes, 5, async (c) => {
+        const entry = { path: c.path, mode: c.mode || '100644', type: 'blob' }
+        if (c.action === 'delete') return { ...entry, sha: null }
+        return { ...entry, sha: (await post('/git/blobs', { content: c.bytes.toString('base64'), encoding: 'base64' })).sha }
+      })
+      const t = await post('/git/trees', { base_tree: baseTree, tree })
+      const c = await post('/git/commits', { message, tree: t.sha, parents: [parent] })
+      if (create) await this.createBranch(branch, c.sha)
+      else await post(`/git/refs/heads/${refPath(branch)}`, { sha: c.sha, force: false }, 'PATCH')
+      return { sha: c.sha, url: repo.webUrl ? `${repo.webUrl}/commit/${c.sha}` : (c.html_url ?? null) }
+    },
+
+    async createPull({ source, target, title, body }) {
+      const p = await post('/pulls', { head: source, base: target, title, body: body || '' })
+      return { number: p.number, url: p.html_url ?? null }
     },
 
     async branches() {

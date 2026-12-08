@@ -39,6 +39,7 @@ function projectCard(p) {
       { text: `Health: ${p.health ?? '—'}`, tone: HEALTH_TONE[p.health] ?? 'none' },
     ],
     kpis: [
+      { label: 'Specifications', value: p.spec?.documents ?? 0, go: `p/${p.ID}/spec`, tone: p.spec?.documents ? 'ok' : 'none' },
       { label: 'Files', value: d.files ?? 0, go: `p/${p.ID}/files`, tone: d.files ? 'ok' : 'warn' },
       { label: 'Tours + help', value: (d.tours ?? 0) + (d.help ?? 0), go: `p/${p.ID}/design?tab=tours` },
       { label: 'Test pass rate', value: t.cases ? pct(t.passRate) : '—', go: `p/${p.ID}/test`, tone: t.failing ? 'bad' : t.cases ? 'ok' : 'none' },
@@ -273,6 +274,55 @@ export function createViews({ project }) {
         title: `Cutover plans of ${name}`,
         columns: ['Plan', 'Type', 'Status', 'Start'],
         rows: plans.slice(0, 10).map((x) => ({ cells: [x.plan?.name ?? '', x.plan?.type ?? '', x.plan?.status ?? '', date(x.plan?.plannedStart) || '—'], actions: [{ label: 'Open', go: `p/${pid}/golive?tab=runbook` }] })),
+      }
+    },
+
+    git_status: (r) => {
+      const go = `p/${r.projectID}/files`
+      const rows = list(r, 'changes')
+      const current = r.pulled && !r.behind
+      if (!rows.length)
+        return {
+          type: 'card',
+          icon: 'tree',
+          title: r.pulled ? (r.behind ? 'Git has newer commits' : 'Same as in Git') : 'Files not pulled yet',
+          subtitle: `${r.repository ?? ''} · ${r.branch ?? ''}`,
+          tone: current ? 'ok' : 'warn',
+          actions: [current ? { label: 'Open Files', go } : { label: 'Pull from Git', ask: `Pull the files of ${r.project} from Git`, primary: true }],
+        }
+      const tones = { added: 'ok', modified: 'warn', deleted: 'bad' }
+      return {
+        type: 'table',
+        title: `Not in Git yet: ${rows.length} file${rows.length === 1 ? '' : 's'} (${r.branch})${r.behind ? ' · Git has newer commits' : ''}`,
+        columns: ['Change', 'File'],
+        rows: rows.slice(0, 15).map((c) => ({ cells: [{ text: c.status, tone: tones[c.status] }, { text: c.path + (c.conflict ? ' (changed in Git too)' : ''), mono: true }] })),
+        more: { label: 'Commit and push…', go: `${go}?push=1` },
+      }
+    },
+
+    cutover_tasks: async (r, a) => {
+      const rows = list(r, 'tasks')
+      const tones = { done: 'ok', blocked: 'bad', running: 'info' }
+      return {
+        type: 'table',
+        title: `${r.plan?.name ?? 'Cutover'}: ${r.total} task${r.total === 1 ? '' : 's'}`,
+        columns: ['#', 'Task', 'Owner', 'Status'],
+        rows: rows.slice(0, 20).map((t) => ({
+          cells: [{ text: String(t.number), mono: true }, t.title, t.owner ?? '', { text: t.status, tone: tones[t.status] }],
+          actions: rows.length > 1 ? [{ label: 'Explain', ask: `Explain task #${t.number} "${t.title}" of the cutover plan "${r.plan?.name}"` }] : [],
+        })),
+        more: { label: 'Open the runbook', go: `p/${await idOf(a.project)}/golive?tab=runbook` },
+      }
+    },
+
+    readiness_items: async (r, a) => {
+      const tones = { working: 'ok', broken: 'bad', open: 'warn' }
+      return {
+        type: 'table',
+        title: `Readiness checklist: ${r.total} item${r.total === 1 ? '' : 's'}`,
+        columns: ['Item', 'Category', 'Answer'],
+        rows: list(r, 'items').slice(0, 15).map((x) => ({ cells: [x.title, x.category, { text: x.status, tone: tones[x.status] }] })),
+        more: { label: 'Open the checklist', go: `p/${await idOf(a.project)}/golive?tab=checklist` },
       }
     },
 

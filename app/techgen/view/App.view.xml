@@ -1,0 +1,70 @@
+<mvc:View
+    controllerName="techgen.controller.App"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:tnt="sap.tnt">
+
+    <tnt:ToolPage id="toolPage">
+
+        <tnt:header>
+            <tnt:ToolHeader>
+                <Button
+                    icon="sap-icon://menu2"
+                    type="Transparent"
+                    press=".onToggleSideContent" />
+
+                <Title text="TechGen" level="H2" />
+
+                <ToolbarSpacer />
+
+                <Button
+                    text="Home"
+                    type="Transparent"
+                    icon="sap-icon://home"
+                    press=".onGoHome" />
+
+                <Button
+                    text="History"
+                    type="Transparent"
+                    icon="sap-icon://history"
+                    press=".onGoHistory" />
+
+                <Button
+                    text="Settings"
+                    type="Transparent"
+                    icon="sap-icon://action-settings"
+                    press=".onGoSettings" />
+            </tnt:ToolHeader>
+        </tnt:header>
+
+        <tnt:sideContent>
+            <tnt:SideNavigation
+                id="sideNavigation"
+                itemSelect=".onItemSelect">
+
+                <tnt:NavigationList>
+                    <tnt:NavigationListItem
+                        key="home"
+                        text="Home"
+                        icon="sap-icon://home" />
+
+                    <tnt:NavigationListItem
+                        key="history"
+                        text="History"
+                        icon="sap-icon://history" />
+
+                    <tnt:NavigationListItem
+                        key="settings"
+                        text="Settings"
+                        icon="sap-icon://action-settings" />
+                </tnt:NavigationList>
+
+            </tnt:SideNavigation>
+        </tnt:sideContent>
+
+        <tnt:mainContents>
+            <NavContainer id="app" />
+        </tnt:mainContents>
+
+    </tnt:ToolPage>
+</mvc:View>

@@ -12,8 +12,30 @@ const TIMEOUT_MS = 30_000
 const DOWNLOAD_TIMEOUT_MS = 120_000
 export const MAX_ARCHIVE_BYTES = 100 * 1024 * 1024
 
-export function friendlyGitError(status, provider, body = '', anonymous = false) {
+/** What a refused write (a commit, a branch, a pull request) means; null: the same as for a read. */
+function writeError(status, name, body) {
+  const text = String(body ?? '')
+  if (/fast.?forward|TF401028|already been updated|reference already exists.*stale/i.test(text)) return new GitError('The branch got new commits in the meantime. Try again.', 409)
+  if (/protected|policy|policies|TF402455|rule violations?/i.test(text))
+    return new GitError('The branch is protected: changes get into it with a pull request. Push to a new branch and create a pull request.', 409)
+  if (/pull request already exists|TF401179/i.test(text)) return new GitError('There is already an open pull request for this branch: the pushed changes are part of it.', 409)
+  if (/reference already exists|TF401029/i.test(text)) return new GitError('A branch with this name exists already: choose another name.', 409)
+  if (/no commits between/i.test(text)) return new GitError('The branch has nothing the target branch does not have: there is nothing to put into a pull request.', 409)
+  if (status === 403 || status === 404)
+    return new GitError(
+      `The token may read but not write. ${name === 'GitHub' ? 'Give it "Contents: read and write" and "Pull requests: read and write" (a classic token: the scope "repo")' : 'Give it the scope "Code (Read & write)"'}, then enter it in Settings.`,
+      403,
+    )
+  if (status === 400 || status === 409 || status === 422) return new GitError(`${name} did not accept the change: ${text.slice(0, 300) || status}`, 409)
+  return null
+}
+
+export function friendlyGitError(status, provider, body = '', anonymous = false, write = false) {
   const name = provider === 'azure' ? 'Azure DevOps' : 'GitHub'
+  if (write && !/rate limit/i.test(body)) {
+    const e = writeError(status, name, body)
+    if (e) return e
+  }
   // without a token only public repositories can be read: say what to do instead of blaming a token
   if (anonymous) {
     if ((status === 403 || status === 429) && /rate limit/i.test(body))
@@ -65,11 +87,15 @@ export function createHttp({ provider, headers, fetch: doFetch = globalThis.fetc
       }
       let message = text
       try {
-        message = JSON.parse(text).message ?? text
+        const body = JSON.parse(text)
+        message = body.message ?? text
+        // GitHub says "Validation Failed" and puts the reason into errors
+        const why = (Array.isArray(body.errors) ? body.errors : []).map((x) => (typeof x === 'string' ? x : x?.message)).filter(Boolean)
+        if (why.length) message += ': ' + why.join('; ')
       } catch {
         /* not JSON */
       }
-      throw friendlyGitError(res.status, provider, message, anonymous)
+      throw friendlyGitError(res.status, provider, message, anonymous, method !== 'GET')
     }
     return res
   }

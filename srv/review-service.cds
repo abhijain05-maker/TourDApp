@@ -28,7 +28,17 @@ service ReviewService {
   // the repository: public (access 'public', no token) or private (access 'token'); branch and folder: where the files come from
   action checkRepository(url : String, provider : String, access : String, token : String) returns LargeString; // test, nothing stored
   action saveConnection(projectID : UUID, url : String, provider : String, token : String, access : String, branch : String, folder : String) returns LargeString;
-  action syncFiles(projectID : UUID) returns LargeString;        // pull the files of the branch in the background (state: projectInfo connection.sync)
+  // pull the files of the branch in the background (state: projectInfo connection.sync, or gitJob). Changes made in QuickDev are
+  // kept (keep false: dropped); conflicts, when both sides changed a file: stop (default) | mine | git
+  action syncFiles(projectID : UUID, keep : Boolean, conflicts : String) returns LargeString;
+  // and back: the changes made in QuickDev as one commit on the project's branch or a new one (then the project works on it),
+  // in the background (gitJob). paths: only these files. pullRequest: also open one into target. Needs a token that may write.
+  function gitStatus(projectID : UUID) returns LargeString;      // branch, newer commits in Git, the files Git does not have yet
+  function gitJob(projectID : UUID) returns LargeString;         // the running or last pull, switch or push
+  action pushChanges(projectID : UUID, message : LargeString, paths : many String, newBranch : String, pullRequest : Boolean, target : String) returns LargeString;
+  action switchBranch(projectID : UUID, branch : String, conflicts : String) returns LargeString;
+  action createBranch(projectID : UUID, name : String) returns LargeString;
+  action createPullRequest(projectID : UUID, title : String, description : LargeString, target : String) returns LargeString;
   action testConnection(projectID : UUID) returns LargeString;
   action deleteConnection(projectID : UUID) returns Boolean;
   action saveSettings(projectID : UUID, data : LargeString) returns LargeString;

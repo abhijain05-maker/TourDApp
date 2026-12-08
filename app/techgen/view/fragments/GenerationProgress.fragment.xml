@@ -1,0 +1,37 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+    <Dialog
+        id="generationProgressDialog"
+        showHeader="false"
+        contentWidth="30rem"
+        ariaLabelledBy="progressTitle"
+        class="tgProgress">
+        <VBox class="tgProgressBody" renderType="Bare">
+            <HBox class="tgProgressHead" justifyContent="SpaceBetween" alignItems="Start" renderType="Bare">
+                <VBox renderType="Bare">
+                    <Title id="progressTitle" text="{progress>/title}" level="H2" titleStyle="H4" wrapping="true"/>
+                    <Text text="{progress>/aiText}" class="tgProgressSub"/>
+                </VBox>
+                <Text text="{progress>/time}" wrapping="false" class="tgProgressTime"/>
+            </HBox>
+
+            <HBox class="tgLine" renderType="Bare">
+                <customData><core:CustomData key="state" value="{= ${progress>/finished} ? 'done' : 'running' }" writeToDom="true"/></customData>
+            </HBox>
+
+            <VBox items="{ path: 'progress>/steps', templateShareable: false }" class="tgSteps" renderType="Bare">
+                <HBox class="tgStep" renderType="Bare">
+                    <customData><core:CustomData key="state" value="{progress>state}" writeToDom="true"/></customData>
+                    <HBox class="tgMark" justifyContent="Center" alignItems="Center" renderType="Bare">
+                        <core:Icon src="sap-icon://accept" decorative="false" alt="Done" visible="{= ${progress>state} === 'done' }" class="tgTick"/>
+                    </HBox>
+                    <VBox class="tgStepText" renderType="Bare">
+                        <Text text="{progress>title}" class="tgStepTitle"/>
+                        <Text text="{progress>description}" visible="{= ${progress>state} === 'running' }" class="tgProgressSub"/>
+                    </VBox>
+                </HBox>
+            </VBox>
+
+            <Text text="This can take a few minutes. The result is also kept in History." class="tgProgressSub tgProgressFoot"/>
+        </VBox>
+    </Dialog>
+</core:FragmentDefinition>

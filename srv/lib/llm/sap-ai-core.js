@@ -32,6 +32,7 @@ export function friendlySapError(e) {
   else if (status === 404)
     message = `SAP AI Core found no deployment for this model/resource group (${message}); check AICORE_MODEL and AICORE_RESOURCE_GROUP`
   else if (status === 429) message = 'SAP AI Core rate limit reached; try again later'
+  else if (status === 503) message = 'SAP AI Core is overloaded right now; try again in a minute'
   const err = new Error(message, { cause: e })
   err.retryable = retryable
   err.status = status
@@ -94,13 +95,15 @@ export function createSapAiCoreProvider({
       let response
       try {
         try {
-          response = await createClient(configFor(true), deployment).chatCompletion(
+          // without a schema (a long free-form document, see lib/techgen) the prompt alone asks for JSON
+          response = await createClient(configFor(!!schema), deployment).chatCompletion(
             request,
             requestConfig,
           )
         } catch (e) {
           // not every model behind the orchestration service supports json_schema: retry once, prompt-only
           if (
+            schema &&
             statusOf(e) === 400 &&
             REQUEST_REJECTS_FORMAT.test(
               JSON.stringify(e?.cause?.response?.data ?? e?.message ?? ''),

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QuickDev Journey</title>
+  <meta name="description" content="How a custom CAP app travels from requirements to production: what SAP provides, where the gaps are, and which of them we close.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fff'/%3E%3Cpath d='M2 21h8M22 21h8' stroke='%230057d2' stroke-width='5'/%3E%3Cpath d='M8 21l5-9h6l5 9' fill='none' stroke='%23007a4d' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="journey.css">
+</head>
+<body>
+  <main id="stage">
+    <header id="head" aria-live="polite"></header>
+    <div id="map"><svg role="img" aria-label="A railway map of the software lifecycle. SAP is the blue line, gaps are broken track, our bridges are green."></svg></div>
+    <div id="foot"></div>
+  </main>
+  <nav id="bar" aria-label="Presentation">
+    <button id="prev" type="button">Back</button>
+    <button id="next" type="button">Next</button>
+    <div id="stops"></div>
+    <button id="play" type="button" aria-pressed="false">Play</button>
+    <button id="full" type="button">Full screen</button>
+  </nav>
+  <noscript>This presentation needs JavaScript.</noscript>
+  <script type="module" src="journey.js"></script>
+</body>
+</html>

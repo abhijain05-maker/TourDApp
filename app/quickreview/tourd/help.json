@@ -59,8 +59,8 @@
     {
       "id": "project-repotoken",
       "title": "Access token",
-      "summary": "Read-only is enough.",
-      "text": "GitHub: a fine-grained token with **Contents: read** and **Pull requests: read**. Azure DevOps: a token with **Code (Read)**. It is tested, stored encrypted and never shown again; it never goes to the AI.",
+      "summary": "Read is enough for reviews; write is needed to push.",
+      "text": "GitHub: a fine-grained token with **Contents: read** and **Pull requests: read**. Azure DevOps: a token with **Code (Read)**. To push from QuickDev give **read and write**. It is tested, stored encrypted and never shown again; it never goes to the AI.",
       "note": "",
       "links": [],
       "target": {
@@ -492,7 +492,7 @@
       "id": "settings-settoken",
       "title": "Access token",
       "summary": "Leave empty to keep the stored one.",
-      "text": "A read-only personal access token. It is stored encrypted and never shown again.",
+      "text": "A personal access token. Reading is enough for reviews; to push from QuickDev it must be allowed to write. It is stored encrypted and never shown again.",
       "note": "",
       "links": [],
       "target": {

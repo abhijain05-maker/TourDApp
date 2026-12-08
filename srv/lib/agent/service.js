@@ -18,6 +18,7 @@ import { createTools } from './tools.js'
 import { runTurn } from './loop.js'
 import { rulesTurn } from './rules.js'
 import { pageErrorsOf } from './diagnostics.js'
+import { attachmentsOf, attachmentText, pageTextOf } from './page.js'
 
 const LOG = cds.log('agent')
 const json = (v) => JSON.stringify(v)
@@ -29,8 +30,9 @@ const parse = (s) => {
   }
 }
 const clipHistory = (h) => (Array.isArray(h) ? h.filter((m) => m && typeof m.content === 'string').slice(-30) : [])
+// page: what the user sees on the open page; attachments: what the user added with "Ask AI" (page.js)
 // pageErrors: the newest JavaScript errors and failed requests of the user's page (app/quickdev/diag.js), checked here
-const contextOf = (c) => ({ projectID: typeof c?.projectID === 'string' ? c.projectID : null, area: String(c?.area ?? ''), section: String(c?.section ?? ''), pageErrors: pageErrorsOf(c?.pageErrors) })
+const contextOf = (c) => ({ projectID: typeof c?.projectID === 'string' ? c.projectID : null, area: String(c?.area ?? ''), section: String(c?.section ?? ''), pageErrors: pageErrorsOf(c?.pageErrors), page: pageTextOf(c?.page), attachments: attachmentsOf(c?.attachments) })
 
 // turns in the background, by job ID; kept a while after they end so the browser can fetch the answer
 const JOBS = (globalThis[Symbol.for('quickdev.agent.jobs')] ??= new Map())
@@ -52,6 +54,10 @@ function followUps(tool, r) {
     case 'add_rule_pack':
     case 'copy_rules':
       return name ? [`Review latest PR of ${name}`] : []
+    case 'update_cutover_task':
+      return name ? [`Show the cutover tasks of ${name}`] : []
+    case 'create_branch':
+      return [`Push the changes of ${name}`]
     case 'scan_readiness':
       return [`Open checklist of ${name}`, `Create cutover plan for ${name}`]
     case 'create_cutover_plan':
@@ -77,7 +83,7 @@ export function registerAgent(srv, { ask, aiInfo }) {
         complete: (r) => provider.complete(r),
         model: provider.defaultModel() || null,
         tools,
-        history: [...history, { role: 'user', content: text }],
+        history: [...history, { role: 'user', content: text + attachmentText(context.attachments) }],
         context,
         providerLabel: `${ai.label}${ai.model ? ' ' + ai.model : ''}`,
         signal: job.controller.signal,
@@ -93,8 +99,9 @@ export function registerAgent(srv, { ask, aiInfo }) {
         end('done', {
           ...turn,
           reply: `*${ai.label} did not answer (${e.message}). Without AI:*\n\n${turn.reply}`,
+          options: turn.options?.length || text.length > 80 ? turn.options ?? [] : [text], // ask the AI again
           blocks: turn.blocks ?? [],
-          history: [...history, { role: 'user', content: text }, { role: 'assistant', content: json({ reply: turn.reply, options: [], calls: [] }) }],
+          history: [...history, { role: 'user', content: text + attachmentText(context.attachments) }, { role: 'assistant', content: json({ reply: turn.reply, options: [], calls: [] }) }],
           ai: meta,
         })
       } catch (e2) {

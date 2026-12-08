@@ -53,6 +53,7 @@ sap.ui.define([], function () {
 		reviewMeta: () => rfn("reviewMeta()"),
 		addPack: (projectID, pack) => ract("addPack", { projectID, pack }),
 		copyRules: (projectID, fromProjectID) => ract("copyRules", { projectID, fromProjectID }),
+		gitJob: (projectID) => rfn(`gitJob(projectID=${projectID})`),
 		home: () => fn("home"),
 		dashboard: (projectID) => fn("dashboard", { projectID }),
 		skipStep: (projectID, step, skip) => act("skipStep", { projectID, step, skip: !!skip }),

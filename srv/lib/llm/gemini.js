@@ -22,6 +22,7 @@ export function friendlyGeminiError(e) {
   else if (status === 404)
     message = `Gemini does not know this model (${message}); check GEMINI_MODEL`
   else if (status === 429) message = 'Gemini rate limit or quota reached; try again later'
+  else if (status === 503) message = 'Gemini is overloaded right now; try again in a minute'
   const err = new Error(message, { cause: e })
   err.retryable = retryable
   return err

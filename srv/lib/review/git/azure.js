@@ -1,4 +1,5 @@
-// Azure DevOps (Services and Server) through the Git REST API, version 7.1. Read-only. Azure DevOps lists the changed
+// Azure DevOps (Services and Server) through the Git REST API, version 7.1. It writes only when the user
+// pushes (a commit on a branch, a new branch, a pull request). Azure DevOps lists the changed
 // files of a diff but gives no patches, so both versions of each file are fetched and the patch is made here.
 import { createHttp, firstLine, GitError, mapLimit } from './http.js'
 import { makePatch } from '../diff.js'
@@ -35,7 +36,19 @@ export function createAzure(repo, token, { fetch } = {}) {
   })
   const base = `${repo.apiBase}/${encodeURIComponent(repo.space)}/_apis/git/repositories/${encodeURIComponent(repo.repo)}`
   const get = async (path, query = '') => (await http.json(`${base}${path}?${query ? query + '&' : ''}${API}`)).data
+  const post = async (path, body) => (await http.json(`${base}${path}?${API}`, { method: 'POST', body })).data
   const webUrl = repo.webUrl ?? null
+  const NONE = '0'.repeat(40)
+
+  /** Creates (from NONE) or removes (to NONE) a branch. */
+  async function moveRef(name, from, to) {
+    const r = await post('/refs', [{ name: `refs/heads/${name}`, oldObjectId: from, newObjectId: to }])
+    const hit = r.value?.[0]
+    if (hit && hit.success === false) {
+      if (/exist|stale/i.test(`${hit.updateStatus} ${hit.customMessage ?? ''}`)) throw new GitError('A branch with this name exists already: choose another name.', 409)
+      throw new GitError(`Azure DevOps did not create the branch: ${hit.customMessage || hit.updateStatus || 'refused'}. The token needs the scope "Code (Read & write)".`, 409)
+    }
+  }
 
   /** The text of a file at a commit; null when it does not exist there, or is binary or too large. */
   async function content(path, commit) {
@@ -108,6 +121,58 @@ export function createAzure(repo, token, { fetch } = {}) {
     async archive(ref) {
       const q = `path=%2F&recursionLevel=Full&versionDescriptor.version=${encodeURIComponent(ref)}&versionDescriptor.versionType=commit&$format=zip&download=true&${API}`
       return { zip: await http.bytes(`${base}/items?${q}`), topFolder: false }
+    },
+
+    /** The files of a commit: path → { id } (id: the Git blob). folder: only that folder ('' for all). */
+    async tree(ref, folder = '') {
+      const scope = '/' + folder.split('/').filter(Boolean).join('/')
+      let r
+      try {
+        r = await get('/items', `scopePath=${encodeURIComponent(scope)}&recursionLevel=Full&versionDescriptor.version=${encodeURIComponent(ref)}&versionDescriptor.versionType=commit`)
+      } catch (e) {
+        if (e.status === 404 && scope !== '/') return new Map()
+        throw e
+      }
+      return new Map((r.value ?? []).filter((i) => !i.isFolder && i.gitObjectType === 'blob').map((i) => [i.path.replace(/^\//, ''), { id: i.objectId }]))
+    },
+
+    /** The bytes of a file of a tree. */
+    async blob(id) {
+      return http.bytes(`${base}/blobs/${encodeURIComponent(id)}?$format=octetstream&${API}`, { accept: 'application/octet-stream' })
+    },
+
+    createBranch: (name, sha) => moveRef(name, NONE, sha),
+
+    /** One commit on top of `parent` (see github.js). */
+    async commit({ branch, parent, create = false, message, changes }) {
+      if (create) await moveRef(branch, NONE, parent)
+      let r
+      try {
+        r = await post('/pushes', {
+          refUpdates: [{ name: `refs/heads/${branch}`, oldObjectId: parent }],
+          commits: [
+            {
+              comment: message,
+              changes: changes.map((c) => ({
+                changeType: c.action,
+                item: { path: '/' + c.path },
+                ...(c.action === 'delete' ? {} : { newContent: { content: c.bytes.toString('base64'), contentType: 'base64encoded' } }),
+              })),
+            },
+          ],
+        })
+      } catch (e) {
+        // no empty branch is left behind
+        if (create) await moveRef(branch, parent, NONE).catch(() => {})
+        throw e
+      }
+      const sha = r.commits?.[0]?.commitId ?? r.refUpdates?.[0]?.newObjectId
+      return { sha, url: webUrl ? `${webUrl}/commit/${sha}` : null }
+    },
+
+    async createPull({ source, target, title, body }) {
+      const p = await post('/pullrequests', { sourceRefName: `refs/heads/${source}`, targetRefName: `refs/heads/${target}`, title, description: String(body || '').slice(0, 4000) })
+      return { number: p.pullRequestId, url: webUrl ? `${webUrl}/pullrequest/${p.pullRequestId}` : null }
     },
 
     async branches() {

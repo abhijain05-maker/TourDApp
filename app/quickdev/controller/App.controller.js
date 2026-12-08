@@ -2,15 +2,18 @@ sap.ui.define(
 	[
 		"quickdev/controller/BaseController",
 		"quickdev/util/Areas",
+		"quickdev/controller/AskAi",
+		"quickdev/util/PageReader",
 		"qd/util/Theme",
 		"sap/tnt/NavigationListItem",
 		"sap/tnt/NavigationListGroup",
 		"sap/m/Menu",
 		"sap/m/MenuItem",
 		"sap/m/MessageBox",
+		"sap/m/MessageToast",
 		"sap/ui/model/json/JSONModel"
 	],
-	function (BaseController, Areas, Theme, NavigationListItem, NavigationListGroup, Menu, MenuItem, MessageBox, JSONModel) {
+	function (BaseController, Areas, AskAi, PageReader, Theme, NavigationListItem, NavigationListGroup, Menu, MenuItem, MessageBox, MessageToast, JSONModel) {
 		"use strict";
 
 		return BaseController.extend("quickdev.controller.App", {
@@ -37,6 +40,8 @@ sap.ui.define(
 				window.addEventListener("tourd:help:opened", this._onHelpState);
 				window.addEventListener("tourd:help:closed", this._onHelpState);
 				this.shell().bus.subscribe("quickdev", "located", () => this._syncHelp());
+				// "Ask AI" on whatever the user points at
+				this._askAi = new AskAi(this, (item) => this.askAbout(item));
 			},
 
 			_helpOpen() {
@@ -54,6 +59,7 @@ sap.ui.define(
 				window.removeEventListener("keydown", this._onKey, true);
 				window.removeEventListener("tourd:help:opened", this._onHelpState);
 				window.removeEventListener("tourd:help:closed", this._onHelpState);
+				this._askAi.destroy();
 			},
 
 			// ------------------------------------------------------------ side navigation
@@ -183,6 +189,7 @@ sap.ui.define(
 			async onAgent() {
 				const m = this.appModel();
 				const open = !m.getProperty("/agentOpen");
+				if (open && this._askAi.picking) this._askAi.pick(false);
 				m.setProperty("/agentOpen", open);
 				if (open) {
 					if (!this._agent) {
@@ -191,6 +198,29 @@ sap.ui.define(
 					}
 					this._agentCtrl.focus();
 				}
+			},
+
+			/** Puts something of the page into the agent's chat ("Ask AI"). */
+			async askAbout(item) {
+				if (!this.appModel().getProperty("/agentOpen")) await this.onAgent();
+				this._agentCtrl.add(item);
+				// a dialog keeps the focus: the chat can be used once it is closed
+				if (PageReader.dialogs().length) MessageToast.show(this.text("askAiDialog"));
+			},
+
+			/** The next click on the page picks what is added to the chat (touch screens have no pointer to rest on it). */
+			pickForAgent() {
+				if (this._askAi.picking) return this._askAi.pick(false);
+				// on a small screen the chat covers the page: it comes back with what was picked
+				if (window.matchMedia("(max-width: 1100px)").matches) this.appModel().setProperty("/agentOpen", false);
+				this._askAi.pick(true);
+				MessageToast.show(this.text("askAiPick"), { duration: 5000 });
+			},
+
+			/** The agent changed something: the pages that are loaded show it. */
+			reloadArea(what) {
+				const designer = this.shell().areaComponent("designer");
+				if (designer) designer.suiteAction("reload-" + what);
 			},
 
 			/** Opens the agent with a question already asked (from the palette or a dashboard button). */

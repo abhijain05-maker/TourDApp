@@ -8,6 +8,7 @@ import { registerPreview } from './preview.js'
 import { registerExport } from './export.js'
 import { registerQTestRoutes } from './qtest-routes.js'
 import { registerReviewRoutes } from './review-routes.js'
+import { registerDbUpdate } from './lib/db-update.js'
 import { registerErrorWatch } from './lib/agent/diagnostics.js'
 
 try {
@@ -21,6 +22,8 @@ const keyProblem =
   loadAiCoreKeyFile(process.env, (p) => readFileSync(p, 'utf8')) ?? checkAiCoreKey(process.env)
 if (keyProblem) cds.log('tourd').warn(keyProblem)
 
+// local SQLite: a new table of the data model is there after every restart of "cds watch" (before anything reads it)
+registerDbUpdate()
 // the guards come first; then the sandbox/live preview (/preview, /live) and the export bundle (/export)
 cds.on('bootstrap', registerSecurity)
 cds.on('bootstrap', registerPreview)

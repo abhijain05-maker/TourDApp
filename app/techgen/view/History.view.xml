@@ -1,0 +1,206 @@
+<mvc:View
+    controllerName="techgen.controller.History"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:f="sap.f"
+    xmlns:core="sap.ui.core"
+    xmlns:grid="sap.ui.layout.cssgrid">
+
+    <Page id="historyPage" title="History">
+        <content>
+            <VBox class="sapUiResponsiveContentPadding historyPageWrap" renderType="Bare">
+
+                <!-- ===================== -->
+                <!-- Hero / Top Section    -->
+                <!-- ===================== -->
+                <VBox class="historyHero sapUiMediumMarginBottom" renderType="Bare">
+                    <HBox justifyContent="SpaceBetween" alignItems="Center" wrap="Wrap" renderType="Bare">
+                        <VBox renderType="Bare" class="sapUiTinyMarginBottom">
+                          
+                            <Text
+                                text="Browse project-wise generated technical specifications."
+                                class="historyHeroSubtext" />
+                        </VBox>
+
+                        <Button
+                            text="Refresh"
+                            icon="sap-icon://refresh"
+                            type="Emphasized"
+                            press=".onRefreshPress" />
+                    </HBox>
+
+                    <!-- Search & Actions -->
+                    <HBox
+                        class="sapUiMediumMarginTop"
+                        justifyContent="SpaceBetween"
+                        alignItems="Center"
+                        wrap="Wrap"
+                        renderType="Bare">
+                        <HBox wrap="Wrap" alignItems="Center" renderType="Bare">
+                            <SearchField
+                                id="historySearchField"
+                                width="24rem"
+                                placeholder="Search by project, title, module or application type"
+                                value="{history>/search}"
+                                liveChange=".onSearchLiveChange"
+                                search=".onSearch" />
+
+                            <Button
+                                text="Clear"
+                                icon="sap-icon://decline"
+                                type="Transparent"
+                                press=".onClearSearch"
+                                class="sapUiTinyMarginBegin" />
+                        </HBox>
+                    </HBox>
+
+                    <!-- Stats -->
+                    <HBox class="sapUiSmallMarginTop" wrap="Wrap" renderType="Bare">
+                        <ObjectStatus
+                            text="{history>/projectsText}"
+                            state="Information"
+                            class="sapUiTinyMarginEnd sapUiTinyMarginBottom historyStatChip" />
+
+                        <ObjectStatus
+                            text="{history>/withVersionsText}"
+                            state="Success"
+                            class="sapUiTinyMarginEnd sapUiTinyMarginBottom historyStatChip" />
+
+                        <ObjectStatus
+                            text="{history>/finalLatestText}"
+                            state="Success"
+                            class="sapUiTinyMarginEnd sapUiTinyMarginBottom historyStatChip" />
+                    </HBox>
+                </VBox>
+
+                <!-- ===================== -->
+                <!-- Busy State            -->
+                <!-- ===================== -->
+                <BusyIndicator
+                    visible="{history>/busy}"
+                    class="sapUiMediumMarginTop" />
+
+                <!-- ===================== -->
+                <!-- Empty State           -->
+                <!-- ===================== -->
+                <IllustratedMessage
+                    visible="{= !${history>/busy} &amp;&amp; ${history>/filteredCount} === 0 }"
+                    illustrationType="sapIllus-NoData"
+                    title="No history found"
+                    description="Try changing the search text or generate a technical specification first."
+                    class="sapUiLargeMarginTop" />
+
+                <!-- ===================== -->
+                <!-- Grid List             -->
+                <!-- ===================== -->
+                <f:GridList
+                    visible="{= !${history>/busy} &amp;&amp; ${history>/filteredCount} > 0 }"
+                    items="{history>/filteredProjects}"
+                    class="historyGridList"
+                    growing="false">
+
+                    <f:customLayout>
+                        <grid:GridBoxLayout boxWidth="23rem" />
+                    </f:customLayout>
+
+                    <CustomListItem
+                        type="Active"
+                        press=".onProjectPress"
+                        class="historyListItem">
+
+                        <VBox class="historyListCard sapUiSmallMargin" renderType="Bare">
+
+                            <!-- Card Header -->
+                            <HBox justifyContent="SpaceBetween" alignItems="Start" renderType="Bare">
+                                <VBox class="historyCardHeaderBox" renderType="Bare">
+                                    <Title
+                                        text="{history>displayTitle}"
+                                        level="H5"
+                                        titleStyle="H5"
+                                        wrapping="true"
+                                        class="historyCardTitle" />
+
+                                    <Text
+                                        text="{history>subtitle}"
+                                        wrapping="true"
+                                        class="historyCardSubtitle" />
+                                </VBox>
+
+                                <ObjectStatus
+                                    text="{history>latestStatus}"
+                                    state="{history>latestStatusState}"
+                                    class="historyStatusBadge sapUiTinyMarginBegin" />
+                            </HBox>
+
+                            <!-- Badge Row -->
+                            <HBox
+                                wrap="Wrap"
+                                class="sapUiSmallMarginTop sapUiTinyMarginBottom"
+                                renderType="Bare">
+                                <ObjectStatus
+                                    text="{history>latestVersionText}"
+                                    state="Information"
+                                    class="sapUiTinyMarginEnd sapUiTinyMarginBottom historyInfoBadge" />
+
+                                <ObjectStatus
+                                    text="{history>versionsText}"
+                                    state="None"
+                                    class="sapUiTinyMarginEnd sapUiTinyMarginBottom historyInfoBadge" />
+                            </HBox>
+
+                            <!-- Main Information -->
+                            <VBox class="historyInfoStack sapUiSmallMarginTop" renderType="Bare">
+
+                                <HBox alignItems="Center" class="sapUiTinyMarginBottom" renderType="Bare">
+                                  
+                                    <Text text="{history>requestTitle}" maxLines="1" class="historyInfoText" />
+                                </HBox>
+
+                                <HBox alignItems="Center" class="sapUiTinyMarginBottom" renderType="Bare">
+                                 
+                                    <Text text="{history>moduleText}" maxLines="1" class="historyInfoText" />
+                                </HBox>
+
+                                <HBox alignItems="Center" class="sapUiTinyMarginBottom" renderType="Bare">
+                                   
+                                    <Text text="{history>applicationTypeText}" maxLines="1" class="historyInfoText" />
+                                </HBox>
+
+                                <HBox alignItems="Center" class="sapUiTinyMarginBottom" renderType="Bare">
+                                  
+                                    <Text text="{history>modelText}" maxLines="1" class="historyInfoText" />
+                                </HBox>
+
+                            </VBox>
+
+                            <!-- Spacer -->
+                            <Toolbar design="Transparent" class="sapUiTinyMarginTop">
+                                <ToolbarSpacer />
+                            </Toolbar>
+
+                            <!-- Footer -->
+                            <HBox
+                                justifyContent="SpaceBetween"
+                                alignItems="Center"
+                                class="historyCardFooter sapUiSmallMarginTop"
+                                renderType="Bare">
+
+                                <Text
+                                    text="{history>updatedLine}"
+                                    class="historyUpdatedText" />
+
+                                <HBox alignItems="Center" renderType="Bare">
+                                    <Text
+                                        text="Open"
+                                        class="historyOpenText sapUiTinyMarginEnd" />
+                                 
+                                </HBox>
+                            </HBox>
+
+                        </VBox>
+                    </CustomListItem>
+                </f:GridList>
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

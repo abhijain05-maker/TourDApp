@@ -42,7 +42,7 @@ Projects, the project's files (the workspace), recordings, tours (with their ver
 (local store). The file survives restarts: `scripts/db-deploy.mjs` deploys the schema only when the file
 is missing or the data model changed - in that case the old file is first copied to
 `db.sqlite.<timestamp>.bak`. A model change that only adds tables or columns is applied to the existing file
-without losing data (`scripts/lib/db-migrate.mjs`). `TOURD_DB_RESET=1 npm run dev` starts from an empty (backed-up) database.
+without losing data (`srv/lib/db-migrate.mjs`); a running `cds watch` does the same at every restart (`srv/lib/db-update.js`). `TOURD_DB_RESET=1 npm run dev` starts from an empty (backed-up) database.
 
 ## API (OData V4, `/odata/v4/tour`)
 Entities `Projects`, `Sources`, `Recordings`, `Tours`, `TourVersions`, `GenerationJobs`; actions `importSources`,

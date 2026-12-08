@@ -1,0 +1,120 @@
+<mvc:View
+    controllerName="techgen.controller.Settings"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:u="sap.ui.unified"
+    xmlns:core="sap.ui.core"
+    xmlns:app="http://schemas.sap.com/sapui5/extension/sap.ui.core.CustomData/1">
+
+    <Page title="Settings" showNavButton="true" navButtonPress=".onNavBack">
+        <content>
+            <VBox class="sapUiMediumMargin">
+                <Title text="Manage Guidelines and Templates" level="H2"/>
+
+                <IconTabBar class="sapUiMediumMarginTop" expandable="false">
+                    <items>
+                        <IconTabFilter key="guidelines" text="Guidelines" icon="sap-icon://document-text">
+                            <VBox class="sapUiSmallMargin">
+                                <Panel headerText="Upload Guideline">
+                                    <VBox class="sapUiSmallMargin">
+                                        <Label text="Name" labelFor="gName" required="true"/>
+                                        <Input id="gName" value="{view>/guidelineForm/name}" maxLength="150"/>
+
+                                        <Label text="Description" labelFor="gDescription" class="sapUiSmallMarginTop"/>
+                                        <TextArea id="gDescription" rows="3" width="100%" value="{view>/guidelineForm/description}" maxLength="1000"/>
+
+                                        <Label text="Category" labelFor="gCategory" class="sapUiSmallMarginTop"/>
+                                        <Input id="gCategory" value="{view>/guidelineForm/category}" maxLength="100" placeholder="CAPM / ABAP / Integration"/>
+
+                                        <Label text="Project Type" labelFor="gType" class="sapUiSmallMarginTop"/>
+                                        <Input id="gType" value="{view>/guidelineForm/projectType}" maxLength="100" placeholder="BTP / S4 / UI5"/>
+
+                                        <Label text="Module" labelFor="gModule" class="sapUiSmallMarginTop"/>
+                                        <Input id="gModule" value="{view>/guidelineForm/moduleName}" maxLength="100" placeholder="MM / SD / FI / Cross"/>
+
+                                        <Label text="Version" labelFor="gVersion" class="sapUiSmallMarginTop"/>
+                                        <Input id="gVersion" value="{view>/guidelineForm/version}" maxLength="30" placeholder="1.0"/>
+
+                                        <Label text="Tags" labelFor="gTags" class="sapUiSmallMarginTop"/>
+                                        <Input id="gTags" value="{view>/guidelineForm/tags}" maxLength="1000" placeholder="security,error-handling,naming"/>
+
+                                        <Label text="File" labelFor="guidelineUploader" required="true" class="sapUiSmallMarginTop"/>
+                                        <u:FileUploader id="guidelineUploader" app:kind="guideline" width="100%" change=".onFileChange" placeholder="Word (.docx), PDF or text"/>
+
+                                        <HBox class="sapUiMediumMarginTop" justifyContent="End">
+                                            <Button text="Save Guideline" type="Emphasized" press=".onSaveGuideline"/>
+                                        </HBox>
+                                    </VBox>
+                                </Panel>
+
+                                <Panel headerText="Available Guidelines" class="sapUiMediumMarginTop">
+                                    <List items="{view>/guidelines}" noDataText="No guidelines available">
+                                        <CustomListItem>
+                                            <HBox justifyContent="SpaceBetween" alignItems="Center" wrap="Wrap" class="sapUiTinyMargin">
+                                                <VBox>
+                                                    <Title text="{view>name}" level="H5"/>
+                                                    <Text text="{= [${view>category}, ${view>projectType}, ${view>version} &amp;&amp; 'v' + ${view>version}, ${view>fileName}].filter(Boolean).join(' | ') }"/>
+                                                    <Text text="{view>description}" visible="{= !!${view>description} }"/>
+                                                </VBox>
+                                                <HBox alignItems="Center">
+                                                    <ObjectStatus class="sapUiSmallMarginEnd" text="{= ${view>isActive} ? 'Active' : 'Inactive' }" state="{= ${view>isActive} ? 'Success' : 'None' }"/>
+                                                    <Button class="sapUiTinyMarginEnd" text="{= ${view>isActive} ? 'Deactivate' : 'Activate' }" press=".onToggleGuideline"/>
+                                                    <Button text="Delete" type="Reject" icon="sap-icon://delete" press=".onDeleteGuideline"/>
+                                                </HBox>
+                                            </HBox>
+                                        </CustomListItem>
+                                    </List>
+                                </Panel>
+                            </VBox>
+                        </IconTabFilter>
+
+                        <IconTabFilter key="wordTemplates" text="Templates" icon="sap-icon://doc-attachment">
+                            <VBox class="sapUiSmallMargin">
+                                <Panel headerText="Upload Word Template">
+                                    <VBox class="sapUiSmallMargin">
+                                        <Label text="Name" labelFor="tName" required="true"/>
+                                        <Input id="tName" value="{view>/wordTemplateForm/name}" maxLength="150"/>
+
+                                        <Label text="Description" labelFor="tDescription" class="sapUiSmallMarginTop"/>
+                                        <TextArea id="tDescription" rows="3" width="100%" value="{view>/wordTemplateForm/description}" maxLength="1000"/>
+
+                                        <Label text="Version" labelFor="tVersion" class="sapUiSmallMarginTop"/>
+                                        <Input id="tVersion" value="{view>/wordTemplateForm/version}" maxLength="30" placeholder="1.0"/>
+
+                                        <Label text="DOCX File" labelFor="wordTemplateUploader" required="true" class="sapUiSmallMarginTop"/>
+                                        <u:FileUploader id="wordTemplateUploader" app:kind="wordTemplate" width="100%" fileType="docx" change=".onFileChange" placeholder="Word template (.docx)"/>
+
+                                        <HBox class="sapUiMediumMarginTop" justifyContent="End">
+                                            <Button text="Save Word Template" type="Emphasized" icon="sap-icon://upload" press=".onSaveWordTemplate"/>
+                                        </HBox>
+                                    </VBox>
+                                </Panel>
+
+                                <Panel headerText="Available Word Templates" class="sapUiMediumMarginTop">
+                                    <List items="{view>/wordTemplates}" noDataText="No Word templates available">
+                                        <CustomListItem>
+                                            <HBox justifyContent="SpaceBetween" alignItems="Center" wrap="Wrap" class="sapUiTinyMargin">
+                                                <VBox class="techGenTemplateText">
+                                                    <Title text="{view>name}" level="H5"/>
+                                                    <Text text="{= [${view>version} &amp;&amp; 'v' + ${view>version}, ${view>fileName}].filter(Boolean).join(' | ') }"/>
+                                                    <Text text="{view>description}" visible="{= !!${view>description} }"/>
+                                                    <Text text="{view>foundText}" maxLines="2"/>
+                                                </VBox>
+                                                <HBox alignItems="Center">
+                                                    <ObjectStatus class="sapUiSmallMarginEnd" text="{= ${view>isActive} ? 'Active' : 'Inactive' }" state="{= ${view>isActive} ? 'Success' : 'None' }"/>
+                                                    <Button class="sapUiTinyMarginEnd" text="{= ${view>isActive} ? 'Deactivate' : 'Activate' }" press=".onToggleWordTemplate"/>
+                                                    <Button class="sapUiTinyMarginEnd" text="Download" icon="sap-icon://download" press=".onDownloadWordTemplate"/>
+                                                    <Button text="Delete" type="Reject" icon="sap-icon://delete" press=".onDeleteWordTemplate"/>
+                                                </HBox>
+                                            </HBox>
+                                        </CustomListItem>
+                                    </List>
+                                </Panel>
+                            </VBox>
+                        </IconTabFilter>
+                    </items>
+                </IconTabBar>
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

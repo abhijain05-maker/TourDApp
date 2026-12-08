@@ -1,0 +1,140 @@
+<mvc:View
+    controllerName="techgen.controller.Main"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:u="sap.ui.unified"
+    xmlns:core="sap.ui.core">
+
+    <Page id="page" title="Technical Spec Generator">
+        <content>
+            <VBox class="sapUiMediumMargin">
+                <Title text="Generate Technical Specification" level="H2"/>
+                <Text text="Select guidelines, choose a Word template, upload the functional specification, and generate your technical specification."/>
+
+                <MessageStrip
+                    class="sapUiSmallMarginTop"
+                    visible="{= ${view>/loaded} &amp;&amp; (${view>/guidelines}.length === 0 || ${view>/wordTemplates}.length === 0) }"
+                    text="Upload at least one guideline and one Word template in Settings first."
+                    type="Warning"
+                    showIcon="true">
+                    <link><Link text="Open Settings" press=".onGoToSettings"/></link>
+                </MessageStrip>
+
+                <MessageStrip
+                    class="sapUiSmallMarginTop"
+                    visible="{= ${view>/loaded} &amp;&amp; ${view>/ais}.length === 0 }"
+                    text="No AI is set up on the server. Set GEMINI_API_KEY (Google Gemini) or AICORE_SERVICE_KEY (SAP AI Core) in .env and restart."
+                    type="Error"
+                    showIcon="true"/>
+
+                <Wizard id="mainWizard" class="sapUiMediumMarginTop" finishButtonText="Generate Technical Specification" complete=".onGeneratePress">
+
+                    <WizardStep id="stepGuidelines" title="Select Guidelines" validated="false">
+                        <VBox class="sapUiSmallMarginTop sapUiSmallMarginBottom">
+                            <Title text="Choose one or more active guidelines" level="H4"/>
+                            <Text text="The technical specification follows the parts of these guidelines that fit the functional specification."/>
+
+                            <Label text="Guidelines" labelFor="guidelineMultiCombo" class="sapUiSmallMarginTop"/>
+                            <MultiComboBox
+                                id="guidelineMultiCombo"
+                                width="100%"
+                                selectedKeys="{view>/selectedGuidelineKeys}"
+                                selectionChange=".validate"
+                                items="{view>/guidelines}">
+                                <core:Item key="{view>ID}" text="{= ${view>name} + (${view>version} ? ' (v' + ${view>version} + ')' : '') }"/>
+                            </MultiComboBox>
+
+                            <HBox class="sapUiSmallMarginTop" justifyContent="SpaceBetween">
+                                <ObjectStatus
+                                    text="{= ${view>/selectedGuidelineKeys}.length + ' selected'}"
+                                    state="{= ${view>/selectedGuidelineKeys}.length > 0 ? 'Success' : 'None'}"/>
+                                <Text text="{= 'Available: ' + ${view>/guidelines}.length}"/>
+                            </HBox>
+                        </VBox>
+                    </WizardStep>
+
+                    <WizardStep id="stepWordTemplate" title="Choose Word Template" validated="false">
+                        <VBox class="sapUiSmallMarginTop sapUiSmallMarginBottom">
+                            <Title text="Select Word Template" level="H4"/>
+                            <Text text="The Word document keeps the cover, logo, header, footer and styles of this template. Its headings become the sections of the specification."/>
+
+                            <Label text="Word Template" labelFor="wordTemplateSelect" class="sapUiSmallMarginTop"/>
+                            <Select
+                                id="wordTemplateSelect"
+                                width="100%"
+                                selectedKey="{view>/selectedWordTemplateKey}"
+                                change=".validate"
+                                items="{view>/wordTemplates}">
+                                <core:Item key="{view>ID}" text="{= ${view>name} + (${view>version} ? ' (v' + ${view>version} + ')' : '') }"/>
+                            </Select>
+                        </VBox>
+                    </WizardStep>
+
+                    <WizardStep id="stepFiles" title="Upload Functional Specification" validated="false">
+                        <VBox class="sapUiSmallMarginTop sapUiSmallMarginBottom">
+                            <Title text="Upload one or more functional specification files" level="H4"/>
+                            <Text text="Supported: Word (.docx), PDF with text, plain text, Groovy scripts and iFlows (.iflw)."/>
+
+                            <Label text="Files" labelFor="fsUploader" class="sapUiSmallMarginTop"/>
+                            <u:FileUploader
+                                id="fsUploader"
+                                width="100%"
+                                multiple="true"
+                                sameFilenameAllowed="true"
+                                change=".onFsFilesChange"
+                                placeholder="Choose one or more FS files"/>
+
+                            <List
+                                id="selectedFilesList"
+                                class="sapUiSmallMarginTop"
+                                headerText="{= 'Selected files: ' + ${view>/selectedFiles}.length }"
+                                items="{view>/selectedFiles}"
+                                mode="Delete"
+                                delete=".onRemoveFile"
+                                noDataText="No files selected">
+                                <StandardListItem title="{view>name}" info="{view>sizeText}"/>
+                            </List>
+                            <Text text="{view>/totalFileSizeText}" visible="{= ${view>/selectedFiles}.length > 1 }" class="sapUiTinyMarginTop"/>
+                        </VBox>
+                    </WizardStep>
+
+                    <WizardStep id="stepContext" title="Project Context and AI" validated="{= ${view>/ais}.length > 0 }">
+                        <VBox class="sapUiSmallMarginTop sapUiSmallMarginBottom">
+                            <Title text="AI" level="H4"/>
+                            <Text text="The AI that writes the specification. The text of your files is sent to it."/>
+                            <Select
+                                id="aiSelect"
+                                width="100%"
+                                ariaLabelledBy="aiLabel"
+                                selectedKey="{view>/selectedAi}"
+                                enabled="{= ${view>/ais}.length > 1 }"
+                                items="{ path: 'view>/ais', templateShareable: false }">
+                                <core:Item key="{view>id}" text="{view>text}"/>
+                            </Select>
+                            <core:InvisibleText id="aiLabel" text="AI"/>
+
+                            <Title text="Optional business / technical context" level="H4" class="sapUiMediumMarginTop"/>
+                            <Text text="These details help produce a better structured output."/>
+
+                            <Label text="Title" labelFor="titleInput" class="sapUiSmallMarginTop"/>
+                            <Input id="titleInput" value="{view>/title}" maxLength="200" placeholder="Example: Procurement Enhancement Technical Specification"/>
+
+                            <Label text="Project Name" labelFor="projectInput" class="sapUiSmallMarginTop"/>
+                            <Input id="projectInput" value="{view>/projectName}" maxLength="150" placeholder="Example: S4 Procurement Automation"/>
+
+                            <Label text="Module" labelFor="moduleInput" class="sapUiSmallMarginTop"/>
+                            <Input id="moduleInput" value="{view>/moduleName}" maxLength="100" placeholder="Example: MM"/>
+
+                            <Label text="Application Type" labelFor="typeInput" class="sapUiSmallMarginTop"/>
+                            <Input id="typeInput" value="{view>/applicationType}" maxLength="100" placeholder="Example: CAPM + UI5"/>
+
+                            <Label text="Special Instructions" labelFor="instructionsArea" class="sapUiSmallMarginTop"/>
+                            <TextArea id="instructionsArea" value="{view>/specialInstructions}" rows="5" width="100%" placeholder="Any additional instruction for generation..."/>
+                        </VBox>
+                    </WizardStep>
+
+                </Wizard>
+            </VBox>
+        </content>
+    </Page>
+</mvc:View>

@@ -1,0 +1,23 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<Dialog id="gitPullDialog" title="{i18n>gitPullTitle}" contentWidth="34rem" stretchOnPhone="true">
+		<content>
+			<VBox class="sapUiSmallMargin tourdStack tourdGap" renderType="Bare">
+				<BusyIndicator size="1.5rem" visible="{git>/loading}" />
+				<MessageStrip id="gitPullError" type="Warning" showIcon="true" text="{git>/error}" visible="{= !!${git>/error}}" />
+				<MessageStrip id="gitPullDone" type="Success" showIcon="true" text="{git>/doneText}" visible="{= !!${git>/doneText}}" />
+				<Link text="{git>/url}" href="{git>/url}" target="_blank" visible="{= !!${git>/url}}" />
+				<VBox renderType="Bare" visible="{= !${git>/doneText} &amp;&amp; !!${git>/target}}">
+					<Text text="{= ${i18n>gitPullFrom} + ' ' + ${git>/source}}" />
+					<Label text="{i18n>gitPullInto}" labelFor="gitPullTarget" class="sapUiTinyMarginTop" />
+					<ComboBox id="gitPullTarget" selectedKey="{git>/target}" items="{git>/targets}" width="100%"><core:Item key="{git>name}" text="{git>name}" /></ComboBox>
+					<Label text="{i18n>gitPullName}" labelFor="gitPullName" required="true" class="sapUiTinyMarginTop" />
+					<Input id="gitPullName" value="{git>/title}" valueLiveUpdate="true" maxLength="250" />
+					<Label text="{i18n>gitPullDescription}" labelFor="gitPullDescription" class="sapUiTinyMarginTop" />
+					<TextArea id="gitPullDescription" value="{git>/description}" rows="4" width="100%" />
+				</VBox>
+			</VBox>
+		</content>
+		<beginButton><Button id="gitPullConfirm" text="{i18n>create}" type="Emphasized" visible="{= !${git>/doneText}}" busy="{git>/busy}" enabled="{= !!${git>/title} &amp;&amp; !!${git>/target}}" press=".onGitCreatePull" /></beginButton>
+		<endButton><Button text="{i18n>close}" press=".onGitClose" /></endButton>
+	</Dialog>
+</core:FragmentDefinition>

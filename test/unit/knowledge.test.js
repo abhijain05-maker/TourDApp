@@ -31,7 +31,7 @@ describe('the QuickDev guide', () => {
   })
 
   it('lists every tool of the agent', () => {
-    const source = ['tools.js', 'diagnose.js'].map((f) => readFileSync(join(ROOT, 'srv', 'lib', 'agent', f), 'utf8')).join('\n')
+    const source = ['tools.js', 'diagnose.js', 'work-tools.js'].map((f) => readFileSync(join(ROOT, 'srv', 'lib', 'agent', f), 'utf8')).join('\n')
     const tools = [...source.matchAll(/name: '([a-z_]+)',\s*\n?\s*kind: '(read|write|ui)'/g)].map((m) => m[1])
     expect(tools.length).toBeGreaterThan(25)
     const agentDoc = readFileSync(join(DIR, '09-agent.md'), 'utf8')
@@ -42,6 +42,10 @@ describe('the QuickDev guide', () => {
     const top = (q) => searchDocs(q, { root: ROOT })[0]
     expect(top('connect a private repository with a token')).toMatchObject({ page: 'settings' })
     expect(top('pull the files again from git')).toMatchObject({ title: 'Pull the files from Git', page: 'files' })
+    expect(top('commit and push my changes to git')).toMatchObject({ title: 'Commit and push to Git', page: 'files' })
+    expect(top('switch to another branch').title).toMatch(/branch/i)
+    expect(top('ask ai about a cutover task')).toMatchObject({ title: 'Ask AI: add something from the page to the chat' })
+    expect(top('The token may read but not write')).toMatchObject({ title: 'Pushing to Git does not work' })
     expect(top('copy guidelines of another client project')).toMatchObject({ title: 'Copy from another project', page: 'settings.guidelines' })
     expect(top('github rate limit')).toMatchObject({ title: 'GitHub rate limit' })
     expect(top('runbook tasks per phase owner rollback')).toMatchObject({ page: 'golive.runbook' })
@@ -56,6 +60,8 @@ describe('the QuickDev guide', () => {
     expect(top('short pitch for QuickDev')).toMatchObject({ title: 'QuickDev in one minute: the pitch' })
     expect(top('we already have a code quality tool')).toMatchObject({ title: 'Common objections and answers' })
     expect(top('how to start a pilot')).toMatchObject({ title: 'How to start: a pilot project' })
+    expect(top('write a technical specification from a functional specification')).toMatchObject({ title: 'TechGen: write a technical specification (TS) from a functional specification (FS)' })
+    expect(top('what does SAP provide and which gaps do we close in the SDLC')).toMatchObject({ title: 'QuickDev Journey: SAP tools, the gaps and what we close' })
     // troubleshooting (docs/knowledge/12-troubleshooting.md): the error text finds its section
     expect(top('The stored token cannot be read (was REVIEW_SECRET_KEY changed?)')).toMatchObject({ title: 'The stored token cannot be read' })
     expect(top('Gemini rate limit or quota reached')).toMatchObject({ title: 'The AI does not work or is slow' })
