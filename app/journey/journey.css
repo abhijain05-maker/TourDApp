@@ -39,13 +39,19 @@ button, .go { font: inherit; cursor: pointer; touch-action: manipulation; }
 
 #stage { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 #head { padding: clamp(18px, 4vh, 48px) var(--pad) 0; }
-#head p { margin-top: 12px; max-width: 42em; font-size: clamp(17px, 1.5vw, 21px); color: var(--muted); }
-#map { position: relative; min-height: 170px; overflow: hidden; }
-#map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#head p { text-wrap: pretty; margin-top: 12px; max-width: 42em; font-size: clamp(17px, 1.5vw, 21px); color: var(--muted); }
+#map { position: relative; min-height: 170px; }
+#map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+#foot { position: relative; z-index: 1; } /* the panels rise in front of the map */
 #map text { font-weight: 650; fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 5px; stroke-linejoin: round; }
 #map .stop { cursor: pointer; }
+#map .stop:hover .dot { fill: var(--gap); }
+#map .train { pointer-events: none; }
 
-/* cover and route: the key of the map */
+/* cover */
+.begin { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 28px; color: var(--muted); }
+
+/* route: the key of the map */
 .key { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 36px; padding: 0 var(--pad) clamp(18px, 4vh, 40px); }
 .key span { display: flex; align-items: center; gap: 12px; }
 .key span::before { content: ""; width: 44px; height: 10px; background: var(--c); border-radius: 5px; }
@@ -62,8 +68,13 @@ button, .go { font: inherit; cursor: pointer; touch-action: manipulation; }
 .panel.sap { background: var(--sap); color: #fff; }
 .panel.gap { background: var(--gap); }
 .panel.us { background: var(--us); color: #fff; }
+.panel.plain { background: #e7ecf1; color: var(--ink); } /* no gap here, or no bridge yet: not yellow, not green */
 .panel ul { margin: 14px 0 0; padding: 0; list-style: none; font-size: clamp(16px, 1.35vw, 20px); line-height: 1.35; }
 .panel li { padding: 9px 0; border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent); }
+
+.panel .app { display: inline-block; margin-top: 8px; padding: 4px 0; color: inherit; font-size: 16px; font-weight: 650; text-underline-offset: 4px; }
+.panel .app:hover { text-decoration-thickness: 2px; }
+.panel :focus-visible { outline-color: currentColor; }
 
 /* the gap analysis: a page to read, so it scrolls */
 .reading #stage { display: block; overflow-y: auto; }
@@ -100,24 +111,29 @@ td .src { display: block; margin-top: 6px; font-size: 14px; }
 .end .go { background: #fff; color: var(--ink); margin: 0 8px 8px 0; }
 .end .go:hover { background: #e4ebf3; }
 
-#bar { display: flex; align-items: center; gap: 8px; padding: 8px var(--pad); border-top: 1px solid var(--rule); background: #fff; }
+#bar { position: relative; display: flex; align-items: center; gap: 8px; padding: 8px var(--pad); border-top: 1px solid var(--rule); background: #fff; }
+#bar::before { content: ""; position: absolute; inset: -2px 0 auto; height: 3px; background: var(--ink); transform: scaleX(var(--done, 0)); transform-origin: left; transition: transform .5s; }
 #bar button { border: 0; border-radius: 6px; background: none; color: var(--ink); min-height: 40px; padding: 6px 12px; font-size: 15px; white-space: nowrap; }
 #bar button:hover { background: #edf1f5; }
 #bar button:disabled { opacity: .35; cursor: default; }
 #bar #next { background: var(--ink); color: #fff; font-weight: 650; }
-#stops { flex: 1; display: flex; justify-content: center; }
+#stops { position: relative; flex: 1; display: flex; justify-content: center; }
+#play { min-width: 92px; }
 #stops button[aria-current="step"] { font-weight: 700; box-shadow: inset 0 -3px var(--ink); border-radius: 0; }
 
 @media (max-width: 1240px) {
   #stops button { padding: 6px 7px; font-size: 14px; }
 }
 @media (max-width: 1080px) {
-  #stops { visibility: hidden; }
-  #stops button { display: none; }
+  /* the stations get a row of their own that scrolls */
+  #bar { flex-wrap: wrap; gap: 4px 8px; }
+  #stops { order: -1; flex: 1 0 100%; justify-content: safe center; overflow-x: auto; scrollbar-width: none; }
+  #stops button { flex: none; padding: 6px 10px; }
+  #play { margin-left: auto; }
 }
 @media (max-width: 800px) {
   #stage { display: flex; flex-direction: column; overflow-y: auto; }
-  #map { flex: 1 0 190px; }
+  #map { flex: 1 0 190px; overflow: hidden; }
   #head, #foot { flex: none; }
   .panels, .end { display: block; min-height: 0; }
   .panel { display: none; padding: 16px var(--pad); }
@@ -140,6 +156,9 @@ td .src { display: block; margin-top: 6px; font-size: 14px; }
   #head { padding-top: 16px; }
   h1 { font-size: clamp(28px, 3.4vw, 44px); }
   .panels { min-height: 200px; }
+  .end { font-size: 15px; line-height: 1.3; }
+  .end section { padding-top: 14px; padding-bottom: 12px; }
+  .end .go { padding: 8px 16px; }
   .panel li { padding: 6px 0; }
   .panel ul { margin-top: 8px; font-size: 16px; }
 }

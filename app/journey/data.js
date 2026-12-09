@@ -4,8 +4,15 @@
 // status of a need:  sap = SAP covers it | covered = we close the gap | partial = we close part of it | open = nobody here does yet
 // link of a station: "bridge" (we close the gap), "part" (partly), "none" (no gap in the line), "loop" (the open way back)
 
-// The FS to TS generator is an app of its own (app/techgen). The last slide shows a button that opens it.
-export const SPEC_APP = { name: 'TechGen', url: '../techgen/index.html' }
+// The apps a station links to ("app" of a station): a small link in its "We add" panel. The last slide opens QuickDev.
+export const APPS = {
+  quickdev: ['QuickDev', '../quickdev/index.html'],
+  techgen: ['TechGen', '../techgen/index.html'],
+  review: ['QuickDev Review', '../quickreview/index.html'],
+  testing: ['QuickDev Testing', '../quicktest/index.html'],
+  golive: ['QuickDev Go-live', '../golive/index.html'],
+  design: ['QuickDev Design', '../design/index.html'],
+}
 
 export const CHECKED = '8 December 2026'
 
@@ -32,21 +39,21 @@ export const SOURCES = {
 
 export const STATIONS = [
   {
-    key: 'requirements', name: 'Requirements', link: 'part',
+    key: 'requirements', name: 'Requirements', app: 'testing', link: 'part',
     title: 'Requirements: SAP collects them well',
     sap: ['Cloud ALM holds requirements, user stories and tasks', 'Its AI drafts requirements from workshop transcripts'],
     gap: ['Split a specification into requirements you can test', 'Keep Cloud ALM and the app team in step'],
     us: ['Testing drafts requirements with acceptance criteria from a specification', 'Still open: a sync with Cloud ALM'],
   },
   {
-    key: 'design', name: 'Design', link: 'bridge',
+    key: 'design', name: 'Design', app: 'techgen', link: 'bridge',
     title: 'Design: from functional to technical specification',
     sap: ['Joule turns a prompt or a user story into a first CAP app', 'Planned: Cloud ALM generates solution documentation'],
     gap: ['Write the technical specification by hand', 'Remember every guideline the client has'],
     us: ['TechGen, our FS to TS generator, writes the technical specification', 'It is grounded in your development guidelines'],
   },
   {
-    key: 'build', name: 'Build', link: 'none',
+    key: 'build', name: 'Build', app: 'quickdev', link: 'none',
     title: 'Build: SAP is strong here, so we stay out',
     sap: ['SAP Build Code and Joule generate CAP models, logic and Fiori apps', 'MCP servers give any AI assistant real CAP, Fiori and UI5 knowledge'],
     gapTitle: 'No broken track',
@@ -54,28 +61,28 @@ export const STATIONS = [
     us: ['We do not generate your app', 'QuickDev connects to its Git repository and works from there'],
   },
   {
-    key: 'review', name: 'Review', link: 'bridge',
+    key: 'review', name: 'Review', app: 'review', link: 'bridge',
     title: 'Review: the client’s own rules are the missing check',
     sap: ['cds lint and the UI5 linter check SAP best practice', 'The CI/CD service can stop a build on lint errors'],
     gap: ['Check each pull request against the client’s guideline document', 'Explain the same mistakes again and again'],
     us: ['The guideline document becomes rules', 'Each finding names the rule, the line and a suggested fix', 'A gate and a PDF report for the client'],
   },
   {
-    key: 'test', name: 'Test', link: 'bridge',
+    key: 'test', name: 'Test', app: 'testing', link: 'bridge',
     title: 'Test: from one recording to a complete UI test',
     sap: ['Cloud ALM manages tests, Tricentis automates them', 'Joule writes unit tests', 'The UI5 Test Recorder gives the code for a control', 'Planned: AI test cases in Cloud ALM'],
     gap: ['Turn snippets into a whole wdi5 flow', 'Keep that test working as the app changes'],
     us: ['Record the flow once, get a ready-to-run wdi5 project', 'Manual cases can become automated ones', 'Coverage matrix, runs and reports'],
   },
   {
-    key: 'golive', name: 'Go-live', link: 'bridge',
+    key: 'golive', name: 'Go-live', app: 'golive', link: 'bridge',
     title: 'Go-live: find what is missing before the weekend',
     sap: ['CI/CD builds, Cloud Transport Management moves the app', 'Cloud ALM tracks cutover tasks and quality gates', 'Planned for 2027: a Rollout Assistant'],
     gap: ['Find every destination, role and service the app needs', 'Write the runbook for this one app'],
     us: ['The readiness scan reads the code and lists what it needs', 'The cutover runbook is drafted from that list', 'Critical path, live timing, go or no-go'],
   },
   {
-    key: 'adopt', name: 'Adopt', link: 'bridge',
+    key: 'adopt', name: 'Adopt', app: 'design', link: 'bridge',
     title: 'Adopt: your custom app needs guidance too',
     sap: ['WalkMe and SAP Companion guide users in SAP’s own apps', 'WalkMe can reach further, depending on the plan'],
     gap: ['Write the user guide for the custom app', 'Update the screenshots after every change'],
