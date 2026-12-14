@@ -87,7 +87,13 @@ export function createSapAiCoreProvider({
       const request = {
         messages: [
           { role: 'system', content: neutralizePlaceholders(system) },
-          ...messages.map((m) => ({ role: m.role, content: neutralizePlaceholders(m.content) })),
+          // pictures (screenshots) go with the text as data URLs; the model has to read images (gpt-4o does)
+          ...messages.map((m) => ({
+            role: m.role,
+            content: m.images?.length
+              ? [{ type: 'text', text: neutralizePlaceholders(m.content) }, ...m.images.map((i) => ({ type: 'image_url', image_url: { url: `data:${i.mimeType};base64,${i.data}` } }))]
+              : neutralizePlaceholders(m.content),
+          })),
         ],
       }
       const requestConfig = signal ? { signal } : undefined

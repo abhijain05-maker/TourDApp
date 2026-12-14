@@ -53,6 +53,7 @@ entity GenerationRequests : cuid, managed {
   specialInstructions : LargeString;
   wordTemplate        : Association to WordTemplates;
   aiProvider          : String(40);                  // gemini | sap-ai-core; empty = the server's default
+  specType            : String(20);                  // integration | general; empty = found out from the files (an iFlow: integration)
   status              : String(30) default 'Draft';  // Draft, InProgress, Completed, Failed
   step                : String(20); // while it runs: reading, writing, checking
   errorMessage        : LargeString;

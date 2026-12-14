@@ -122,14 +122,30 @@
     },
     {
       "id": "main-fsuploader",
-      "title": "Functional specification",
-      "summary": "One or more files.",
-      "text": "Word (.docx), PDF with text, text, Groovy or iFlow files. A scanned PDF has no text: upload the Word file instead.",
+      "title": "Specification files",
+      "summary": "The functional specification, the integration files, or both.",
+      "text": "Word (.docx), PDF with text or text. For an integration: the iFlow export of SAP Integration Suite (.zip) or its files (.iflw, .mmap, .groovy, .prop, .propdef, .wsdl, .xsd, .edmx, MANIFEST.MF). Screenshots (.png, .jpg): the AI writes down what they show when they are uploaded. A scanned PDF has no text: upload the Word file instead. **Remove** next to a file takes it out again, **Remove All** empties the list.",
       "note": "",
       "links": [],
       "target": {
         "viewName": "techgen.view.Main",
         "controlId": "fsUploader",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "main-integrationstrip",
+      "title": "Integration files found",
+      "summary": "An iFlow makes it an integration specification.",
+      "text": "Sender, receiver, adapters, steps, mappings, scripts and parameters are then taken from the files and fill the tables of your template. Change the type under **Specification type** in the next step.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "techgen.view.Main",
+        "controlId": "integrationStrip",
         "fallbacks": []
       },
       "meta": {
@@ -146,6 +162,22 @@
       "target": {
         "viewName": "techgen.view.Main",
         "controlId": "aiSelect",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
+      "id": "main-spectypeselect",
+      "title": "Specification type",
+      "summary": "Integration or general.",
+      "text": "**Detect from the files** chooses Integration when an iFlow is among them (also inside a .zip). **Integration** writes an interface design document of SAP Integration Suite; **General** any other technical specification.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "techgen.view.Main",
+        "controlId": "specTypeSelect",
         "fallbacks": []
       },
       "meta": {
@@ -249,6 +281,22 @@
       }
     },
     {
+      "id": "result-changeuploader",
+      "title": "Attach files",
+      "summary": "New sources for this change.",
+      "text": "An updated functional specification, integration files, an error list or screenshots (.png, .jpg). Paste a screenshot into the box with **Ctrl+V**. **Regenerate** works them into the specification, also without an instruction; the AI writes down what a screenshot shows when it is uploaded. Attached files stay with the specification for later versions.",
+      "note": "",
+      "links": [],
+      "target": {
+        "viewName": "techgen.view.Result",
+        "controlId": "changeUploader",
+        "fallbacks": []
+      },
+      "meta": {
+        "source": "designer"
+      }
+    },
+    {
       "id": "result-resultaiselect",
       "title": "AI for the change",
       "summary": "Another AI can make the next version.",
@@ -316,7 +364,7 @@
       "id": "settings-wordtemplateuploader",
       "title": "Word template",
       "summary": "The empty specification of the client, as .docx.",
-      "text": "Cover, logo, header, footer and styles are kept. The headings become the sections of the specification: use the heading styles of Word.",
+      "text": "Cover, logo, header, footer and styles are kept. The headings become the sections of the specification: use the heading styles of Word. Tables inside the sections stay and are filled in place (labels, header rows, captions such as \"Mapping\").",
       "note": "",
       "links": [],
       "target": {

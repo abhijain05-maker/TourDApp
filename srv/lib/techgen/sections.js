@@ -5,7 +5,7 @@ import { blocksOf, cleanHtml, decodeEntities, escapeHtml, textOf, walk } from '.
 const CONTAINER = new Set(['table', 'ul', 'ol', 'dl', 'blockquote', 'pre'])
 
 /** Same heading? Numbers, case, punctuation and "&" / "and" do not matter. */
-const norm = (title) =>
+export const norm = (title) =>
   decodeEntities(title)
     .toLowerCase()
     .replace(/^\s*\d+(\.\d+)*\.?\s+/, '')
@@ -184,4 +184,42 @@ export function addMissing(html, sections = [], written = new Map(), { onlyTitle
     found[i] = own
   })
   return { html: joinSections(pieces), open }
+}
+
+/**
+ * The document in the shape of the Word template. A heading of a template section gets the level of that section (the AI
+ * sometimes writes a subsection as a chapter), and the chapters come in the order of the template. A section the template
+ * does not have stays behind the chapter it follows; the title (h1) and text in front stay at the top.
+ */
+export function alignToTemplate(html, sections = []) {
+  if (!sections.length) return html
+  const pieces = splitSections(html)
+  const used = new Set()
+  let pos = -1
+  const placed = pieces.map((p) => {
+    if (p.level < 2) return { p, at: -1 }
+    const n = norm(p.title)
+    let k = sections.findIndex((s, i) => i > pos && !used.has(i) && norm(s.title) === n)
+    if (k < 0) k = sections.findIndex((s, i) => !used.has(i) && norm(s.title) === n)
+    if (k < 0) return { p, at: null }
+    used.add(k)
+    pos = k
+    return { p: sections[k].level + 1 === p.level ? p : withLevel(p, sections[k].level + 1), at: k }
+  })
+  // the title and text in front stay first; a chapter is an h2 with everything below it
+  const front = []
+  const chapters = []
+  for (const x of placed) {
+    if (x.at === -1 && !chapters.length) front.push(x)
+    else if (x.p.level <= 2 || !chapters.length) chapters.push({ head: x, list: [x] })
+    else chapters.at(-1).list.push(x)
+  }
+  // a chapter the template does not have stays behind the one before it
+  let last = -1
+  const keyed = chapters.map((c, i) => {
+    if (c.head.at != null && c.head.at >= 0) last = c.head.at
+    return { key: c.head.at != null && c.head.at >= 0 ? c.head.at : last + 0.5, i, c }
+  })
+  keyed.sort((a, b) => a.key - b.key || a.i - b.i)
+  return joinSections([...front.map((x) => x.p), ...keyed.flatMap((x) => x.c.list.map((y) => y.p))])
 }

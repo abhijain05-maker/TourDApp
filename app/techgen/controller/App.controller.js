@@ -26,18 +26,6 @@ sap.ui.define([
             }
         },
 
-        onGoHome: function () {
-            this._navByKey("home");
-        },
-
-        onGoHistory: function () {
-            this._navByKey("history");
-        },
-
-        onGoSettings: function () {
-            this._navByKey("settings");
-        },
-
         _navByKey: function (sKey) {
             var oRouter = this.getOwnerComponent().getRouter();
 

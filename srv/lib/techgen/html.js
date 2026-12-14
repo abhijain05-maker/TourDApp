@@ -83,8 +83,21 @@ export function cleanHtml(html) {
     },
   })
   while (open.length) out += `</${open.pop()}>`
-  return out.trim()
+  return withoutEchoedTitles(out.trim())
 }
+
+const plainTitle = (html) =>
+  decodeEntities(html.replace(/<[^>]*>/g, ''))
+    .toLowerCase()
+    .replace(/^\s*\d+(\.\d+)*\.?\s+/, '')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
+
+/** The AI sometimes writes the heading again as a "caption" of the table under it: once is enough. */
+const withoutEchoedTitles = (html) =>
+  html.replace(/(<h([1-6])(?:\s[^>]*)?>([\s\S]*?)<\/h\2>)\s*<p>([\s\S]*?)<\/p>(?=\s*<table[\s>])/g, (all, heading, level, title, p) =>
+    plainTitle(title) && plainTitle(title) === plainTitle(p) ? heading : all,
+  )
 
 const joined = (runs) => runs.map((r) => r.text).join('')
 
@@ -246,9 +259,27 @@ table{width:100%;border-collapse:collapse;margin:16px 0 22px}
 th,td{border:1px solid #d9d9d9;padding:9px 11px;text-align:left;vertical-align:top}
 th{background:#f3f6fa;color:#203864}tr:nth-child(even) td{background:#fbfbfb}
 pre{background:#f7f7f7;border:1px solid #e0e0e0;border-radius:4px;padding:12px;white-space:pre-wrap;margin:12px 0 18px}
-code{font-family:"Courier New",monospace;font-size:13px}`
+code{font-family:"Courier New",monospace;font-size:13px}
+.toc{margin:0 0 28px;padding:14px 18px;background:#f7f9fc;border:1px solid #e1e7f0;border-radius:4px}
+.toc p{margin:0 0 8px;font-weight:bold;color:#203864}.toc a{display:block;color:#1f4e79;text-decoration:none;padding:2px 0}
+.toc a:hover{text-decoration:underline}.toc .l2{padding-left:20px}.toc .l3{padding-left:40px;font-size:14px}`
+
+/** The table of contents under the title, as in the Word template: three levels of headings, each a link. */
+export function withContents(html) {
+  const list = []
+  const body = String(html ?? '').replace(/<h([2-4])>([\s\S]*?)<\/h\1>/g, (all, level, inner) => {
+    const id = `sec${list.length + 1}`
+    list.push({ level: Number(level), id, text: inner.replace(/<[^>]*>/g, '') })
+    return `<h${level} id="${id}">${inner}</h${level}>`
+  })
+  if (list.length < 3) return body
+  const top = Math.min(...list.map((h) => h.level))
+  const nav = `<nav class="toc"><p>Contents</p>${list.map((h) => `<a class="l${h.level - top + 1}" href="#${h.id}">${h.text}</a>`).join('')}</nav>`
+  const title = /^\s*<h1>[\s\S]*?<\/h1>/.exec(body)
+  return title ? title[0] + nav + body.slice(title[0].length) : nav + body
+}
 
 /** A complete page. Its own policy forbids scripts and any request, so it is safe in the preview frame and as a file. */
 export const htmlPage = (html, title) => `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'"><title>${escapeHtml(title)}</title><style>${CSS}</style></head>
-<body><div class="doc">${cleanHtml(html)}</div></body></html>`
+<body><div class="doc">${withContents(cleanHtml(html))}</div></body></html>`

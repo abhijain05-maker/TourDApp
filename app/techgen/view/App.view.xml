@@ -25,23 +25,6 @@
                     tooltip="Read this page again. What you typed or chose stays."
                     press=".onRefresh" />
 
-                <Button
-                    text="Home"
-                    type="Transparent"
-                    icon="sap-icon://home"
-                    press=".onGoHome" />
-
-                <Button
-                    text="History"
-                    type="Transparent"
-                    icon="sap-icon://history"
-                    press=".onGoHistory" />
-
-                <Button
-                    text="Settings"
-                    type="Transparent"
-                    icon="sap-icon://action-settings"
-                    press=".onGoSettings" />
             </tnt:ToolHeader>
         </tnt:header>
 

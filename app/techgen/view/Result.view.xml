@@ -2,7 +2,8 @@
     controllerName="techgen.controller.Result"
     xmlns:mvc="sap.ui.core.mvc"
     xmlns="sap.m"
-    xmlns:core="sap.ui.core">
+    xmlns:core="sap.ui.core"
+    xmlns:u="sap.ui.unified">
 
     <Page id="resultPage" title="Generated Technical Specification" showNavButton="true" navButtonPress=".onNavBack">
         <subHeader>
@@ -28,8 +29,10 @@
                         <Text text="Project: {view>/request/projectName}"/>
                         <Text text="Module: {view>/request/moduleName}"/>
                         <Text text="Application Type: {view>/request/applicationType}"/>
+                        <Text text="{= 'Specification type: ' + (${view>/request/specType} === 'integration' ? 'Integration (SAP Integration Suite)' : 'General') }"/>
                         <Text text="Word Template: {view>/templateText}"/>
                         <Text text="Guidelines: {view>/guidelinesText}"/>
+                        <Text text="Files: {view>/filesText}"/>
                         <Text text="AI model: {view>/spec/modelName}" visible="{= !${mode>/suite} }"/>
                     </VBox>
                 </Panel>
@@ -60,7 +63,43 @@
                             width="100%"
                             rows="4"
                             enabled="{= !${view>/working} }"
-                            placeholder="Example: Add the error codes to the section Error Handling. Only what you ask for is changed."/>
+                            placeholder="Example: Add the error codes to the section Error Handling. Only what you ask for is changed. Paste a screenshot here with Ctrl+V."/>
+                        <HBox alignItems="Center" wrap="Wrap" class="sapUiTinyMarginTop">
+                            <u:FileUploader
+                                id="changeUploader"
+                                buttonOnly="true"
+                                buttonText="Attach Files"
+                                icon="sap-icon://attachment"
+                                multiple="true"
+                                sameFilenameAllowed="true"
+                                enabled="{= !${view>/working} }"
+                                tooltip="New or changed sources for this change: an updated functional specification, iFlow files, error lists, screenshots (.png, .jpg)"
+                                change=".onAttachFiles"/>
+                            <Text text="Files or screenshots (paste a screenshot into the box with Ctrl+V). They stay with the specification for later versions." class="sapUiSmallMarginBegin tgFileSize"/>
+                        </HBox>
+                        <List
+                            id="attachmentList"
+                            items="{view>/attachments}"
+                            visible="{= ${view>/attachments}.length > 0 }"
+                            showSeparators="Inner"
+                            class="sapUiTinyMarginTop">
+                            <CustomListItem>
+                                <HBox alignItems="Center" justifyContent="SpaceBetween" class="sapUiSmallMarginBeginEnd">
+                                    <HBox alignItems="Center" renderType="Bare">
+                                        <core:Icon src="{= ${view>image} ? 'sap-icon://picture' : 'sap-icon://attachment' }" class="sapUiSmallMarginEnd"/>
+                                        <Text text="{view>name}"/>
+                                        <Text text="{view>sizeText}" class="sapUiSmallMarginBegin tgFileSize"/>
+                                    </HBox>
+                                    <Button
+                                        text="Remove"
+                                        icon="sap-icon://decline"
+                                        type="Transparent"
+                                        enabled="{= !${view>/working} }"
+                                        tooltip="{= 'Remove ' + ${view>name} }"
+                                        press=".onRemoveAttachment"/>
+                                </HBox>
+                            </CustomListItem>
+                        </List>
                         <HBox wrap="Wrap" alignItems="Center" class="sapUiSmallMarginTop">
                             <Label text="AI" labelFor="resultAiSelect" showColon="true" class="sapUiTinyMarginEnd"/>
                             <Select
@@ -75,7 +114,7 @@
                                 text="Regenerate"
                                 type="Emphasized"
                                 icon="sap-icon://refresh"
-                                enabled="{= !!${view>/refinementInstruction}.trim() &amp;&amp; !!${view>/spec/ID} &amp;&amp; !${view>/working} &amp;&amp; ${view>/ais}.length > 0 }"
+                                enabled="{= (!!${view>/refinementInstruction}.trim() || ${view>/attachments}.length > 0) &amp;&amp; !!${view>/spec/ID} &amp;&amp; !${view>/working} &amp;&amp; ${view>/ais}.length > 0 }"
                                 press=".onRegeneratePress"/>
                             <Button
                                 text="Rewrite Everything"

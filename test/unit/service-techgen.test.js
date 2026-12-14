@@ -98,6 +98,61 @@ describe('TechGen service', () => {
     expect(await fails(POST(`${T}/generateTechSpec`, { requestId: request.ID, provider: 'rules' }))).toMatch(/^400 The AI "rules" is not set up/)
   })
 
+  it('changes a version with files attached to the change, and drops them when the change fails', async () => {
+    const own = (await POST(`${T}/GenerationRequests`, { title: 'Quotes', wordTemplate_ID: template.ID })).data
+    const done = async () => {
+      for (let i = 0; i < 100; i++) {
+        const r = (await GET(`${T}/GenerationRequests(${own.ID})`)).data
+        if (r.status !== 'InProgress') return r
+        await new Promise((ok) => setTimeout(ok, 50))
+      }
+      throw new Error('still running')
+    }
+    const files = async () => (await GET(`${T}/InputDocuments?$filter=request_ID eq ${own.ID}&$select=fileName&$orderby=sequenceNo`)).data.value.map((d) => d.fileName)
+    const attach = async (fileName, text, sequenceNo) => (await POST(`${T}/InputDocuments`, { request_ID: own.ID, fileName, content: b64(text), sequenceNo })).data.ID
+    await POST(`${T}/RequestGuidelines`, { request_ID: own.ID, guideline_ID: guideline.ID, sequenceNo: 1 })
+    await attach('fs.txt', 'Quotes go to SAP.', 1)
+    answer = () => ({ text: JSON.stringify({ htmlContent: '<h1>Quotes</h1><h2>Purpose</h2><p>Every quote of the shop is sent to SAP as a sales quotation.</p>' }) })
+    await POST(`${T}/generateTechSpec`, { requestId: own.ID })
+    await done()
+    const [v1] = (await GET(`${T}/GeneratedSpecs?$filter=request_ID eq ${own.ID}`)).data.value
+
+    // another request's file cannot be attached
+    const other = (await GET(`${T}/InputDocuments?$filter=request_ID eq ${request.ID}&$top=1`)).data.value[0]
+    expect(await fails(POST(`${T}/regenerateTechSpec`, { requestId: own.ID, generatedSpecId: v1.ID, refinementInstruction: 'x', newDocuments: [other.ID] }))).toMatch(/^400 An attached file/)
+
+    const first = calls.length
+    const id = await attach('errors.txt', 'Error Q1: the customer is blocked.', 2)
+    answer = () => ({ text: JSON.stringify({ changes: [{ action: 'add', after: 'S2', html: '<h2>Errors</h2><p>Q1: the customer is blocked.</p>' }] }) })
+    await POST(`${T}/regenerateTechSpec`, { requestId: own.ID, generatedSpecId: v1.ID, refinementInstruction: 'Add the errors', newDocuments: [id] })
+    expect(await done()).toMatchObject({ status: 'Completed' })
+    const prompt = calls[first].messages[0].content
+    expect(prompt).toMatch(/FUNCTIONAL SPECIFICATION[\s\S]*Quotes go to SAP\.[\s\S]*FILES ATTACHED TO THIS CHANGE[\s\S]*Error Q1: the customer is blocked\./)
+    const v2 = (await GET(`${T}/GeneratedSpecs?$filter=request_ID eq ${own.ID} and version eq 2`)).data.value[0]
+    expect(v2.changes).toBe('Added: Errors\nWritten with the attached files: errors.txt')
+    // the file stays: a later rewrite uses it too
+    expect(await files()).toEqual(['fs.txt', 'errors.txt'])
+
+    const failing = await attach('wrong.txt', 'Nothing.', 3)
+    answer = () => {
+      throw new Error('Gemini rate limit or quota reached; try again later')
+    }
+    await POST(`${T}/regenerateTechSpec`, { requestId: own.ID, generatedSpecId: v2.ID, refinementInstruction: 'Use it', newDocuments: [failing] })
+    expect(await done()).toMatchObject({ status: 'Failed' })
+    expect(await files()).toEqual(['fs.txt', 'errors.txt'])
+
+    // a screenshot: the AI writes down what it shows when it is uploaded, the picture goes with the prompt
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==', 'base64')
+    const before = calls.length
+    answer = () => ({ text: JSON.stringify({ text: 'Fiori app Manage Quotes\nError Q7 | Price missing' }) })
+    const shot = (await POST(`${T}/InputDocuments`, { request_ID: own.ID, fileName: 'screenshot-1.png', content: png.toString('base64'), sequenceNo: 4 })).data
+    expect(calls[before].messages[0].images).toEqual([{ mimeType: 'image/png', data: png.toString('base64') }])
+    const stored = (await GET(`${T}/InputDocuments(${shot.ID})?$select=extractedText`)).data
+    expect(stored.extractedText).toBe('[Screenshot screenshot-1.png, written down by gemini]\nFiori app Manage Quotes\nError Q7 | Price missing')
+    expect(await fails(POST(`${T}/InputDocuments`, { request_ID: own.ID, fileName: 'fake.png', content: b64('not a picture'), sequenceNo: 5 }))).toMatch(/^400 fake.png is not a PNG/)
+    await DELETE(`${T}/GenerationRequests(${own.ID})`)
+  })
+
   it('belongs to a QuickDev project: shown on its dashboard, deleted with it', async () => {
     const project = (await POST('/odata/v4/tour/Projects', { name: 'Vehicle pool' })).data
     const home = async () => JSON.parse((await GET('/odata/v4/quickdev/home()')).data.value).projects.find((p) => p.ID === project.ID)
@@ -130,7 +185,7 @@ describe('TechGen service', () => {
     const xml = strFromU8(unzipSync(new Uint8Array(Buffer.from(file.contentBase64, 'base64')))['word/document.xml'])
     expect(xml).toContain('Creates a sales order for every web order.')
     expect(xml).toContain('E-001')
-    expect(Buffer.from((await get('HTML')).contentBase64, 'base64').toString()).toContain('<h2>Purpose</h2>')
+    expect(Buffer.from((await get('HTML')).contentBase64, 'base64').toString()).toContain('<h2 id="sec1">Purpose</h2>')
     expect(await fails(get('PDF'))).toMatch(/^400/)
 
     await POST(`${T}/finalizeTechSpec`, { generatedSpecId: v2.ID })

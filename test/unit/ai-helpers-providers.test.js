@@ -282,3 +282,23 @@ describe('a provider that is busy for a moment', () => {
     expect(permanent).toBe(1)
   })
 })
+
+describe('a screenshot with the prompt', () => {
+  const images = [{ mimeType: 'image/png', data: 'iVBORw0K' }]
+
+  it('goes to Gemini as inline data and to SAP AI Core as a data URL next to the text', async () => {
+    const gem = []
+    await gemini(gem).complete({ system: 's', messages: [{ role: 'user', content: 'Read it', images }] })
+    expect(gem[0].contents[0].parts).toEqual([{ text: 'Read it' }, { inlineData: { mimeType: 'image/png', data: 'iVBORw0K' } }])
+
+    const hub = []
+    await sap(hub, { wanted: 'x' }).complete({ system: 's', messages: [{ role: 'user', content: 'Read it', images }] })
+    expect(hub[0].request.messages[1].content).toEqual([
+      { type: 'text', text: 'Read it' },
+      { type: 'image_url', image_url: { url: 'data:image/png;base64,iVBORw0K' } },
+    ])
+    // without a picture the content stays plain text
+    await sap(hub, { wanted: 'x' }).complete({ system: 's', messages: [{ role: 'user', content: 'Plain' }] })
+    expect(hub[1].request.messages[1].content).toBe('Plain')
+  })
+})

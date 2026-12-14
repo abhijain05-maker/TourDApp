@@ -5,19 +5,15 @@ sap.ui.define([
 ], function (BaseController, JSONModel, MessageBox) {
     "use strict";
 
-    const ALLOWED = ["pdf", "docx", "txt", "groovy", "iflw"];
+    const INTEGRATION_FILES = ["iflw", "mmap", "opmap", "propdef", "wsdl", "xsd", "edmx"];
 
     // title, description, step of the server
     const STEPS = [
         ["Read the functional specification", "Uploading your files and reading their text"],
         ["Choose the guidelines that apply", "Finding the parts that fit this specification", "reading"],
         ["Write the technical specification", "Following every section of your Word template", "writing"],
-        ["Check and save", "Making sure that no section is missing", "checking"]
+        ["Check and save", "Making sure that no section and nothing of your files is missing", "checking"]
     ];
-
-    const sizeText = function (iBytes) {
-        return iBytes >= 1024 * 1024 ? (iBytes / 1024 / 1024).toFixed(2) + " MB" : (iBytes / 1024).toFixed(1) + " KB";
-    };
 
     return BaseController.extend("techgen.controller.Main", {
         onInit: function () {
@@ -38,7 +34,9 @@ sap.ui.define([
                 projectName: "",
                 moduleName: "",
                 applicationType: "",
-                specialInstructions: ""
+                specialInstructions: "",
+                specType: "",
+                integrationHint: ""
             }), "view");
             this.matched("main", function () {
                 this._newProject();
@@ -57,7 +55,7 @@ sap.ui.define([
             const oModel = this.getView().getModel("view");
             this._sPid = oComponent.pid;
             this._aFiles = [];
-            ["title", "projectName", "moduleName", "applicationType", "specialInstructions"].forEach(function (sField) {
+            ["title", "projectName", "moduleName", "applicationType", "specialInstructions", "specType"].forEach(function (sField) {
                 oModel.setProperty("/" + sField, "");
             });
             if (oProject.ID === this._sPid && oProject.name !== "…") {
@@ -147,42 +145,47 @@ sap.ui.define([
         // ---------------------------------------------------------------- files
 
         onFsFilesChange: function (oEvent) {
-            const aIgnored = [];
-            Array.from(oEvent.getParameter("files") || []).forEach((oFile) => {
-                const sType = oFile.name.split(".").pop().toLowerCase();
-                const bKnown = this._aFiles.some(function (o) {
-                    return o.name === oFile.name && o.size === oFile.size && o.lastModified === oFile.lastModified;
-                });
-                if (!ALLOWED.includes(sType)) {
-                    aIgnored.push(oFile.name);
-                } else if (!bKnown) {
-                    this._aFiles.push(oFile);
-                }
-            });
+            const sLeftOut = this.addFiles(this._aFiles, oEvent.getParameter("files"));
             this.byId("fsUploader").clear();
             this._showFiles();
-
-            if (aIgnored.length) {
-                MessageBox.warning(
-                    "These files are not supported:\n\n" + aIgnored.join("\n") +
-                    "\n\nUse " + ALLOWED.join(", ") + ". Save an old .doc file as .docx first."
-                );
+            if (sLeftOut) {
+                MessageBox.warning(sLeftOut);
             }
         },
 
         onRemoveFile: function (oEvent) {
-            this._aFiles.splice(oEvent.getParameter("listItem").getBindingContext("view").getProperty("index"), 1);
+            const sName = oEvent.getSource().getBindingContext("view").getProperty("name");
+            this._aFiles.splice(oEvent.getSource().getBindingContext("view").getProperty("index"), 1);
             this._showFiles();
+            this.showToast(sName + " removed.");
+        },
+
+        onRemoveAllFiles: function () {
+            this._aFiles = [];
+            this._showFiles();
+            this.showToast("All files removed.");
         },
 
         _showFiles: function () {
             const oModel = this.getView().getModel("view");
-            oModel.setProperty("/selectedFiles", this._aFiles.map(function (oFile, index) {
-                return { index: index, name: oFile.name, sizeText: sizeText(oFile.size) };
+            oModel.setProperty("/selectedFiles", this._aFiles.map((oFile, index) => {
+                return { index: index, name: oFile.name, sizeText: this.sizeText(oFile.size) };
             }));
-            oModel.setProperty("/totalFileSizeText", "Total size: " + sizeText(this._aFiles.reduce(function (n, oFile) {
+            oModel.setProperty("/totalFileSizeText", "Total size: " + this.sizeText(this._aFiles.reduce(function (n, oFile) {
                 return n + oFile.size;
             }, 0)));
+            // the server decides from the content; here only what the names tell
+            const aTypes = this._aFiles.map(function (oFile) {
+                return oFile.name.split(".").pop().toLowerCase();
+            });
+            const bIflow = aTypes.includes("iflw");
+            oModel.setProperty("/integrationHint", bIflow
+                ? "An iFlow is among the files: an integration specification (interface design document) is written from them."
+                : aTypes.includes("zip") || aTypes.some(function (s) {
+                    return INTEGRATION_FILES.includes(s);
+                })
+                    ? "Integration files are among them. When they hold an iFlow (an export of SAP Integration Suite is a .zip), an integration specification is written."
+                    : "");
             this.validate();
         },
 
@@ -212,6 +215,7 @@ sap.ui.define([
                     moduleName: oData.moduleName,
                     applicationType: oData.applicationType,
                     specialInstructions: oData.specialInstructions,
+                    specType: oData.specType,
                     project_ID: sPid || oData.selectedProject || null,
                     wordTemplate_ID: oData.selectedWordTemplateKey,
                     aiProvider: oData.selectedAi
@@ -224,17 +228,9 @@ sap.ui.define([
                         sequenceNo: i + 1
                     });
                 }
-                for (let i = 0; i < this._aFiles.length; i++) {
-                    const oFile = this._aFiles[i];
+                await this.uploadFiles(sRequestId, this._aFiles, 1, (oFile) => {
                     this._oProgress.setProperty("/steps/0/description", "Reading " + oFile.name);
-                    await this.post(this.SPEC, "InputDocuments", {
-                        request_ID: sRequestId,
-                        fileName: oFile.name,
-                        mimeType: (oFile.type || "application/octet-stream").slice(0, 100),
-                        content: await this.fileToBase64(oFile),
-                        sequenceNo: i + 1
-                    });
-                }
+                });
 
                 this.setProgress(1);
                 await this.post(this.SPEC, "generateTechSpec", { requestId: sRequestId, provider: oData.selectedAi });

@@ -8,6 +8,8 @@ import { toBuffer, readText, FileError } from './lib/techgen/files.js'
 import { splitIntoChunks, closestChunks } from './lib/techgen/rag.js'
 import { analyseTemplate, fillTemplate, TemplateError } from './lib/techgen/word.js'
 import { availableAis, chooseAi, inputText, writeSpec, changeSpec, AiError } from './lib/techgen/generate.js'
+import { INTEGRATION_NOTE } from './lib/techgen/integration.js'
+import { imageText, isImage } from './lib/techgen/image.js'
 import { htmlPage } from './lib/techgen/html.js'
 
 const { SELECT, INSERT, UPDATE, DELETE } = cds.ql
@@ -129,7 +131,12 @@ export class TechGenService extends cds.ApplicationService {
         const d = req.data
         d.content = await toBuffer(d.content)
         d.fileSize = d.content.length
-        d.extractedText = await readText(d.content, d.fileName)
+        if (isImage(d.fileName)) {
+          // a screenshot: the AI of the request writes down what it shows, once
+          const request = await SELECT.one.from(GenerationRequests).columns('aiProvider').where({ ID: d.request_ID ?? null })
+          const ai = chooseAi(availableAis().some((a) => a.id === request?.aiProvider) ? request.aiProvider : null)
+          d.extractedText = await imageText(d.content, d.fileName, ai)
+        } else d.extractedText = await readText(d.content, d.fileName)
       }),
     )
 
@@ -151,7 +158,14 @@ export class TechGenService extends cds.ApplicationService {
     this.on('generateTechSpec', guarded((req) => start(req)))
     this.on(
       'regenerateTechSpec',
-      guarded((req) => start(req, { instruction: req.data.refinementInstruction?.trim(), baseId: req.data.generatedSpecId, again: true })),
+      guarded(async (req) => {
+        const newDocuments = [...new Set((req.data.newDocuments ?? []).filter(Boolean))]
+        if (newDocuments.length) {
+          const found = await SELECT.from(InputDocuments).columns('ID').where({ ID: { in: newDocuments }, request_ID: req.data.requestId ?? null })
+          if (found.length !== newDocuments.length) return req.reject(400, 'An attached file does not belong to this specification')
+        }
+        return start(req, { instruction: req.data.refinementInstruction?.trim(), baseId: req.data.generatedSpecId, again: true, newDocuments })
+      }),
     )
 
     /** Reads, asks the AI, saves: each database step in its own short transaction. */
@@ -165,8 +179,11 @@ export class TechGenService extends cds.ApplicationService {
         const step = (name) => inTx(() => UPDATE(GenerationRequests).set({ step: name }).where({ ID: requestId }))
         await step('writing')
         // a long specification takes many calls (lib/techgen/long.js): the page shows how far it is
-        const spec = await (material.instruction ? changeSpec({ material, ai, signal: AbortSignal.timeout(9 * 60_000) }) : writeSpec({ material, ai, signal: AbortSignal.timeout(28 * 60_000), progress: (stage, done, all) => step(`${stage} ${done}/${all}`) }))
+        const spec = await (material.instruction ? changeSpec({ material, ai, signal: AbortSignal.timeout(9 * 60_000) }) : writeSpec({ material, ai, signal: AbortSignal.timeout(28 * 60_000), progress: (stage, done, all) => step(all ? `${stage} ${done}/${all}` : stage) }))
         await step('checking')
+        if (options.newDocuments?.length) spec.changes = [spec.changes, `Written with the attached files: ${material.attachedNames.join(', ')}`].filter(Boolean).join('\n')
+        if (spec.unplaced?.length)
+          notes.push(`Names and codes from the files that are not in the document; check whether they are needed: ${spec.unplaced.slice(0, 25).join(', ')}${spec.unplaced.length > 25 ? ` and ${spec.unplaced.length - 25} more` : ''}`)
         if (spec.open?.length) notes.push(`The AI wrote nothing for these sections of the Word template: ${spec.open.join(', ')}`)
         await inTx(async () => {
           // deleted while the AI was working
@@ -191,6 +208,8 @@ export class TechGenService extends cds.ApplicationService {
       } catch (e) {
         const message = e?.name === 'TimeoutError' || e?.name === 'AbortError' ? `${ai.label} did not answer in time. Try again.` : scrub(e?.message ?? String(e))
         LOG.warn('generation failed:', message)
+        // files attached to a change that did not happen would otherwise be used by every later run
+        if (options.newDocuments?.length) await inTx(() => DELETE.from(InputDocuments).where({ ID: { in: options.newDocuments }, request_ID: requestId })).catch((x) => LOG.warn('could not remove attached files:', x.message))
         await inTx(async () => {
           if (await UPDATE(GenerationRequests).set({ status: 'Failed', errorMessage: message }).where({ ID: requestId }))
             await INSERT.into(GenerationLogs).entries({ request_ID: requestId, stepName: 'Generate', status: 'Failed', message, modelName: ai.model, durationMs: Date.now() - started })
@@ -198,10 +217,10 @@ export class TechGenService extends cds.ApplicationService {
       }
     }
 
-    const collect = async (requestId, { instruction, baseId, again }) => {
+    const collect = async (requestId, { instruction, baseId, again, newDocuments = [] }) => {
       const request = await SELECT.one.from(GenerationRequests).where({ ID: requestId })
       if (!request) throw new AiError('This request does not exist any more')
-      const template = request.wordTemplate_ID && (await SELECT.one.from(WordTemplates).columns('name', 'isActive', 'profile').where({ ID: request.wordTemplate_ID }))
+      const template = request.wordTemplate_ID && (await SELECT.one.from(WordTemplates).columns('name', 'isActive', 'profile', 'content').where({ ID: request.wordTemplate_ID }))
       if (!template) throw new AiError('Choose a Word template (the chosen one does not exist any more)')
       const links = await SELECT.from(RequestGuidelines).columns('guideline_ID').where({ request_ID: requestId }).orderBy('sequenceNo')
       const guidelines = links.length ? await SELECT.from(Guidelines).columns('ID', 'name', 'isActive').where({ ID: { in: links.map((l) => l.guideline_ID) } }) : []
@@ -210,18 +229,38 @@ export class TechGenService extends cds.ApplicationService {
         const off = [template, ...guidelines].filter((x) => !x.isActive).map((x) => x.name)
         if (off.length) throw new AiError(`Not active any more: ${off.join(', ')}`)
       }
-      const documents = await SELECT.from(InputDocuments).columns('fileName', 'extractedText').where({ request_ID: requestId }).orderBy('sequenceNo')
+      const documents = await SELECT.from(InputDocuments).columns('ID', 'fileName', 'extractedText').where({ request_ID: requestId }).orderBy('sequenceNo')
       if (!documents.length) throw new AiError('Upload at least one functional specification file')
 
-      const { text: input, cut } = inputText(documents)
+      const { text: input, cut, integration } = inputText(documents)
+      // found out from the files unless the user chose; kept, so that the page shows it and Regenerate writes the same kind
+      const kind = request.specType || (integration ? 'integration' : 'general')
+      if (kind !== request.specType) await UPDATE(GenerationRequests).set({ specType: kind }).where({ ID: requestId })
+      if (kind === 'integration') request.kindNote = INTEGRATION_NOTE
       const chunks = await SELECT.from(GuidelineChunks).columns('guideline_ID', 'chunkNo', 'chunkText').where({ guideline_ID: { in: guidelines.map((g) => g.ID) } })
       const base = again && instruction && (await SELECT.one.from(GeneratedSpecs).columns('html', 'fill').where(baseId ? { ID: baseId, request_ID: requestId } : { request_ID: requestId }).orderBy('version desc'))
       if (instruction && !base) throw new AiError('The version to change does not exist any more')
       // a change needs the rules about that change only
-      const query = base ? instruction : [request.title, request.moduleName, request.applicationType, request.specialInstructions, input].filter(Boolean).join('\n')
+      // a change with attached files: those are its source, the other files the background
+      const attachedDocs = documents.filter((d) => newDocuments.includes(d.ID))
+      // one call of the AI reads them all, so they share 100,000 characters
+      const fromAttached = base && attachedDocs.length ? inputText(attachedDocs, 100_000) : { text: '', cut: [] }
+      const attached = fromAttached.text
+      const earlier = attached ? inputText(documents.filter((d) => !newDocuments.includes(d.ID))).text : input
+      const query = base ? [instruction, attached.slice(0, 4000)].filter(Boolean).join('\n') : [request.title, request.moduleName, request.applicationType, request.specialInstructions, input].filter(Boolean).join('\n')
       const names = new Map(guidelines.map((g) => [g.ID, g.name]))
       const closest = closestChunks(chunks, query, base ? 4 : 12).map((c) => ({ ...c, guidelineName: names.get(c.guideline_ID) }))
-      return { material: { request, profile: parse(template.profile, {}), chunks: closest, input, ...(base && { currentHtml: base.html, currentFill: parse(base.fill, {}), instruction }) }, notes: cut }
+      // read again from the file: a template uploaded before TechGen knew more about templates gets the same
+      let profile = parse(template.profile, {})
+      try {
+        profile = analyseTemplate(await toBuffer(template.content))
+      } catch {
+        // the stored profile is still good
+      }
+      return {
+        material: { request, profile, chunks: closest, input: earlier, attached, attachedNames: attachedDocs.map((d) => d.fileName), ...(base && { currentHtml: base.html, currentFill: parse(base.fill, {}), instruction }) },
+        notes: [...cut, ...fromAttached.cut],
+      }
     }
 
     // ------------------------------------------------------------------ versions

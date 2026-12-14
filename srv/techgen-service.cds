@@ -56,9 +56,11 @@ service TechGenService {
   /**
    * provider: gemini or sap-ai-core; empty takes the one of the request, then the server's default.
    * regenerateTechSpec changes only what refinementInstruction asks for; without one the document is written anew.
+   * newDocuments: files uploaded (InputDocuments of the request) for this change; they are its source and stay with the
+   * request; when the run fails they are removed again.
    */
   action   generateTechSpec(requestId : UUID, provider : String) returns UUID;
-  action   regenerateTechSpec(requestId : UUID, generatedSpecId : UUID, refinementInstruction : LargeString, provider : String) returns UUID;
+  action   regenerateTechSpec(requestId : UUID, generatedSpecId : UUID, refinementInstruction : LargeString, provider : String, newDocuments : many UUID) returns UUID;
   /** Puts a specification into a QuickDev project; without projectID it belongs to none again. */
   action   assignProject(requestId : UUID, projectID : UUID) returns Boolean;
   action   finalizeTechSpec(generatedSpecId : UUID) returns Boolean;

@@ -54,7 +54,8 @@ export function createGeminiProvider({
           model: model || provider.defaultModel(),
           contents: messages.map((m) => ({
             role: m.role === 'assistant' ? 'model' : 'user',
-            parts: [{ text: m.content }],
+            // pictures (screenshots) go with the text: images [{ mimeType, data (base64) }]
+            parts: [{ text: m.content }, ...(m.images ?? []).map((i) => ({ inlineData: { mimeType: i.mimeType, data: i.data } }))],
           })),
           config: {
             systemInstruction: system,

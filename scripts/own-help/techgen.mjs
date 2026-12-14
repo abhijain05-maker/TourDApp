@@ -18,8 +18,10 @@ export default {
     // ---- write one ----
     ['Main', 'guidelineMultiCombo', 'Guidelines', 'The rules the specification follows.', 'Choose one or more. Only the parts that fit the functional specification are sent to the AI.'],
     ['Main', 'wordTemplateSelect', 'Word template', 'The look and the sections of the document.', 'Every section of the template is in the result. What the functional specification does not say is written as "To be confirmed".'],
-    ['Main', 'fsUploader', 'Functional specification', 'One or more files.', 'Word (.docx), PDF with text, text, Groovy or iFlow files. A scanned PDF has no text: upload the Word file instead.'],
+    ['Main', 'fsUploader', 'Specification files', 'The functional specification, the integration files, or both.', 'Word (.docx), PDF with text or text. For an integration: the iFlow export of SAP Integration Suite (.zip) or its files (.iflw, .mmap, .groovy, .prop, .propdef, .wsdl, .xsd, .edmx, MANIFEST.MF). Screenshots (.png, .jpg): the AI writes down what they show when they are uploaded. A scanned PDF has no text: upload the Word file instead. **Remove** next to a file takes it out again, **Remove All** empties the list.'],
+    ['Main', 'integrationStrip', 'Integration files found', 'An iFlow makes it an integration specification.', 'Sender, receiver, adapters, steps, mappings, scripts and parameters are then taken from the files and fill the tables of your template. Change the type under **Specification type** in the next step.'],
     ['Main', 'aiSelect', 'AI', 'The AI that writes the specification.', 'Google Gemini or SAP AI Core, as far as they are set up on the server.'],
+    ['Main', 'specTypeSelect', 'Specification type', 'Integration or general.', '**Detect from the files** chooses Integration when an iFlow is among them (also inside a .zip). **Integration** writes an interface design document of SAP Integration Suite; **General** any other technical specification.'],
     ['Main', 'projectSelect', 'QuickDev project', 'Only in the separate TechGen app.', 'The specification then appears in this project in QuickDev. Inside QuickDev it always belongs to the open project.'],
     ['Main', 'titleInput', 'Title', 'The title of the document.', 'It is also the name of the Word file and of the card in the list.'],
     ['Main', 'instructionsArea', 'Special instructions', 'What else the AI should know.', 'For example "Use managed approuter" or "Describe the error handling in detail".'],
@@ -28,12 +30,13 @@ export default {
     ['Result', 'finalizeButton', 'Finalize', 'Mark this version as final.', 'Read the document first: open points say "To be confirmed". You can still make a new version later.'],
     ['Result', 'docxButton', 'Download DOCX', 'The document in your Word template.', 'Word may ask to update the table of contents when you open it.'],
     ['Result', 'refinementInstructionArea', 'What should be different?', 'Say it in your words and name the section.', 'For example "Add the error codes to Error Handling". Only the sections your instruction is about change; the others stay exactly as they are.'],
+    ['Result', 'changeUploader', 'Attach files', 'New sources for this change.', 'An updated functional specification, integration files, an error list or screenshots (.png, .jpg). Paste a screenshot into the box with **Ctrl+V**. **Regenerate** works them into the specification, also without an instruction; the AI writes down what a screenshot shows when it is uploaded. Attached files stay with the specification for later versions.'],
     ['Result', 'resultAiSelect', 'AI for the change', 'Another AI can make the next version.', 'Use it to compare two AI services on the same document. Every result is a version of its own.'],
     ['HistoryDetail', 'versionList', 'Versions', 'Every version, the newest first.', 'Each one says what was changed, added or removed. Open an older version to read it or to continue from there.'],
 
     // ---- guidelines and templates ----
     ['Settings', 'gName', 'Guideline', 'Development guidelines for specifications.', 'Enter a name, choose the file and upload it. These guidelines are for writing specifications and shared by all projects; the rules of the code review are in **Settings › Guidelines** of the project.'],
     ['Settings', 'guidelineUploader', 'Guideline file', 'Word, PDF with text, or text.', 'The text is split into parts; each specification uses the parts that fit.'],
-    ['Settings', 'wordTemplateUploader', 'Word template', 'The empty specification of the client, as .docx.', 'Cover, logo, header, footer and styles are kept. The headings become the sections of the specification: use the heading styles of Word.'],
+    ['Settings', 'wordTemplateUploader', 'Word template', 'The empty specification of the client, as .docx.', 'Cover, logo, header, footer and styles are kept. The headings become the sections of the specification: use the heading styles of Word. Tables inside the sections stay and are filled in place (labels, header rows, captions such as "Mapping").'],
   ],
 }

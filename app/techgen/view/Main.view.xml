@@ -70,10 +70,10 @@
                         </VBox>
                     </WizardStep>
 
-                    <WizardStep id="stepFiles" title="Upload Functional Specification" validated="false">
+                    <WizardStep id="stepFiles" title="Upload Specification Files" validated="false">
                         <VBox class="sapUiSmallMarginTop sapUiSmallMarginBottom">
-                            <Title text="Upload one or more functional specification files" level="H4"/>
-                            <Text text="Supported: Word (.docx), PDF with text, plain text, Groovy scripts and iFlows (.iflw)."/>
+                            <Title text="Upload the functional specification, the integration files, or both" level="H4"/>
+                            <Text text="Documents: Word (.docx), PDF with text, plain text. SAP Integration Suite: the export of an iFlow (.zip) or its files: .iflw, .mmap, .groovy, .prop, .propdef, .wsdl, .xsd, .edmx, MANIFEST.MF. Screenshots: .png, .jpg (the AI writes down what they show)."/>
 
                             <Label text="Files" labelFor="fsUploader" class="sapUiSmallMarginTop"/>
                             <u:FileUploader
@@ -82,17 +82,50 @@
                                 multiple="true"
                                 sameFilenameAllowed="true"
                                 change=".onFsFilesChange"
-                                placeholder="Choose one or more FS files"/>
+                                placeholder="Choose one or more files"/>
+                            <MessageStrip
+                                id="integrationStrip"
+                                text="{view>/integrationHint}"
+                                type="Information"
+                                showIcon="true"
+                                visible="{= !!${view>/integrationHint} }"
+                                class="sapUiSmallMarginTop"/>
 
                             <List
                                 id="selectedFilesList"
                                 class="sapUiSmallMarginTop"
-                                headerText="{= 'Selected files: ' + ${view>/selectedFiles}.length }"
                                 items="{view>/selectedFiles}"
-                                mode="Delete"
-                                delete=".onRemoveFile"
                                 noDataText="No files selected">
-                                <StandardListItem title="{view>name}" info="{view>sizeText}"/>
+                                <headerToolbar>
+                                    <OverflowToolbar>
+                                        <Title text="{= 'Selected files: ' + ${view>/selectedFiles}.length }" level="H5"/>
+                                        <ToolbarSpacer/>
+                                        <Button
+                                            id="removeAllFilesButton"
+                                            text="Remove All"
+                                            icon="sap-icon://delete"
+                                            type="Transparent"
+                                            visible="{= ${view>/selectedFiles}.length > 1 }"
+                                            press=".onRemoveAllFiles"/>
+                                    </OverflowToolbar>
+                                </headerToolbar>
+                                <CustomListItem>
+                                    <HBox alignItems="Center" justifyContent="SpaceBetween" class="sapUiSmallMarginBeginEnd sapUiTinyMarginTopBottom">
+                                        <HBox alignItems="Center" renderType="Bare">
+                                            <core:Icon src="sap-icon://document-text" class="sapUiSmallMarginEnd"/>
+                                            <VBox renderType="Bare">
+                                                <Text text="{view>name}" wrapping="true"/>
+                                                <Text text="{view>sizeText}" class="sapUiTinyMarginTop tgFileSize"/>
+                                            </VBox>
+                                        </HBox>
+                                        <Button
+                                            text="Remove"
+                                            icon="sap-icon://decline"
+                                            type="Transparent"
+                                            tooltip="{= 'Remove ' + ${view>name} + ' from this specification' }"
+                                            press=".onRemoveFile"/>
+                                    </HBox>
+                                </CustomListItem>
                             </List>
                             <Text text="{view>/totalFileSizeText}" visible="{= ${view>/selectedFiles}.length > 1 }" class="sapUiTinyMarginTop"/>
                         </VBox>
@@ -112,6 +145,17 @@
                                 <core:Item key="{view>id}" text="{view>text}"/>
                             </Select>
                             <core:InvisibleText id="aiLabel" text="AI"/>
+
+                            <Label text="Specification type" labelFor="specTypeSelect" class="sapUiSmallMarginTop"/>
+                            <Select
+                                id="specTypeSelect"
+                                width="100%"
+                                selectedKey="{view>/specType}"
+                                tooltip="Integration: the technical specification of an iFlow in SAP Integration Suite, with sender, receiver, adapters, mappings and scripts taken from the files">
+                                <core:Item key="" text="Detect from the files (an iFlow means integration)"/>
+                                <core:Item key="integration" text="Integration (SAP Integration Suite)"/>
+                                <core:Item key="general" text="General"/>
+                            </Select>
 
                             <Title text="Optional business / technical context" level="H4" class="sapUiMediumMarginTop"/>
                             <Text text="These details help produce a better structured output."/>

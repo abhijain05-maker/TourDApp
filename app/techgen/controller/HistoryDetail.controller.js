@@ -30,7 +30,7 @@ sap.ui.define([
                 if (this._sRequestId !== sRequestId) {
                     return;
                 }
-                const aVersions = oRequest.generatedSpecs.map((oSpec) => {
+                const aVersions = (oRequest.generatedSpecs || []).map((oSpec) => {
                     const sText = toPlainText(oSpec.html);
                     return {
                         ID: oSpec.ID,

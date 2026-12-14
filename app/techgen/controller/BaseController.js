@@ -10,6 +10,14 @@ sap.ui.define([
 
     const TOKENS = {};
 
+    // documents, and the files of SAP Integration Suite: an iFlow export (.zip) or its single files
+    const ALLOWED = ["pdf", "docx", "txt", "md", "zip", "iflw", "mmap", "opmap", "groovy", "gsh", "js", "prop", "propdef", "mf",
+        "wsdl", "xsd", "edmx", "xsl", "xslt", "xml", "json", "csv", "yaml", "yml", "sql",
+        // screenshots: the AI writes down what they show when they are uploaded
+        "png", "jpg", "jpeg", "webp"];
+    // a file goes to the server as base64 in one request (limit 12 MB)
+    const MAX_FILE = 8 * 1024 * 1024;
+
     return Controller.extend("techgen.controller.BaseController", {
         SPEC: "/odata/v4/techgen",
         ADMIN: "/odata/v4/techgen-admin",
@@ -93,10 +101,16 @@ sap.ui.define([
 
             const sText = await oResponse.text();
             let oData = {};
+            let bJson = true;
             try {
                 oData = sText ? JSON.parse(sText) : {};
             } catch (e) {
                 // not JSON, for example a login page
+                bJson = false;
+            }
+            // the login ended: the approuter answers with its login page instead of the data
+            if (oResponse.ok && (!bJson || oResponse.redirected && !/json/i.test(oResponse.headers.get("content-type") || ""))) {
+                throw new Error("Your login has ended. Reload the page (F5) to log in again.");
             }
 
             if (!oResponse.ok) {
@@ -256,11 +270,65 @@ sap.ui.define([
         },
 
         loadAis: async function () {
-            const aAis = (await this.get(this.SPEC, "aiProviders()")).value;
+            const aAis = (await this.get(this.SPEC, "aiProviders()")).value || [];
             const bModel = !this.getOwnerComponent().shell;
             return aAis.map(function (oAi) {
                 return Object.assign({ text: oAi.label + (bModel && oAi.model ? " (" + oAi.model + ")" : "") }, oAi);
             });
+        },
+
+        sizeText: function (iBytes) {
+            return iBytes >= 1024 * 1024 ? (iBytes / 1024 / 1024).toFixed(2) + " MB" : (iBytes / 1024).toFixed(1) + " KB";
+        },
+
+        /**
+         * Adds the chosen files that can be read to aFiles (in place; a file chosen twice once).
+         * @returns {string} what was left out and why, or ""
+         */
+        addFiles: function (aFiles, aChosen) {
+            const aIgnored = [];
+            const aLarge = [];
+            Array.from(aChosen || []).forEach((oFile) => {
+                const sType = oFile.name.split(".").pop().toLowerCase();
+                const bKnown = aFiles.some(function (o) {
+                    return o.name === oFile.name && o.size === oFile.size && o.lastModified === oFile.lastModified;
+                });
+                if (!ALLOWED.includes(sType)) {
+                    aIgnored.push(oFile.name);
+                } else if (oFile.size > MAX_FILE) {
+                    aLarge.push(oFile.name + " (" + this.sizeText(oFile.size) + ")");
+                } else if (!bKnown) {
+                    aFiles.push(oFile);
+                }
+            });
+            return [
+                aIgnored.length ? "These files are not supported:\n\n" + aIgnored.join("\n") +
+                    "\n\nUse " + ALLOWED.join(", ") + ". Save an old .doc file as .docx first." : "",
+                aLarge.length ? "These files are larger than " + this.sizeText(MAX_FILE) + ":\n\n" + aLarge.join("\n") +
+                    "\n\nUpload the files of an iFlow one by one instead of the whole export, or leave out images and libraries." : ""
+            ].filter(Boolean).join("\n\n");
+        },
+
+        /**
+         * Uploads files to a request; the server reads their text then.
+         * aIds: gets the IDs of the new InputDocuments, also of those uploaded before one fails
+         */
+        uploadFiles: async function (sRequestId, aFiles, iFirstNo, fnEach, aIds) {
+            aIds = aIds || [];
+            for (let i = 0; i < aFiles.length; i++) {
+                const oFile = aFiles[i];
+                if (fnEach) {
+                    fnEach(oFile);
+                }
+                aIds.push((await this.post(this.SPEC, "InputDocuments", {
+                    request_ID: sRequestId,
+                    fileName: oFile.name,
+                    mimeType: (oFile.type || "application/octet-stream").slice(0, 100),
+                    content: await this.fileToBase64(oFile),
+                    sequenceNo: iFirstNo + i
+                })).ID);
+            }
+            return aIds;
         },
 
         fileToBase64: function (oFile) {

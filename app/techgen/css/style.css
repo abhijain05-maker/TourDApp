@@ -381,3 +381,9 @@
 .tgSuite .sapMPageBgStandard > section {
     background: var(--qd-bg) !important;
 }
+
+/* the size under the name of a chosen file */
+.tgFileSize.sapMText {
+    color: var(--sapContent_LabelColor);
+    font-size: var(--sapFontSmallSize);
+}

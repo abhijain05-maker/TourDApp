@@ -18,11 +18,14 @@ const sections = [
 const material = (input) => ({ request: { title: 'Web orders', specialInstructions: 'Use CAP' }, profile: { sections, tables: [{ tableIndex: 0, kind: 'columns', columns: ['Version', 'Change'] }], placeholders: ['RICEF_ID'] }, chunks: [{ guidelineName: 'CAP', chunkNo: 1, chunkText: 'Plural names' }], input })
 
 /** An AI that answers each kind of question; whole / group decide about the document and a group of sections. */
-const fakeAi = ({ whole, group }) => {
-  const seen = { read: [], design: [], group: [], whole: [] }
+const fakeAi = ({ whole, group, read }) => {
+  const seen = { read: [], design: [], group: [], whole: [], change: [], condense: [] }
   const numbers = (prompt) => [...prompt.split('YOUR SECTIONS')[1].split('>>>')[0].matchAll(/^(\d+): (.*?)(?: \(a table.*)?$/gm)].map((m) => ({ no: Number(m[1]), title: m[2], html: `<p>Text ${m[1]}</p>` }))
   const reply = (prompt) => {
-    if (prompt.includes('PART OF THE FUNCTIONAL SPECIFICATION')) return seen.read.push(prompt), { json: { notes: [`Note ${/REQ-\d+/.exec(prompt)?.[0]}`] } }
+    if (prompt.includes('PART OF THE FUNCTIONAL SPECIFICATION')) return seen.read.push(prompt), { json: { notes: read?.(prompt) ?? [`Note ${/REQ-\d+/.exec(prompt)?.[0]}`] } }
+    if (prompt.startsWith('NOTES\n<<<')) return seen.condense.push(prompt), { json: { notes: ['Condensed REQ-0 to REQ-3999'] } }
+    // the check for names and codes of the sources: this AI finds nothing to add
+    if (prompt.includes('WHAT THE USER WANTS CHANGED')) return seen.change.push(prompt), { json: { changes: [] } }
     if (prompt.includes('"design"')) return seen.design.push(prompt), { json: { title: 'Web <orders>', design: ['Entity Orders'], tables: [{ tableIndex: 0, rows: [['1.0', 'New']] }], placeholders: { RICEF_ID: 'E-1' } } }
     if (prompt.includes('YOUR SECTIONS')) return seen.group.push(prompt), group?.(numbers(prompt), seen) ?? { json: { sections: numbers(prompt) } }
     return seen.whole.push(prompt), whole()
@@ -82,12 +85,31 @@ describe.each(Object.keys(CLIENT))('a long specification with %s', (id) => {
     // nothing is left out: every requirement was in one of the parts
     const read = ai.seen.read.join('\n')
     expect(Array.from({ length: 4000 }, (_, i) => i).filter((i) => !read.includes(`REQ-${i} `))).toEqual([])
-    expect(read).toContain('REQ-LAST')
-    // every group knows the notes, the shared design and the instructions of the user
-    for (const p of ai.seen.group) for (const t of ['Note REQ-0', 'Entity Orders', 'Use CAP', 'Plural names']) expect(p).toContain(t)
-    expect(spec.usage.inputTokens).toBe(10 * (ai.seen.read.length + 1 + ai.seen.group.length))
+    // a part knows its file; a small file is not summed up but goes into every call whole
+    expect(ai.seen.read[1]).toContain('a.txt, part 2 of ')
+    expect(read).not.toContain('REQ-LAST')
+    // every group knows the notes (with their file), the small file, the shared design and the instructions of the user
+    for (const p of ai.seen.group) for (const t of ['[a.txt, part 1 of', 'Note REQ-0', 'REQ-LAST', 'Entity Orders', 'Use CAP', 'Plural names']) expect(p).toContain(t)
+    // the field names F1 to F3999 are not in this document: the check asks for them once and reports what is left
+    expect(ai.seen.change).toHaveLength(1)
+    expect(ai.seen.change[0]).toMatch(/These names and codes are in the source files[\s\S]*- F\d+: REQ-\d+ The order has a rule about field F\d+/)
+    expect(spec.unplaced).toHaveLength(3990)
+    expect(spec.usage.inputTokens).toBe(10 * (ai.seen.read.length + 1 + ai.seen.group.length + ai.seen.change.length))
     expect(steps[0]).toBe(`reading 0 ${ai.seen.read.length}`)
-    expect(steps.at(-1)).toBe('writing 7 7')
+    expect(steps.slice(-2)).toEqual(['writing 7 7', 'checking'])
+  })
+
+  it('condenses notes too long for one call for the design, and gives every group the notes closest to it', async () => {
+    // a long note for every requirement: far more notes than fit into one call
+    const ai = fakeAi({ read: (prompt) => [...prompt.matchAll(/REQ-(\d+) /g)].map((m) => `Requirement ${m[1]} ${Number(m[1]) % 2 ? 'Invoices' : 'Orders'} ${'detail '.repeat(4)}`) })
+    await run(ai, long)
+    expect(ai.seen.condense.length).toBeGreaterThan(0)
+    expect(ai.seen.design[0]).toContain('condensed notes')
+    expect(ai.seen.design[0]).toContain('Condensed REQ-0 to REQ-3999')
+    const invoices = ai.seen.group.find((p) => /YOUR SECTIONS[\s\S]*: Invoices/.test(p))
+    expect(invoices).toContain('the notes closest to your sections')
+    expect(invoices.length).toBeLessThan(200_000)
+    expect(invoices).toMatch(/Requirement \d*[13579] Invoices/)
   })
 
   it('writes in sections when the answer to one call is cut off; a short one stays one call', async () => {

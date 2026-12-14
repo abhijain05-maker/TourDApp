@@ -48,7 +48,7 @@ sap.ui.define([
                 }
                 const oProject = oHome && oHome.projects.find((o) => o.ID === sPid);
                 // a request that was never started has nothing to show
-                oModel.setProperty("/documents", oMine.value.filter((o) => o.generatedSpecs.length || o.status !== "Draft").map(this._row, this));
+                oModel.setProperty("/documents", (oMine.value || []).filter((o) => (o.generatedSpecs || []).length || o.status !== "Draft").map(this._row, this));
                 oModel.setProperty("/others", oOthers.value);
                 oModel.setProperty("/skipped", !!oProject && oProject.skipSteps.includes("spec"));
                 oModel.setProperty("/ready", iGuidelines > 0 && iTemplates > 0);

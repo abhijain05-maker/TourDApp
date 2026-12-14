@@ -6,7 +6,7 @@ const XML = '<?xml version="1.0" encoding="UTF-8"?>'
 const PKG = 'http://schemas.openxmlformats.org/package/2006'
 const REL = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships'
 const WML = 'application/vnd.openxmlformats-officedocument.wordprocessingml'
-const style = (id, name) => `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:rPr><w:b/></w:rPr></w:style>`
+export const style = (id, name, more = '') => `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/>${more}<w:rPr><w:b/></w:rPr></w:style>`
 
 /** Style ids as a German Word writes them. */
 export const STYLES = { h1: 'berschrift1', h2: 'berschrift2' }
@@ -31,12 +31,17 @@ export const TEMPLATE_BODY = [
   table(row('Source', 'Target') + row('', '')),
 ].join('')
 
-export const docx = (body) => {
+/**
+ * options.styles: the w:style elements (default: German heading styles); options.settings: the content of
+ * word/settings.xml, which Word always writes (left out by default).
+ */
+export const docx = (body, { styles = style(STYLES.h1, 'heading 1') + style(STYLES.h2, 'heading 2'), settings } = {}) => {
   const files = {
     '[Content_Types].xml': `${XML}<Types xmlns="${PKG}/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="${WML}.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${WML}.styles+xml"/><Override PartName="/word/header1.xml" ContentType="${WML}.header+xml"/></Types>`,
     '_rels/.rels': `${XML}<Relationships xmlns="${PKG}/relationships"><Relationship Id="r1" Type="${REL}/officeDocument" Target="word/document.xml"/></Relationships>`,
     'word/_rels/document.xml.rels': `${XML}<Relationships xmlns="${PKG}/relationships"><Relationship Id="r1" Type="${REL}/styles" Target="styles.xml"/><Relationship Id="r2" Type="${REL}/header" Target="header1.xml"/></Relationships>`,
-    'word/styles.xml': `${XML}<w:styles ${NS}>${style(STYLES.h1, 'heading 1')}${style(STYLES.h2, 'heading 2')}</w:styles>`,
+    'word/styles.xml': `${XML}<w:styles ${NS}>${styles}</w:styles>`,
+    ...(settings != null && { 'word/settings.xml': `${XML}<w:settings ${NS}>${settings}</w:settings>` }),
     'word/header1.xml': `${XML}<w:hdr ${NS}>${p('{{TITLE}}')}</w:hdr>`,
     'word/document.xml': `${XML}<w:document ${NS} xmlns:r="${REL}"><w:body>${body}<w:sectPr><w:headerReference w:type="default" r:id="r2"/><w:pgSz w:w="11906" w:h="16838"/></w:sectPr></w:body></w:document>`,
   }
