@@ -3,7 +3,7 @@
 // the shared modules, the built designer) and trims the package.json to what a deployment needs.
 // Run: npm run build:cf   (the npm script builds the designer, the player and the extension first)
 import { spawnSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
@@ -18,6 +18,15 @@ if (build.status !== 0) process.exit(build.status ?? 1)
 
 for (const dir of ['player', 'recorder', 'sandbox', 'shared'])
   cpSync(at(dir), at(`gen/srv/${dir}`), { recursive: true })
+
+// cds build skips every folder whose name ends in "gen" (its filter is /gen\b/ on the folder name, meant for its own
+// gen/ output), so srv/lib/techgen never reaches gen/srv and the server fails on CF with "module not found
+// srv/lib/techgen/files.js". Copy such folders of srv/ ourselves.
+const skippedByCds = (dir) =>
+  readdirSync(at(dir), { withFileTypes: true })
+    .filter((e) => e.isDirectory() && e.name !== 'node_modules')
+    .flatMap((e) => (/gen\b/.test(e.name) ? [`${dir}/${e.name}`] : skippedByCds(`${dir}/${e.name}`)))
+for (const dir of skippedByCds('srv')) cpSync(at(dir), at(`gen/srv/${dir}`), { recursive: true })
 if (!existsSync(at('app/designer/index.html'))) {
   console.error('app/designer is not built: run npm run build:designer first')
   process.exit(1)
